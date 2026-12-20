@@ -86,10 +86,12 @@ html.gcb,html.gcb body{overflow:hidden!important;height:100%}
 <meta name="googlebot" content="index, follow">
 <meta name="geo.region" content="MG">
 <link rel="canonical" href="https://gamecash-mg.vercel.app/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="icon" type="image/png" sizes="48x48" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
 <link rel="shortcut icon" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
-<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GameCash MG">
@@ -6991,7 +6993,8 @@ function artName(o){return (o.it||[]).filter(function(x){return !/^(UID|Paiement
 function isGiftOrd(o){var p=pOf(o);return !!(p&&p.k==="c")||(o.it||[]).some(function(x){return /^Carte cadeau/i.test(x)})}
 /* carte cadeau pas encore livrée : on affiche l’emplacement du code */
 function gpWait(o,P){if(!isGiftOrd(o))return"";var q=payState(o),m=q==="paid"?"Paiement confirmé. Votre code est préparé automatiquement et s’affichera ici dans quelques instants.":q==="expired"?"Le paiement n’a pas été effectué : aucun code n’a été délivré.":q==="refused"?"Commande refusée : aucun code n’a été délivré. Contactez le Support si besoin.":q==="check"?"Paiement à vérifier. Contactez le Support avec votre numéro de commande.":q==="verify"?"Paiement reçu. Votre code s’affichera ici automatiquement après vérification.":"Paiement non confirmé. Votre code s’affichera ici automatiquement dès la confirmation de votre paiement.";
- return P("Code carte cadeau","gift",'<div class="gpw0"><span>Code carte cadeau :</span><b>_ _ _ _ _ _ _</b></div><p class="gpn">'+GPI.lock+'<span>'+m+'</span></p>')}
+ var wn=0;(o.it||[]).forEach(function(x){if(/^Carte cadeau/i.test(x)){var mm=/×(\d+)\s*$/.exec(x);wn+=mm?+mm[1]:1}});wn=Math.min(Math.max(wn,1),20);var wh="";for(var wk=0;wk<wn;wk++)wh+='<div class="gpw0"><span>Code carte cadeau'+(wn>1?" "+(wk+1):"")+' :</span><b>_ _ _ _ _ _ _</b></div>';
+ return P(wn>1?"Codes carte cadeau":"Code carte cadeau","gift",wh+'<p class="gpn">'+GPI.lock+'<span>'+m+'</span></p>')}
 function dbn(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms)}}
 function sj(v){if(v&&typeof v==="object"){if(Array.isArray(v))return"["+v.map(sj).join(",")+"]";return"{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+sj(v[k])}).join(",")+"}"}return JSON.stringify(v)}
 
@@ -8913,7 +8916,7 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
   axSec("Aide & sécurité",axRow("head","Aide & Support","Assistance IA 24h/7j · WhatsApp · questions fréquentes",'data-nv="help"')+axRow("shield","Vérifier les contacts GameCash MG","Facebook ou WhatsApp : est-ce vraiment officiel ?",'data-nv="vc"')+axRow("alert","Réclamation ou problème",rpSub(),'data-nv="rep"')+axRow("star","Donner mon avis",rvSub(),'data-nv="avis"'))+
   axApp()+axSec("Session",axRow("out","Se déconnecter","Fermer votre session sur cet appareil",'id="lo"',"out"))+'</div>'+
   '<div class="axo">'+axAlert(D)+axStats(D)+axComplete(D)+'<div class="axtwo">'+'<div class="panel axp"><div class="ah"><h3>Accès rapide</h3><p>L’essentiel de votre compte, à portée de main.</p></div>'+axQuick()+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Paiement et livraison automatiques.</b> Votre commande est traitée dès que le paiement est confirmé. En cas de souci, le Support vous répond sur WhatsApp.</p></div></div></div>'+axRecent(D,3)+'</div>';
- if(v==="orders"){var L=D.all.slice(0,10);return h+axAlert(D)+axStats(D)+(L.length?L.map(function(o,i){return oCard(o,i)}).join(""):'<div class="panel axp" style="text-align:center"><div class="ah"><h3>Aucune commande pour le moment</h3><p>Vos recharges et cartes cadeaux apparaîtront ici dès votre première commande, avec leur statut de paiement et de livraison mis à jour en temps réel.</p></div><button type="button" class="btn full" data-go="cats"><span>Découvrir les produits</span></button></div>')+(D.all.length?'<button type="button" class="btn sec full" data-go="history"><span>Ouvrir l’historique complet</span></button>':'')}
+ if(v==="orders")return h+acOrdersHtml();
  if(v==="gift")return h+pinView(D);
  if(v==="bio")return h+bioView(D);
  if(v==="ids")return h+'<div class="panel axp"><div class="ah"><h3>ID de jeu enregistrés</h3><p>Retenus automatiquement lors de vos commandes pour recharger plus vite la prochaine fois. Ils sont liés à votre compte : vous les retrouvez sur tous vos appareils.</p></div>'+(D.ids.length?axIdList(D):'<p class="axnote">Aucun ID enregistré pour le moment. Saisissez et vérifiez votre ID de jeu lors d’une recharge : il sera retenu ici automatiquement. Vous pouvez le supprimer à tout moment avec « Supprimer ».</p><button type="button" class="btn sec full" data-go="cats"><span>Recharger un jeu</span></button>')+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Vérifiez toujours votre ID avant de payer.</b> Une recharge livrée sur un mauvais compte ne peut pas toujours être annulée.</p></div></div>';
@@ -9118,6 +9121,31 @@ function renderAcctView(u){
   else if(!was||acct.__h!==h||!acct.firstChild){var y=acct.scrollTop;if(was&&acct.__v){acct.__ys=acct.__ys||{};acct.__ys[acct.__v]=y}var y2=(was&&acct.__v===v)?y:(v==="menu"&&acct.__ys&&acct.__ys.menu)||0;acct.innerHTML=h;acct.__h=h;afterBody(u);acct.scrollTop=y2;if(y2)requestAnimationFrame(function(){if(acct.scrollTop!==y2)acct.scrollTop=y2})}
   acct.__uid=u.id;acct.__v=v;acct.setAttribute("data-v",v);acct.classList.toggle("ldg",!dataReady()&&!AP.err);acct.classList.add("on");document.body.style.overflow="hidden";try{if(sb&&curUid)rvMount()}catch(e){}}
 try{["scroll","touchmove"].forEach(function(ev){acct.addEventListener(ev,function(){acct.__tc=Date.now()},{passive:true})})}catch(e){}
+
+
+/* ===== Compte > Mes commandes : même présentation que l'Historique (En direct, chiffres, recherche, filtres, groupes par date) ===== */
+var aoF="all",aoQ="",aoN=20;
+function aoList(all){var sf=hf,sq=hq;hf=aoF;hq=aoQ;var l;try{l=hList(all)}finally{hf=sf;hq=sq}return l}
+function acOrdersHtml(){
+ var all=myOrders(),isD=function(o){return stat(o)[0]===3},nDone=all.filter(isD).length,nRef=all.filter(function(o){return stat(o)[0]===0}).length,
+ nWait=all.filter(function(o){return payState(o)==="unpaid"}).length,nRun=all.length-nDone-nRef-nWait,spent=all.filter(paidOk).reduce(function(t,o){return t+otm(o)},0);
+ if(aoF==="ref"&&!nRef)aoF="all";if(aoF==="wait"&&!nWait)aoF="all";
+ var live=hluHtml().replace(/ id="[^"]*"/g,"").replace(/<em class="hlt"[^>]*>[^<]*<\/em>/,"");
+ var h='<div class="hh aoh"><div class="hhr"><h3>Mes commandes</h3>'+live+'</div><p>'+(all.length?"Suivi en temps réel : paiement et livraison de toutes vos commandes, mis à jour tout seuls.":"Vos commandes apparaîtront ici dès la première, avec leur suivi en temps réel.")+'</p></div>';
+ if(!all.length)return h+'<div class="hz"><span><svg><use href="#i-clock"/></svg></span><h4>Aucune commande pour le moment</h4><p>Votre première commande apparaîtra ici, avec son suivi en temps réel.</p><button type="button" class="btn" data-go="cats">Découvrir les produits</button></div>';
+ h+='<div class="hs hvst"><div><b>'+nDone+'</b><small>Livrées</small></div><div><b>'+nRun+'</b><small>En cours</small></div><div><b>'+ar(spent)+'</b><small>Total payé</small></div></div>';
+ if(all.length>=3)h+='<div class="hq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aoQ" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Rechercher : n° de commande, jeu…" aria-label="Rechercher dans mes commandes" value="'+esc(aoQ)+'"></div>';
+ var ch=[["all","Toutes",all.length],["run","En cours",nRun],["done","Livrées",nDone]];if(nRef)ch.push(["ref","Rejetées",nRef]);if(nWait)ch.splice(1,0,["wait","En attente",nWait]);
+ return h+'<div class="chips" id="aoC">'+ch.map(function(c){return '<button type="button" data-aof="'+c[0]+'" class="'+(c[0]===aoF?"on":"")+'">'+c[1]+'<em>'+c[2]+'</em></button>'}).join("")+'</div><div id="aoL">'+aoItems()+'</div>'}
+function aoItems(){var all=myOrders(),list=aoList(all),h="";
+ if(!list.length)return '<div class="hz"><span><svg><use href="#i-'+(aoQ.trim()?"search":"check")+'"/></svg></span><h4>'+(aoQ.trim()?"Aucun résultat":"Rien à afficher ici")+'</h4><p>'+(aoQ.trim()?"Aucune commande ne correspond à « "+esc(aoQ.trim())+" ». Essayez un numéro de commande ou le nom d’un jeu.":aoF==="run"?"Aucune commande en cours pour le moment.":aoF==="wait"?"Aucune commande en attente de paiement.":aoF==="ref"?"Aucune livraison rejetée.":"Aucune commande n’a encore été livrée.")+'</p></div>';
+ var last="";list.slice(0,aoN).forEach(function(o,ix){var g=grp(o);if(g!==last){h+='<div class="hg">'+g+'</div>';last=g}h+=oCard(o,ix)});
+ if(list.length>aoN)h+='<button type="button" class="hmore" data-aomore="1">Afficher plus</button>';return h}
+function aoFill(){var e=document.getElementById("aoL");if(e)e.innerHTML=aoItems()}
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="aoQ"){aoQ=t.value;aoN=20;aoFill()}});
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-aof],[data-aomore]");if(!t)return;
+ if(t.dataset.aomore){aoN+=20;aoFill();return}
+ aoF=t.dataset.aof;aoN=20;var c=document.getElementById("aoC");if(c)c.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===t)});aoFill()});
 
 /* ===== Code PIN : pastille « Clavier sécurisé » + explication (pourquoi les chiffres changent de place) ===== */
 var PNW='<div class="pnw" id="pnW" role="dialog" aria-modal="true" aria-labelledby="pnWt"><div class="pnwb" data-pnx="1"></div><div class="pnws"><button type="button" class="pnwx" data-pnx="1" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="pnwi"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.400 3 7.600 7 9 4-1.400 7-4.600 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 id="pnWt">Pourquoi les chiffres changent de place ?</h3>'+
@@ -9353,6 +9381,7 @@ function gpOrderPanel(o,DVL,P){
    h+='<div class="gpr"><div class="gpc"><span>Code'+(n>1?' '+(k+1):'')+'</span><b'+(c?' class="on"':'')+'>'+(c?esc(c.code):'••••  ••••  ••••')+'</b>'+(c&&c.serial?'<small>N° de série : '+esc(c.serial)+'</small>':'')+(c&&c.expiry?'<small>Expire le '+esc(c.expiry)+'</small>':'')+'</div>'+
    (c?'<button type="button" class="cp cpi" data-copy="'+esc(c.code)+'" aria-label="Copier le code" title="Copier">'+CPI+'</button>':'')+
    '<button type="button" class="gpe" '+(c?'data-gh="1" aria-label="Masquer le code"':'data-gv="'+esc(o.id)+'" aria-label="Voir le code"')+'>'+(c?GPI.eyeoff:GPI.eye)+'</button></div>'}
+  if(l.gift&&!rv&&(l.nc||0)<(l.qty||1))h+='<p class="gpn"><span>'+((l.qty||1)-(l.nc||0))+' code'+(((l.qty||1)-(l.nc||0))>1?'s':'')+' en cours de préparation : il'+(((l.qty||1)-(l.nc||0))>1?'s':'')+' s’afficher'+(((l.qty||1)-(l.nc||0))>1?'ont':'a')+' ici automatiquement.</span></p>';
   return h+'</li>'}).join("");
  return P(gift?"Vos codes cadeaux":"Livraison automatique","gift",'<ul class="oa">'+body+'</ul>'+(gift?'<p class="gpn">'+GPI.lock+'<span>Touchez l’œil, puis entrez votre code PIN pour afficher votre code.</span></p>':''))}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#gpX,.gpb,[data-gv],[data-gh]");if(!t)return;
@@ -9845,7 +9874,7 @@ function ordHtml(m,i){var o=m.order;if(!o||typeof o!=="object"||!Array.isArray(o
  else if(st==="err"){h+='<div class="aios er">'+esc(o.err||"Paiement indisponible. Réessayez.")+'</div><div class="aioa"><button type="button" data-oa="no">Annuler</button><button type="button" class="go" data-oa="ok">Réessayer</button></div>'}
  return h+'</div>'}
 function thBox(m){var ks=m.steps.filter(function(k){return STD[k]}).slice(0,14);if(!ks.length)return "";var sd=m.seed||m.ts||0,lk=ks[ks.length-1],sc=+m.dur>0?" · "+(m.dur/1000).toFixed(1).replace(".",",")+" s":"";
- return '<div class="ath ats"><button type="button" class="athb" data-th="1" data-meta="'+ks.length+" étape"+(ks.length>1?"s":"")+sc+'" aria-label="Voir les étapes"><span>'+esc(stDone(lk,sd))+'</span></button><div class="atl"><ol>'+ks.map(function(k){return '<li>'+gcStIcon(k)+'<span><b>'+esc(stDone(k,sd))+'</b><small>'+esc(stDesc(k,m))+'</small></span></li>'}).join("")+"</ol></div></div>"}
+ return '<div class="ath ats"><button type="button" class="athb" data-th="1" data-meta="'+ks.length+" étape"+(ks.length>1?"s":"")+sc+'" aria-label="Voir les étapes">'+gcStIcon(lk)+'<span class="atx">'+esc(stDone(lk,sd))+'</span><svg class="ate" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="atl"><ol>'+ks.map(function(k){return '<li>'+gcStIcon(k)+'<span><b>'+esc(stDone(k,sd))+'</b><small>'+esc(stDesc(k,m))+'</small></span></li>'}).join("")+"</ol></div></div>"}
 function bub(m,i){if(!m.__t)m.__t=(m.ts&&Date.now()-m.ts<4000)?Date.now():1;var _e=Date.now()-m.__t,_nw=_e<340,me=m.r==="u",h=((m.r!=="u"&&!m.err&&Array.isArray(m.steps))?'<div class="rsr">'+thBox(m)+'</div>':"")+'<div class="scr '+(me?"me":"ad")+(m.err?" er":"")+(_nw?" anew":"")+'" data-i="'+i+'"'+(_nw&&_e>0?' style="animation-delay:-'+_e+'ms"':"")+'>'+(me?"":AIAV)+'<div class="scbb">';
  if(me){if(m.imgs&&m.imgs.length)h+='<div class="aith">'+m.imgs.map(function(u){return '<img class="scim'+(m.imgs.length>1?" s":"")+'" src="'+u+'" alt="Image envoyée">'}).join("")+'</div>';else if(m.ni)h+='<p class="aini">'+IC_IMG+(+m.ni>1?(+m.ni)+" images":"1 image")+'</p>'}
  
@@ -14827,126 +14856,25 @@ body.pnw-lock{overflow:hidden}
 </style>
 
 <style id="gc-v22">
-/* Clavier PIN : pastille en haut à droite */
-.kpsc{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 11px;border:1px solid color-mix(in srgb,var(--pri,#0b63f6) 30%,transparent);border-radius:99px;background:var(--pri2,#eaf1ff);color:var(--pri,#0b63f6);font:inherit;font-size:.74rem;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-.kpsc:active{transform:scale(.96)}
-.kpsc svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kpsc i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--pri,#0b63f6);color:#fff;font-style:normal;font-size:.68rem}
-@media(max-width:340px){.kpsc span{display:none}}
-/* Panier : flèche retour en haut à gauche */
-html body #cartBox .kst.hb{display:flex;align-items:flex-start;gap:6px}
-html body #cartBox .kst.hb .stp{flex:1;min-width:0;margin-right:46px}
-html body #cartBox .kbk{flex:none;display:grid;place-items:center;width:42px;height:42px;margin-top:2px;border:0;border-radius:50%;background:var(--card,#fff);color:var(--tx,#0b1530);box-shadow:var(--sh,0 1px 4px rgba(0,0,0,.12));cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-html body #cartBox .kbk:active{transform:scale(.94)}
-html body #cartBox .kbk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-html body #cartBox .wn>*{flex:1}
-
-/* ===== Panier : stepper 1/2/3 clair + squelette de chargement ===== */
-.ks3{padding:14px 10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh)}
-.ks3 ol{list-style:none;margin:0;padding:0;display:flex}
-.ks3 li{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
-.ks3 li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:3px;border-radius:2px;background:var(--bd);transition:background .3s}
-.ks3 li.dn::before,.ks3 li.cu::before{background:#12b76a}
-.ks3 li b{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.86rem;font-weight:800;background:var(--bd);color:var(--mut);transition:background .3s,box-shadow .3s}
-.ks3 li b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.ks3 li.dn b{background:#12b76a;color:#fff}
-.ks3 li.cu b{background:var(--pri);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 20%,transparent)}
-.ks3 li small{display:block;max-width:100%;font-size:.74rem;font-weight:700;line-height:1.2;color:var(--mut);overflow-wrap:anywhere}
-.ks3 li.dn small{color:#0c8a50}.ks3 li.cu small{color:var(--pri)}
-:root[data-theme="dark"] .ks3 li.dn small{color:#4ae0a0}
-html body #cartBox .kst.hb{display:flex;align-items:center;gap:8px}
-html body #cartBox .kst.hb .ks3{flex:1;min-width:0}
-@keyframes kshm{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.ksk li b,.ksk li small,.ksk2 i{background:linear-gradient(90deg,var(--bd) 25%,color-mix(in srgb,var(--bd) 45%,var(--card)) 50%,var(--bd) 75%);background-size:200% 100%;animation:kshm 1.4s linear infinite;border-radius:8px}
-.ksk li small{width:54px;height:10px;margin-top:2px}.ksk li b{border-radius:50%}
-.ksk2{display:flex;flex-direction:column;gap:12px;padding:16px}
-.ksk2 .kb1{display:block;height:20px;width:42%}.ksk2 .kb2{display:block;height:64px;width:100%;border-radius:14px}
-@media (prefers-reduced-motion:reduce){.ksk li b,.ksk li small,.ksk2 i{animation:none}}
-
-/* ===== Panier : bouton Retour sous les étapes, avant le contenu ===== */
-html body #cartBox .kbr{display:flex;justify-content:flex-start;margin:12px 0 -2px}
-html body #cartBox .kbr .kbk{display:inline-flex;align-items:center;gap:6px;width:auto;height:38px;margin:0;padding:0 16px 0 11px;border-radius:999px;border:1px solid var(--bd);font:inherit;font-size:.86rem;font-weight:700}
-html body #cartBox .kbr .kbk svg{width:18px;height:18px}
-
-/* ===== Panier : Retour tout en haut, juste à côté de « Mon panier » ===== */
-#cartHd{display:flex;align-items:center;justify-content:flex-start;gap:12px}
-#cartHd h3{margin:0;min-width:0}
-#cartHd .kbk{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:.86rem;font-weight:700;box-shadow:var(--sh);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#cartHd .kbk[hidden]{display:none}
-#cartHd .kbk:active{transform:scale(.95)}
-#cartHd .kbk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-
-/* ===== Panier : titre comme « Historique », stepper plus petit + animation discrète à chaque étape ===== */
-html body #cartHd h3{margin:0;font-size:1.45rem!important;font-weight:800;letter-spacing:-.02em!important}
-@media(min-width:960px){html body #cartHd h3{font-size:2.1rem!important}}
-html body #cartBox .ks3{padding:10px 8px 9px;border-radius:16px}
-html body #cartBox .ks3 li{gap:4px}
-html body #cartBox .ks3 li+li::before{top:11px;height:2px;transform-origin:left center}
-html body #cartBox .ks3 li b{width:24px;height:24px;font-size:.74rem}
-html body #cartBox .ks3 li b svg{width:13px;height:13px;stroke-width:3.2}
-html body #cartBox .ks3 li.cu b{box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
-html body #cartBox .ks3 li small{font-size:.68rem}
-@keyframes ksl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes ksp{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-@keyframes ksf{from{opacity:.4}to{opacity:1}}
-#cartBox:not(.na) .ks3 li.dn::before,#cartBox:not(.na) .ks3 li.cu::before{animation:ksl .4s ease-out both}
-#cartBox:not(.na) .ks3 li.cu b,#cartBox:not(.na) .ks3 li.dn:last-of-type b{animation:ksp .35s .12s ease-out both}
-#cartBox:not(.na) .ks3 li.cu small{animation:ksf .35s .12s ease-out both}
-@media (prefers-reduced-motion:reduce){#cartBox .ks3 *,#cartBox .ks3 *::before{animation:none!important}}
-
-/* ===== Panier : Retour = flèche seule ===== */
-#cartHd .kbk{width:38px;height:38px;padding:0;justify-content:center;gap:0;border-radius:50%}
-#cartHd .kbk span{display:none}
-/* ===== Communauté : titre à gauche, actualiser à droite, carte d'info et onglets en pastilles ===== */
-html body #v-ann .anhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 2px 12px}
-html body #v-ann .anhd h2{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
-html body #v-ann .anrf{width:40px;height:40px;margin:0}
-.anin{display:flex;align-items:flex-start;gap:12px;margin:0 2px 12px;padding:13px 14px;border-radius:18px;background:var(--card);border:1px solid var(--bd)}
-.anin svg{flex:none;width:22px;height:22px;margin-top:1px;fill:none;stroke:var(--pri);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.anin p{margin:0;font-size:.86rem;line-height:1.45;color:var(--mut)}
-.anin p b{color:var(--tx)}
-html body #v-ann .antb{display:flex;gap:8px;margin:12px 2px 8px;padding:2px;border-radius:0;background:transparent;overflow-x:auto;scrollbar-width:none}
-html body #v-ann .antb button{flex:0 0 auto;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-size:.88rem;font-weight:700;box-shadow:none}
-html body #v-ann .antb button.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:none}
-html body #v-ann .antb button em{background:rgba(0,0,0,.07)}
-html body #v-ann .antb button.on em{background:rgba(255,255,255,.25);color:#fff}
-
-/* ===== Suivi de commande : vert = réussi, rouge = refusé, gris = pas encore ===== */
-html body #v-order{--stg:#16a34a;--str:#ef4444}
-html body #v-order .sti{padding-bottom:26px}
-html body #v-order .sti:last-child{padding-bottom:0}
-html body #v-order .sti::before{background:var(--bd)}
-html body #v-order .sti.ok::before{background:var(--stg)}
-html body #v-order .sti.ok.nrj::before{background:linear-gradient(var(--stg),var(--str))}
-html body #v-order .sti.rj::before,html body #v-order .sti.on::before,html body #v-order .sti.off::before{background:none;width:0;border-left:3px dotted var(--bd)}
-html body #v-order .sti.rj.nrj::before{border-left-color:var(--str)}
-html body #v-order .sti.ok .std{background:var(--stg);border-color:var(--stg);color:#fff}
-html body #v-order .sti.rj .std{background:var(--str);border-color:var(--str);color:#fff}
-html body #v-order .sti.on .std{background:transparent;border:3px solid var(--stg)}
-html body #v-order .sti.on .std i{background:var(--stg)}
-html body #v-order .sti.off .std{background:transparent;border:3px solid var(--bd);color:var(--mut)}
-html body #v-order .sti.off .std svg{width:18px;height:18px;stroke-width:1.8;fill:none}
-html body #v-order .sti.ok .sth b,html body #v-order .sti.on .sth b{color:var(--cm-ok)}
-html body #v-order .sti.rj .sth b{color:var(--cm-rj)}
-html body #v-order .sti.off .sth b{color:var(--mut)}
-html body #v-order .sti .sth{gap:2px 12px}
-html body #v-order .sti time,html body #v-order .sti.ok time,html body #v-order .sti.rj time{color:var(--tx);font-weight:600;opacity:.9}
-html body #v-order .sti.on time{color:var(--cm-ok);opacity:1}
-html body #v-order .sti small{color:var(--mut)}
-html body #v-order .sti.on .std i{animation:stpl 1.4s ease-in-out infinite}
-@keyframes stpl{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.6}}
-@media (prefers-reduced-motion:reduce){html body #v-order .sti.on .std i{animation:none}}
-/* ===== Admin : écran de vérification en deux étapes ===== */
-#admfa{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(7,12,28,.88);padding:20px}
-#admfa .amc{width:100%;max-width:360px;background:#0f1a36;color:#eaf0ff;border:1px solid #243256;border-radius:18px;padding:24px;display:grid;gap:12px;text-align:center}
-#admfa h2{margin:0;font-size:1.2rem}
-#admfa p{margin:0;color:#9fb0d6;font-size:.92rem}
-#admfa input{height:52px;border-radius:12px;border:1px solid #2c3b66;background:#0b1430;color:#fff;text-align:center;font-size:1.5rem;letter-spacing:.4em;outline:none}
-#admfa input:focus{border-color:#16a34a}
-#admfa .amb{height:48px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:1rem}
-#admfa .amb:disabled{opacity:.6}
-#admfa .aml{background:none;border:0;color:#9fb0d6;text-decoration:underline;padding:6px}
-#admfa .ame{min-height:1.2em;color:#ff8097}
+/* Assistante IA : réponse sans cadre (comme Claude), étape « Résumé » en pastille séparée avec icône et flèche */
+html body #aiMsgs .scr.ad{align-self:stretch;max-width:100%;gap:0}
+html body #aiMsgs .scr.ad>.aiav,html body #aiMsgs .scr.ad>.scav{display:none!important}
+html body #aiMsgs .scr.ad .scbb,html body #aiMsgs .scr.ad.er .scbb{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px 4px!important;max-width:100%;width:100%;box-sizing:border-box;line-height:1.62}
+html body #aiMsgs .scr.ad.er .scbb{color:#e11d48}
+html body #aiMsgs .scr.ad .scbb p,html body #aiMsgs .scr.ad .scbb p+p{margin:0 0 10px}
+html body #aiMsgs .scr.ad .scbb ul,html body #aiMsgs .scr.ad .scbb ol{margin:6px 0 12px 20px}
+html body #aiMsgs .scr.ad .scbb li{margin:6px 0}
+html body #aiMsgs .scr.ad .scbb .aih{margin:16px 0 6px}
+html body #aiMsgs .rsr{width:100%;max-width:100%;margin:8px 0 12px;display:block}
+html body #aiMsgs .ath.ats{display:block;max-width:100%;min-width:0;margin:0!important}
+html body #aiMsgs .ath.ats .athb{display:flex!important;align-items:center;gap:10px;width:100%!important;max-width:100%;box-sizing:border-box;border:1px solid var(--bd,#e5e7eb)!important;background:var(--card,#fff)!important;box-shadow:none!important;padding:8px 12px 8px 10px!important;border-radius:14px!important;color:var(--tx,#0b1530)!important;font-size:.86rem!important;font-weight:600!important;text-align:left;cursor:pointer}
+html body #aiMsgs .ath.ats .athb .rsi{flex:none;width:28px;height:28px;border-radius:9px}
+html body #aiMsgs .ath.ats .athb .rsi svg{width:16px;height:16px}
+html body #aiMsgs .ath.ats .athb .atx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+html body #aiMsgs .ath.ats .athb .ate{flex:none;width:18px;height:18px;fill:none;stroke:var(--mut,#64748b);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:1!important;transform:none!important}
+html body #aiMsgs .ath.ats .athb:hover{border-color:var(--pri,#0b63f6)!important}
+/* Mes commandes (compte) : même présentation que l'Historique */
+html body #acct .aoh{margin:0 0 4px}
 </style>
 <style id="gc-v22">
 /* Assistante IA : réponse sans cadre (comme Claude) ; seule la dernière étape reste visible, « … » si trop long */
