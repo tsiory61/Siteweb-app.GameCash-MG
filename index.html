@@ -5146,26 +5146,31 @@ function card(p){if(p.k==="g"||p.cats)return gcard(p);
   return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+(p.k==="c"?'<span class="kd kdg"><svg><use href="#i-gift"/></svg>Carte cadeau</span>':"")+d+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
 }
 function isCardCat(n){n=String(n);return /\bcards?\b|\bvouchers?\b|\bgift\b|carte\s*cadeau/i.test(n)&&!/direct\s*top\s*-?up/i.test(n)}
-function giftIdx(p){var cs=gcats(p);for(var i=0;i<cs.length;i++){if(isCardCat(cs[i][0]))return i}return -1}
+/* catégorie « carte / code » : nom reconnu OU catégorie sans champ joueur chez le fournisseur (reqs vide) => aucun ID, livraison d'un code */
+function isCardCi(p,ci){var c=p&&gcats(p)[ci];if(!c)return false;if(isCardCat(c[0]))return true;var t=p.s2t&&p.s2t.cats&&p.s2t.cats[ci];return !!(t&&Array.isArray(t.reqs)&&t.reqs.length===0&&!/direct\s*top\s*-?up/i.test(String(c[0])))}
+function giftLine(id){var m=/^(.+)-(\d+)-\d+$/.exec(String(id)),gp=m&&byId[m[1]];return !!(gp&&gp.k==="g"&&gp.cats&&isCardCi(gp,+m[2]))}
+function giftOnlyG(g){var p=byId[g],cs=catsOf(g);return !!p&&cs.length>0&&cs.every(function(ci){return isCardCi(p,ci)})}
+function gDirect(p){return p.k!=="g"||!p.cats||gcats(p).some(function(c,i){return !isCardCi(p,i)})}
+function giftIdx(p){var cs=gcats(p);for(var i=0;i<cs.length;i++){if(isCardCi(p,i))return i}return -1}
 function giftGames(){return P.filter(function(p){return p.k==="g"&&p.cats&&giftIdx(p)>-1}).map(function(p){return {vg:1,p:p,gi:giftIdx(p)}})}
 function vcard(p,gi){return gcard(p,1).replace('data-game="'+p.id+'"','data-game="'+p.id+'" data-gc="'+gi+'"').replace('<h4>'+esc(p.n)+'</h4>','<h4>Carte '+esc(p.n)+'</h4>')}
 function skel(n){var h="";for(var i=0;i<n;i++)h+='<div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div>';return h}
 /* squelette d'une carte PRODUIT : même structure et mêmes dimensions que la vraie carte (image, titre, prix, bouton) */
 function pskel(n){var h="";for(var i=0;i<n;i++)h+='<div class="pt psk" aria-hidden="true"><i class="pim2"></i><div class="pst"><i></i><i></i></div><i class="psp"></i><i class="psb"></i></div>';return h}
 function fill(sel,list){var el=$(sel);if(catLoading){el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats");el.innerHTML=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>'}
-function popList(){var l=P.filter(function(p){return p.k==="g"}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
+function popList(){var l=P.filter(function(p){return p.k==="g"&&gDirect(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
 function alpha(a,b){var x=nkey(a),y=nkey(b),dx=/^[^a-z\u00e0-\u00ff]/.test(x),dy=/^[^a-z\u00e0-\u00ff]/.test(y);if(dx!==dy)return dx?1:-1;return x.localeCompare(y,"fr",{sensitivity:"base",numeric:true})}
-function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k});fill("#r-"+k,(k==="g"?popList():k==="c"?l.concat(giftGames()):l).slice(0,8));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
+function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k!=="g"||gDirect(p))});fill("#r-"+k,(k==="g"?popList():k==="c"?l.concat(giftGames()):l).slice(0,8));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
 
 var names={all:"Tous les produits",g:"Direct top up",c:"Cartes cadeaux"};
 var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile Legends, Roblox…","#0b63f6","#6a3cff"],["c","Cartes cadeaux","gift","Steam, PlayStation, Xbox, Nintendo…","#7b3cff","#d946ef"]];
-function cntK(k){return P.filter(function(p){return p.k===k}).length+(k==="c"?giftGames().length:0)}
+function cntK(k){return P.filter(function(p){return p.k===k&&(k!=="g"||gDirect(p))}).length+(k==="c"?giftGames().length:0)}
 function renderCats(){
   var raw=$("#q").value.trim(),q=raw.toLowerCase(),C=$("#chips");
   if(!q&&filter==="all")filter="g";
   $("#catT").textContent=q?"Résultats pour “"+raw+"”":names[filter];
-  var list=P.filter(function(p){return (filter==="all"||p.k===filter)&&(!q||(p.n+" "+p.pl).toLowerCase().indexOf(q)>-1)});
+  var list=P.filter(function(p){return (filter==="all"||p.k===filter)&&(p.k!=="g"||gDirect(p))&&(!q||(p.n+" "+p.pl).toLowerCase().indexOf(q)>-1)});
   if(filter==="c"||filter==="all"||q)list=list.concat(giftGames().filter(function(x){return filter==="all"&&!q?false:(!q||("carte cadeau "+x.p.n).toLowerCase().indexOf(q)>-1)}));
   if(q){C.className="chips";C.innerHTML=""}
   else{C.className="chips ct";C.innerHTML=[].concat(CATM.map(function(c){return [c[0],c[1],c[2],cntK(c[0])]})).map(function(c){return '<button data-chip="'+c[0]+'" class="'+(c[0]===filter?"on":"")+'"><svg><use href="#i-'+c[2]+'"/></svg>'+c[1]+'<em>'+c[3]+'</em></button>'}).join("")}
@@ -5288,7 +5293,7 @@ function addDone(btn,id,amt,qn){
     try{var mm=/^(.+)-(\d+)-(\d+)$/.exec(id),gp=mm&&byId[mm[1]];
       if(gp){var cc=gcats(gp)[+mm[2]]||[],itx=(cc[1]||[])[+mm[3]]||[];
         itn=String(itx[0]||nm);var cn=String(cc[0]||"");
-        sub=gp.n+(cn?" · "+(isCardCat(cn)?"Carte cadeau":(isSrv(cn)?"Serveur "+srvLb(cn):srvLb(cn))):"")}
+        sub=gp.n+(cn?" · "+(isCardCi(gp,+mm[2])?"Carte cadeau":(isSrv(cn)?"Serveur "+srvLb(cn):srvLb(cn))):"")}
       else if(bi.k==="c"){itn=bi.n;sub="Carte cadeau"}
     }catch(x){itn=nm}
     el.innerHTML=(im?'<span class="snim"><img src="'+esc(im)+'" alt="" referrerpolicy="no-referrer" decoding="async" onerror="this.parentNode.remove()"></span>':'')+
@@ -5315,10 +5320,10 @@ var OPU={mv:"https://i.postimg.cc/hP2SXWsn/images.jpg",om:"https://i.postimg.cc/
 function OPL(k){return '<em class="opl" style="--oc:'+OPC[k][0]+'"><img src="'+OPU[k]+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="opok(this)" onerror="this.remove()"><i>'+OPC[k][1]+'</i></em>'}
 function OPR(c){return '<em class="opr '+(c||"")+'">'+OPL("mv")+OPL("am")+OPL("om")+'</em>'}
 function pm(){return PM.filter(function(m){return m[0]===pay})[0]||PM[0]}
-function onl(){var s=[];cart.forEach(function(i){var p=byId[i.id],g=p&&p.g;if(g&&byId[g]&&byId[g].cats&&byId[g].k==="g"&&s.indexOf(g)<0)s.push(g)});return s}
+function onl(){var s=[];cart.forEach(function(i){var p=byId[i.id],g=p&&p.g;if(g&&byId[g]&&byId[g].cats&&byId[g].k==="g"&&s.indexOf(g)<0&&!giftOnlyG(g))s.push(g)});return s}
 var SRVC={mena:"ME",europe:"EU",eu:"EU",indonesia:"ID",brazil:"BR",singapore:"SG",sg:"SG",global:"GL",latam:"LATAM",vietnam:"VN",taiwan:"TW",bangladesh:"BD",pakistan:"PK",india:"IN",philippines:"PH",thailand:"TH",malaysia:"MY",cis:"CIS",usa:"US",us:"US",america:"US",russia:"RU",turkey:"TR",japan:"JP",korea:"KR"},RGN={eu:"Europe",me:"MENA",id:"Indonesia",br:"Brazil",sg:"Singapore",us:"USA",ph:"Philippines",th:"Thailand",vn:"Vietnam",tw:"Taiwan",bd:"Bangladesh",pk:"Pakistan",in:"India",ru:"Russia",tr:"Turkey",my:"Malaysia",jp:"Japan",kr:"Korea"};
 function catsOf(g){var s=[];cart.forEach(function(i){var m=/^(.+)-(\d+)-\d+$/.exec(i.id);if(m&&m[1]===g&&s.indexOf(+m[2])<0)s.push(+m[2])});return s}
-function srvOf(g){var p=byId[g],cs=catsOf(g),ns=[],cd=[];cs.forEach(function(ci){var c=gcats(p)[ci];if(!c||isCardCat(c[0])||!isSrv(c[0]))return;var n=srvLb(c[0]),w=n.toLowerCase().split(/[^a-z]+/),k="";for(var j=0;j<w.length&&!k;j++)if(SRVC[w[j]])k=SRVC[w[j]];ns.push(n);cd.push(k||n.slice(0,3).toUpperCase())});return{cats:cs,name:ns.join(" / "),code:cd.join("/")}}
+function srvOf(g){var p=byId[g],cs=catsOf(g),ns=[],cd=[];cs.forEach(function(ci){var c=gcats(p)[ci];if(!c||isCardCi(p,ci)||!isSrv(c[0]))return;var n=srvLb(c[0]),w=n.toLowerCase().split(/[^a-z]+/),k="";for(var j=0;j<w.length&&!k;j++)if(SRVC[w[j]])k=SRVC[w[j]];ns.push(n);cd.push(k||n.slice(0,3).toUpperCase())});return{cats:cs,name:ns.join(" / "),code:cd.join("/")}}
 function rgLb(r){r=String(r||"").trim();return RGN[r.toLowerCase()]||r||"différent"}
 function rgCode(r){var k=String(r||"").trim(),l=k.toLowerCase();return SRVC[l]||(k.length<=4?k.toUpperCase():k.slice(0,3).toUpperCase())||"?"}
 function mmMsg(g,r){var sv=srvOf(g);return "Pseudo : "+(r.name||"joueur")+" ("+rgCode(r.region)+")."+(sv.code?" Votre produit est pour le serveur ("+sv.code+"). Choisissez le bon serveur ou vérifiez votre ID.":"")}
@@ -5334,7 +5339,7 @@ function sums(){var c=calc();return '<h4 class="kzh">Récapitulatif</h4><div cla
 function nav(back,next){return '<div class="wn">'+next+"</div>"}
 var BKB='<button type="button" class="kbk" id="wBack" aria-label="Retour à l’étape précédente" title="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span>Retour</span></button>';
 var kAnim=true;
-function krow(i,ed){var p=byId[i.id],pr=i.amt||p.p,ix=cart.indexOf(i),par=p.g&&byId[p.g]&&byId[p.g]!==p?byId[p.g].n:"",kind=p.k==="c"?"Carte cadeau":"Recharge de jeu";
+function krow(i,ed){var p=byId[i.id],pr=i.amt||p.p,ix=cart.indexOf(i),par=p.g&&byId[p.g]&&byId[p.g]!==p?byId[p.g].n:"",kind=(p.k==="c"||giftLine(i.id))?"Carte cadeau":"Recharge de jeu";
  return '<div class="cxr'+(OUT[i.id]?' out':'')+'"><div class="cxm">'+cov(p)+'</div><div class="cxb"><h4>'+esc(p.n)+'</h4><p>'+(par?esc(par)+' · ':'')+kind+(OUT[i.id]?' · <b class="kout">Épuisé</b>':'')+'</p><div class="cxf">'+(ed?'<div class="cxq"><button type="button" data-q="'+ix+'" data-d="-1" aria-label="Moins">−</button><span aria-live="polite">'+i.q+'</span><button type="button" data-q="'+ix+'" data-d="1" aria-label="Plus">+</button></div>':'<span class="cxn">Quantité : '+i.q+'</span>')+'<span class="cxu">'+eur(pr)+(i.q>1?' × '+i.q:'')+'</span></div></div><div class="cxs"><b>'+eur(pr*i.q)+'</b>'+(ed?'<button type="button" class="cxd" data-rm="'+ix+'" aria-label="Retirer '+esc(p.n)+' du panier"><svg><use href="#i-trash"/></svg></button>':'')+'</div></div>'}
 var PM={st:"idle",v:""};
 var PMS={
@@ -5426,7 +5431,7 @@ function renderCart(){
 
  else{
   var cc=calc();
-  var rowsH=cart.map(function(i){var p=byId[i.id],pr=i.amt||p.p,par=p.g&&byId[p.g]&&byId[p.g]!==p?byId[p.g].n:"",kind=p.k==="c"?"Carte cadeau":"Recharge de jeu";return '<li class="p2i"><span class="p2t"><b>'+esc(p.n)+'</b><small>'+(par?esc(par)+' · ':'')+kind+' · ×'+i.q+'</small></span><span class="p2a">'+eur(pr*i.q)+'</span></li>'}).join("");
+  var rowsH=cart.map(function(i){var p=byId[i.id],pr=i.amt||p.p,par=p.g&&byId[p.g]&&byId[p.g]!==p?byId[p.g].n:"",kind=(p.k==="c"||giftLine(i.id))?"Carte cadeau":"Recharge de jeu";return '<li class="p2i"><span class="p2t"><b>'+esc(p.n)+'</b><small>'+(par?esc(par)+' · ':'')+kind+' · ×'+i.q+'</small></span><span class="p2a">'+eur(pr*i.q)+'</span></li>'}).join("");
   var idH=onl().map(function(g){var u=uid[g]||{};return '<li class="p2g"><span>'+esc(byId[g].n)+(srvOf(g).code?' ('+esc(srvOf(g).code)+')':'')+'</span><b>'+esc(u.u||"")+(g==="ml"?' ('+esc(u.z||"")+')':'')+'</b>'+(u.v?'<em>'+CK+esc(u.v)+'</em>':'')+'</li>'}).join("");
   h+='<div class="pay2">'+
    '<section class="p2c"><div class="p2h"><h3>Votre commande</h3><small>'+n+' article'+(n>1?'s':'')+'</small></div><ul class="p2l">'+rowsH+'</ul>'+(idH?'<ul class="p2l p2ids">'+idH+'</ul>':'')+(pcoOk()?'<p class="p2ok"><svg><use href="#i-check"/></svg>Commande enregistrée, visible dans l’historique.</p>':'')+'</section>'+
@@ -6171,7 +6176,7 @@ var TYL={wow:"WOW Coins",lvl:"Level Up",boo:"Booyah Pass",evo:"Evo Access",pass:
 function tyIt(it,pid,cur){var k=it&&it[4],rw=tyRaw(it[0],pid);if(rw&&rw[0]==="wow")return{k:"wow",l:"WOW Coins"};if(!k)return tyOf(it[0],pid,cur);if(k==="cur"||!TYL[k])return{k:"cur",l:cur};var r=tyRaw(it[0],pid);return{k:k,l:(r&&r[0]===k)?r[1]:TYL[k]}}
 /* catégories visibles : mode carte = cartes cadeaux du jeu ; sinon tout sauf les cartes */
 function gview(p){var cs=gcats(p),vis=[],card=gmode==="card"&&p.k==="g";
-  cs.forEach(function(x,i){var ic=p.k==="g"&&isCardCat(x[0]);if(card?ic:!ic)vis.push(i)});
+  cs.forEach(function(x,i){var ic=p.k==="g"&&isCardCi(p,i);if(card?ic:!ic)vis.push(i)});
   if(!vis.length)cs.forEach(function(x,i){vis.push(i)});
   var srv=[],oth=[];vis.forEach(function(i){(card||isSrv(cs[i][0])?srv:oth).push(i)});
   srv=srv.map(function(i,k){return [i,srvRank(cs[i][0]),k]}).sort(function(a,b){return (a[1]-b[1])||(a[2]-b[2])}).map(function(x){return x[0]});
@@ -6372,7 +6377,7 @@ function tkMsg(id){return""}
 function nSt(id,s){var m={accepted:["Commande "+id+" acceptée"+tkMsg(id)],delivered:["Commande "+id+" livrée"],refused:["Commande "+id+" refusée","red"]}[s];if(m)toast(m[0],m[1])}
 function welcome(n){var u=n&&curU();return '<div class="wel"><div class="wl"><span class="wv">'+(u?'<b class="wi">'+esc(u.n.charAt(0).toUpperCase())+'</b>':'<svg><use href="#i-user"/></svg>')+'</span><div><h2>'+(u?esc(u.n):"Mon compte")+'</h2><p>'+(u?esc(u.m):"Suivez vos commandes et retrouvez vos codes cadeaux.")+'</p></div></div></div>'}
 document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest(".eyeb"))e.preventDefault()});
-var atab=(function(){try{return sessionStorage.getItem("gc_atab")||"menu"}catch(e){return"menu"}})(),rsM="",delC=false;
+var atab=(function(){try{var t=sessionStorage.getItem("gc_atab");return !t||t==="cg"?"menu":t}catch(e){return"menu"}})(),rsM="",delC=false;
 function curU(){return users.filter(function(x){return x.m===sess})[0]}
 function fe(id,msg){var el=$("#"+id);if(!el)return;var f=el.closest(".fg");if(!f)return;f.classList.toggle("bad",!!msg);f.querySelector(".em").textContent=msg||""}
 function vchk(l){var n=0;l.forEach(function(x){fe(x[0],x[1]?"":x[2]);if(!x[1])n++});return n}
@@ -7161,7 +7166,7 @@ function admBadge(){
 (function(){
 var A=document.createElement("div");A.id="adm";A.hidden=true;document.body.appendChild(A);
 var I=function(d){return '<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'};
-var NAV=[["dash","Tableau de bord","M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"],["orders","Commandes","M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"],["rev","Chiffre payé","M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],["rep","Signalements","M12 3.5 2.8 19.5h18.4zM12 10v4.2M12 17h.01"],["msg","Messages","M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"],["notif","Alertes e-mail","M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"],["avis","Avis clients","M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.4l6.4-.9z"],["ann","Communauté","M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"],["s2t","Shop2topup","M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z"],["prods","Produits","M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"],["stock","Activation & stock","M3 3v18h18M7 14l4-4 4 4 5-6"],["contacts","Contacts officiels","M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4"],["promo","Codes promo","M20 12 12 20 4 12V4h8zM8.5 8.5h.01"],["gcode","Code Cadeau","M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"],["usage","Utilisation","M3 3v18h18M7 16V10M12 16V6M17 16v-4"],["users","Comptes","M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],["roles","Rôles","M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6zM9 12l2 2 4-4"],["set","Paramètres","M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"],["sec","Sécurité & journal","M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"]];
+var NAV=[["dash","Tableau de bord","M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"],["orders","Commandes","M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"],["rev","Chiffre payé","M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"],["rep","Signalements","M12 3.5 2.8 19.5h18.4zM12 10v4.2M12 17h.01"],["msg","Messages","M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"],["notif","Alertes e-mail","M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"],["avis","Avis clients","M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.4l6.4-.9z"],["ann","Communauté","M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"],["s2t","Shop2topup","M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z"],["prods","Produits","M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"],["stock","Activation & stock","M3 3v18h18M7 14l4-4 4 4 5-6"],["contacts","Contacts officiels","M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4"],["promo","Codes promo","M20 12 12 20 4 12V4h8zM8.5 8.5h.01"],["usage","Utilisation","M3 3v18h18M7 16V10M12 16V6M17 16v-4"],["users","Comptes","M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],["roles","Rôles","M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6zM9 12l2 2 4-4"],["set","Paramètres","M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"],["sec","Sécurité & journal","M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"]];
 var DS={none:"—",queued:"En file",processing:"En cours",waiting:"Attente fournisseur",delivered:"Livrée automatiquement",held:"À traiter (problème)",manual:"Manuelle"},DL={queued:"En file",sending:"Envoi",pending:"En attente",completed:"Livrée",partial:"Partielle",refunded:"Remboursée",failed:"Échec"};
 var ST={pending:["En attente","w"],accepted:["À livrer","i"],delivered:["Livré","g"],refused:["Refusé","r"]};
 var MATR={o:{},u:{}};async function matrLoad(){try{var r=await sb.rpc("admin_matricule_map");if(r&&r.data&&!r.error)MATR={o:r.data.o||{},u:r.data.u||{}}}catch(e){}}
@@ -7528,31 +7533,6 @@ function pmf(code){var c=S.pm.filter(function(x){return x.code===code})[0],nw=!c
   modal('<h2>'+(nw?"Nouveau code promo":"Code "+esc(c.code))+'</h2><div class="xfm"><label>Code<input id="pmC" value="'+esc(c.code||"")+'"'+(nw?"":" disabled")+' style="text-transform:uppercase"></label><label>Remise (%)<input type="number" id="pmP" min="1" max="90" value="'+c.percent+'"></label><label>Expire le<input type="date" id="pmE" value="'+(c.ends_at?c.ends_at.slice(0,10):"")+'"></label><label>Utilisations max<input type="number" id="pmM" min="1" value="'+(c.max_uses||"")+'"></label><label>Actif<input type="checkbox" id="pmA"'+(c.active?" checked":"")+'></label></div><div class="xbar"><button class="xb s" data-a="mc">Annuler</button><button class="xb" data-a="pms">Enregistrer</button></div>')}
 async function pms(){var code=g("pmC").value.trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code))throw new Error("Code invalide (3-30 lettres/chiffres)");
   var pp=parseInt(g("pmP").value);if(!(pp>=1&&pp<=90))throw new Error("Remise entre 1 et 90 %");var e=g("pmE").value;rq(await sb.from("promo_codes").upsert({code:code,percent:pp,active:g("pmA").checked,ends_at:e?new Date(e+"T23:59:59+03:00").toISOString():null,max_uses:parseInt(g("pmM").value)||null}));unmodal();note("Code enregistré");VW.promo(g("xv"))}
-
-/* ===== Admin : Code Cadeau (codes à 6 caractères, ex. H7JA91 ; chaque code = 1 réduction à usage unique pour 1 client) ===== */
-var GCA={list:[],f:"all"};
-var GCS={ready:["Disponible","g"],off:["Désactivé",""],expired:["Expiré","r"],used:["Activé","i"]};
-function gcaState(c){if(c.redeemed_at)return"used";if(!c.active)return"off";if(c.expires_at&&new Date(c.expires_at)<=new Date())return"expired";return"ready"}
-function gcaFd(t){try{var d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}catch(e){return"—"}}
-function gcaDraw(el){el=el||g("xv");if(!el)return;var L=GCA.list,cnt={ready:0,used:0,off:0,expired:0};L.forEach(function(c){cnt[gcaState(c)]++});
- var rows=L.filter(function(c){return GCA.f==="all"||gcaState(c)===GCA.f});
- var tabs=[["all","Tous",L.length],["ready","Disponibles",cnt.ready],["used","Activés",cnt.used],["off","Désactivés",cnt.off],["expired","Expirés",cnt.expired]].map(function(t){return '<button type="button" class="xb m'+(GCA.f===t[0]?"":" s")+'" data-a="gcf" data-i="'+t[0]+'">'+t[1]+' ('+t[2]+')</button>'}).join(" ");
- el.innerHTML='<div class="xr"><button class="xb" data-a="gcn">＋ Générer des codes</button> '+tabs+'</div>'+
- table(["Code","Remise","État","Créé le","Client","Activé le","Note","Actions"],rows.map(function(c){var st=GCS[gcaState(c)];
-  return '<tr><td><b style="letter-spacing:.08em">'+esc(c.code)+'</b></td><td>-'+c.percent+' %</td><td>'+pill(st)+(c.promo_state?'<br><small style="color:var(--m)">Réduction : '+({ready:"à utiliser",used:"utilisée",expired:"expirée"}[c.promo_state]||"")+'</small>':'')+'</td><td>'+gcaFd(c.created_at)+(c.expires_at&&!c.redeemed_at?'<br><small style="color:var(--m)">Valable jusqu’au '+gcaFd(c.expires_at).split(" ")[0]+'</small>':'')+'</td><td>'+(c.who?esc(c.who)+mtB(c.matricule):"—")+'</td><td>'+(c.redeemed_at?gcaFd(c.redeemed_at):"—")+'</td><td>'+(c.note?esc(c.note):"—")+'</td><td><button class="xb m s" data-a="gcc" data-i="'+esc(c.code)+'">Copier</button>'+(c.redeemed_at?'':' <button class="xb m s" data-a="gct" data-i="'+esc(c.code)+'">'+(c.active?"Désactiver":"Activer")+'</button> <button class="xb m d" data-a="gcd" data-i="'+esc(c.code)+'">Supprimer</button>')+'</td></tr>'}))}
-VW.gcode=async function(el){GCA.list=rq(await sb.rpc("admin_gift_codes_list"))||[];gcaDraw(el)};
-function gcaModal(){modal('<h2>Générer des codes cadeaux</h2><div class="xfm"><label>Remise (%)<input type="number" id="gcP" min="1" max="90" value="10"></label><label>Nombre de codes<input type="number" id="gcN" min="1" max="100" value="1"></label><label>Code valable pendant (jours) — vide = sans limite<input type="number" id="gcE" min="1" max="730" placeholder="ex. 60"></label><label>Réduction utilisable pendant (jours) après activation<input type="number" id="gcR" min="1" max="365" value="30"></label><label>Note interne (facultatif)<input id="gcT" maxlength="80" placeholder="ex. Concours Facebook"></label></div><p style="color:var(--m);font-size:.85rem;margin:8px 0 0">Chaque code contient 6 lettres et chiffres (ex. H7JA91) et ne peut être activé qu’une seule fois. Le client reçoit un code promo à usage unique.</p><div class="xbar"><button class="xb s" data-a="mc">Annuler</button><button class="xb" data-a="gcs">Générer</button></div>')}
-async function gcaMake(){var pc=parseInt(g("gcP").value),n=parseInt(g("gcN").value),e=parseInt(g("gcE").value)||null,r=parseInt(g("gcR").value)||30,t=(g("gcT").value||"").trim();
- if(!(pc>=1&&pc<=90))throw new Error("Remise entre 1 et 90 %");if(!(n>=1&&n<=100))throw new Error("Nombre de codes entre 1 et 100");
- var out=rq(await sb.rpc("admin_create_gift_codes",{p_percent:pc,p_count:n,p_note:t||null,p_expires_days:e,p_reward_days:r}))||[];
- unmodal();GCA.f="ready";await VW.gcode(g("xv"));
- modal('<h2>'+out.length+' code'+(out.length>1?'s':'')+' créé'+(out.length>1?'s':'')+'</h2><p style="color:var(--m);margin:0 0 10px">Remise de '+pc+' %. Copiez-les et envoyez-les à vos clients.</p><textarea id="gcOut" readonly rows="'+Math.min(10,Math.max(2,out.length))+'" style="width:100%;font:700 1.1rem monospace;letter-spacing:.12em;text-align:center">'+out.join("\n")+'</textarea><div class="xbar"><button class="xb s" data-a="gccall">Copier tout</button><button class="xb" data-a="mc">Fermer</button></div>')}
-function gcaCopy(t){try{navigator.clipboard.writeText(t).then(function(){note("Copié")},function(){note("Copie impossible",true)})}catch(e){note("Copie impossible",true)}}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-a=gcn],[data-a=gcs],[data-a=gcf],[data-a=gcc],[data-a=gct],[data-a=gcd],[data-a=gccall]");if(!b)return;var a=b.dataset.a,i=b.dataset.i;
- if(a==="gcn")gcaModal();else if(a==="gcs")act(gcaMake);else if(a==="gcf"){GCA.f=i;gcaDraw(g("xv"))}
- else if(a==="gcc")gcaCopy(i);else if(a==="gccall"){var o=g("gcOut");if(o)gcaCopy(o.value)}
- else if(a==="gct"){var c=GCA.list.filter(function(x){return x.code===i})[0];if(!c)return;act(async function(){rq(await sb.rpc("admin_gift_code_set_active",{p_code:i,p_active:!c.active}));note(c.active?"Code désactivé":"Code activé");await VW.gcode(g("xv"))})}
- else if(a==="gcd"){if(!confirm("Supprimer le code "+i+" ? Cette action est définitive."))return;act(async function(){rq(await sb.rpc("admin_gift_code_delete",{p_code:i}));note("Code supprimé");await VW.gcode(g("xv"))})}});
 
 /* ===== Admin : Annonces (publier, modifier, épingler, masquer, modérer les commentaires) ===== */
 var AN={list:[],imgs:[],orig:[],edit:null,busy:false};
@@ -8872,7 +8852,7 @@ document.addEventListener("keydown",function(e){var t=e.target;if(t&&t.id==="vcI
 document.addEventListener("input",function(e){var t=e.target;if(!t)return;
  if(t.id==="vcIn"){VC.q=t.value;vcSync();if(VC.res&&!VC.busy){VC.res=null;VC.rp=0;VC.rpt="";VC.rpErr="";vcPaint()}}
  else if(t.id==="vcRt"){VC.rpt=t.value}});
-var AXV={menu:["grid","Aperçu"],avis:["star","Donner mon avis"],vc:["shield","Vérifier les contacts"],orders:["clock","Mes commandes"],cg:["gift","Code Cadeau"],gift:["pinpad","Code PIN"],bio:["fp","Déverrouillage biométrique"],ids:["pad","Mes ID de jeu"],info:["user","Informations personnelles"],sec:["shield","Sécurité du compte"],help:["chat","Aide & Support"],rep:["alert","Réclamation ou problème"],terms:["list","Conditions d’utilisation"],privacy:["shield","Politique de confidentialité"],about:["bell","À propos"],theme:["sun","Apparence"],lang:["chat","Langue"]},AXO=["menu","info","ids","sec","orders","cg","gift","bio","help","vc","rep","avis","theme","lang","terms","privacy","about"];
+var AXV={menu:["grid","Aperçu"],avis:["star","Donner mon avis"],vc:["shield","Vérifier les contacts"],orders:["clock","Mes commandes"],gift:["pinpad","Code PIN"],bio:["fp","Déverrouillage biométrique"],ids:["pad","Mes ID de jeu"],info:["user","Informations personnelles"],sec:["shield","Sécurité du compte"],help:["chat","Aide & Support"],rep:["alert","Réclamation ou problème"],terms:["list","Conditions d’utilisation"],privacy:["shield","Politique de confidentialité"],about:["bell","À propos"],theme:["sun","Apparence"],lang:["chat","Langue"]},AXO=["menu","info","ids","sec","orders","gift","bio","help","vc","rep","avis","theme","lang","terms","privacy","about"];
 
 /* ===== Conditions d’utilisation & Politique de confidentialité : pages intégrées au menu Compte (connecté ou non) ===== */
 var LGK=null,
@@ -8929,12 +8909,11 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
 
  if(v==="menu")return h+'<div class="axm"><div class="axcard">'+axHead(u,true)+'</div>'+axAlert(D)+axStats(D)+axComplete(D)+
   axSec("Mon compte",axRow("user","Informations personnelles","Nom, pseudo, téléphone, photo de profil",'data-nv="info"')+axRow("pad","Mes ID de jeu",D.ids.length?D.ids.length+" enregistré"+(D.ids.length>1?"s":""):"Aucun ID enregistré",'data-nv="ids"')+axRow("shield","Sécurité du compte","Mot de passe, e-mail, appareils connectés",'data-nv="sec"'))+
-  axSec("Commandes & cartes cadeaux",axRow("clock","Mes commandes",D.all.length?D.all.length+" commande"+(D.all.length>1?"s":"")+" · suivi en temps réel":"Aucune commande pour le moment",'data-nv="orders"')+axRow("gift","Code Cadeau",cgSub(),'data-nv="cg"')+axRow("pinpad","Code PIN",pinSub(D),D.pin===false?'data-gpmk="1"':'data-nv="gift"')+bioRow(D))+
+  axSec("Commandes & cartes cadeaux",axRow("clock","Mes commandes",D.all.length?D.all.length+" commande"+(D.all.length>1?"s":"")+" · suivi en temps réel":"Aucune commande pour le moment",'data-nv="orders"')+axRow("pinpad","Code PIN",pinSub(D),D.pin===false?'data-gpmk="1"':'data-nv="gift"')+bioRow(D))+
   axSec("Aide & sécurité",axRow("head","Aide & Support","Assistance IA 24h/7j · WhatsApp · questions fréquentes",'data-nv="help"')+axRow("shield","Vérifier les contacts GameCash MG","Facebook ou WhatsApp : est-ce vraiment officiel ?",'data-nv="vc"')+axRow("alert","Réclamation ou problème",rpSub(),'data-nv="rep"')+axRow("star","Donner mon avis",rvSub(),'data-nv="avis"'))+
   axApp()+axSec("Session",axRow("out","Se déconnecter","Fermer votre session sur cet appareil",'id="lo"',"out"))+'</div>'+
   '<div class="axo">'+axAlert(D)+axStats(D)+axComplete(D)+'<div class="axtwo">'+'<div class="panel axp"><div class="ah"><h3>Accès rapide</h3><p>L’essentiel de votre compte, à portée de main.</p></div>'+axQuick()+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Paiement et livraison automatiques.</b> Votre commande est traitée dès que le paiement est confirmé. En cas de souci, le Support vous répond sur WhatsApp.</p></div></div></div>'+axRecent(D,3)+'</div>';
  if(v==="orders"){var L=D.all.slice(0,10);return h+axAlert(D)+axStats(D)+(L.length?L.map(function(o,i){return oCard(o,i)}).join(""):'<div class="panel axp" style="text-align:center"><div class="ah"><h3>Aucune commande pour le moment</h3><p>Vos recharges et cartes cadeaux apparaîtront ici dès votre première commande, avec leur statut de paiement et de livraison mis à jour en temps réel.</p></div><button type="button" class="btn full" data-go="cats"><span>Découvrir les produits</span></button></div>')+(D.all.length?'<button type="button" class="btn sec full" data-go="history"><span>Ouvrir l’historique complet</span></button>':'')}
- if(v==="cg")return h+cgPage();
  if(v==="gift")return h+pinView(D);
  if(v==="bio")return h+bioView(D);
  if(v==="ids")return h+'<div class="panel axp"><div class="ah"><h3>ID de jeu enregistrés</h3><p>Retenus automatiquement lors de vos commandes pour recharger plus vite la prochaine fois. Ils sont liés à votre compte : vous les retrouvez sur tous vos appareils.</p></div>'+(D.ids.length?axIdList(D):'<p class="axnote">Aucun ID enregistré pour le moment. Saisissez et vérifiez votre ID de jeu lors d’une recharge : il sera retenu ici automatiquement. Vous pouvez le supprimer à tout moment avec « Supprimer ».</p><button type="button" class="btn sec full" data-go="cats"><span>Recharger un jeu</span></button>')+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Vérifiez toujours votre ID avant de payer.</b> Une recharge livrée sur un mauvais compte ne peut pas toujours être annulée.</p></div></div>';
@@ -9120,7 +9099,6 @@ function afterBody(u){var v=acView();if(!dataReady()&&!AP.err)return;if(v==="inf
  if((v==="gift"||v==="menu"||v==="sec"||v==="bio")&&gpSt()===null)gpLoad();
  if((v==="bio"||v==="menu"||v==="sec")&&BIO.devs===null&&!BIO.err&&bioSupported())bioLoad();
 
- if(v==="cg")cgMount();
  if(v==="avis"||v==="menu")rvMount();
  if(v==="vc")vcMount();
  if(v==="rep"&&window.gcReportMount)window.gcReportMount()}
@@ -9140,52 +9118,6 @@ function renderAcctView(u){
   else if(!was||acct.__h!==h||!acct.firstChild){var y=acct.scrollTop;if(was&&acct.__v){acct.__ys=acct.__ys||{};acct.__ys[acct.__v]=y}var y2=(was&&acct.__v===v)?y:(v==="menu"&&acct.__ys&&acct.__ys.menu)||0;acct.innerHTML=h;acct.__h=h;afterBody(u);acct.scrollTop=y2;if(y2)requestAnimationFrame(function(){if(acct.scrollTop!==y2)acct.scrollTop=y2})}
   acct.__uid=u.id;acct.__v=v;acct.setAttribute("data-v",v);acct.classList.toggle("ldg",!dataReady()&&!AP.err);acct.classList.add("on");document.body.style.overflow="hidden";try{if(sb&&curUid)rvMount()}catch(e){}}
 try{["scroll","touchmove"].forEach(function(ev){acct.addEventListener(ev,function(){acct.__tc=Date.now()},{passive:true})})}catch(e){}
-
-/* ===== Code Cadeau : code à 6 caractères (lettres + chiffres), historique en haut, activation via Supabase (RPC redeem_gift_code / my_gift_codes) ===== */
-var CG=null;
-function cgS(){return CG||(CG={uid:null,list:null,ld:false,err:false,val:"",busy:false,msg:"",kind:"",res:null,tm:0})}
-function cgSub(){var c=cgS();if(c.list&&c.list.length){var n=c.list.length;return n+" code"+(n>1?"s":"")+" activé"+(n>1?"s":"")+" · historique"}return "Activez un code à 6 caractères"}
-function cgDt(t){try{var d=new Date(t);if(isNaN(d.getTime()))return"";return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
-function cgD(t){try{var d=new Date(t);if(isNaN(d.getTime()))return"";return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
-var CGST={ready:["Disponible","ok"],used:["Utilisée","off"],expired:["Expirée","warn"]};
-function cgRow(x){var st=CGST[x.state]||CGST.expired;
- return '<div class="cgr"><span class="cgi"><svg><use href="#i-gift"/></svg></span><div class="cgt"><b>Code '+esc(x.code)+'</b><small>Activé le '+esc(cgDt(x.redeemed_at))+' · réduction de '+esc(String(x.percent))+' %</small>'+
- (x.state==="ready"?'<div class="cgp"><span>Code promo à saisir dans le panier : <b>'+esc(x.promo||"")+'</b></span><button type="button" class="axmini cpi" data-copy="'+esc(x.promo||"")+'" aria-label="Copier le code promo" title="Copier">'+CPI+'</button></div>'+(x.ends_at?'<small>Valable jusqu’au '+esc(cgD(x.ends_at))+'</small>':''):'')+
- '</div><em class="cgb '+st[1]+'">'+st[0]+'</em></div>'}
-function cgHist(){var c=cgS(),b;
- if(c.list===null)b=c.err?'<div class="cge"><p>Impossible de charger l’historique.</p><button type="button" class="axmini" data-cgretry="1">Réessayer</button></div>':'<div class="cge"><p>Chargement…</p></div>';
- else if(!c.list.length)b='<div class="cge"><span class="cgi"><svg><use href="#i-gift"/></svg></span><p>Aucun code activé pour le moment.</p></div>';
- else b='<div class="cgl">'+c.list.map(cgRow).join("")+'</div>';
- return '<div class="panel axp cgh"><div class="ah"><h3>Historique</h3><p>Les codes cadeaux que vous avez activés.</p></div>'+b+'</div>'}
-function cgForm(){var c=cgS(),r=c.res,ok=r&&r.status==="ok";
- var ms=c.msg?'<p class="cgm '+(c.kind||"er")+'" id="cgMsg" role="alert">'+esc(c.msg)+'</p>':'<p class="cgm" id="cgMsg" role="alert"></p>';
- var win=ok?'<div class="cgok"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i><h4>Code activé</h4><p>Votre réduction de <b>'+esc(String(r.percent))+' %</b> est prête. Saisissez ce code promo dans le panier avant de payer :</p><div class="cgp big"><b>'+esc(r.promo)+'</b><button type="button" class="axmini cpi" data-copy="'+esc(r.promo)+'" aria-label="Copier le code promo" title="Copier">'+CPI+'</button></div>'+(r.ends_at?'<small>Valable jusqu’au '+esc(cgD(r.ends_at))+' · 1 seule utilisation</small>':'')+'<button type="button" class="btn sec full" data-go="cart"><span>Aller au panier</span></button></div>':'';
- return '<div class="panel axp cgf"><div class="ah"><h3>Activer un code cadeau</h3><p>Saisissez le code à 6 caractères (lettres et chiffres) que vous avez reçu.</p></div>'+win+
- '<div class="cglr"><label class="cgl2" for="cgIn">Code cadeau</label><button type="button" class="cgpb" data-cgpaste="1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-paste"/></svg><span>Coller</span></button></div><input class="fld cgin" id="cgIn" name="gc_cg_'+Math.random().toString(36).slice(2,8)+'" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="9" placeholder="XXXXXX" aria-describedby="cgMsg">'+ms+
- '<button type="button" class="btn full" id="cgGo"'+(c.busy?' disabled':'')+'><span>'+(c.busy?'Vérification…':'Activer le code')+'</span></button>'+
- '<ul class="cgn"><li>Un code est composé de 6 lettres et chiffres, par exemple <b>H7JA91</b>.</li><li>Chaque code ne peut être activé qu’une seule fois.</li><li>5 essais maximum, puis pause de 15 minutes.</li></ul></div>'}
-function cgPage(){var c=cgS();return '<div class="cgw">'+cgForm()+cgHist()+'</div>'}
-function cgLoad(f){var c=cgS();if(!sb||!sess||c.ld||(!f&&Date.now()-c.tm<3000))return;c.ld=true;c.tm=Date.now();var me=sess;
- sb.rpc("my_gift_codes").then(function(r){if(me!==sess)return;if(r&&r.error)throw r.error;c.list=Array.isArray(r.data)?r.data:[];c.err=false}).catch(function(){if(c.list===null)c.err=true}).then(function(){c.ld=false;if(acct.classList.contains("on")&&acView()==="cg")acRefresh()})}
-function cgMount(){var c=cgS();if(c.uid!==curUid){CG=null;c=cgS();c.uid=curUid}cgLoad();var i=document.getElementById("cgIn");if(i&&c.val&&i.value!==c.val)i.value=c.val}
-function cgSet(m,k){var c=cgS();c.msg=m||"";c.kind=k||"er";var e=document.getElementById("cgMsg");if(e){e.className="cgm "+(m?c.kind:"");e.textContent=m||""}}
-var CGE={login:"Connectez-vous pour activer un code cadeau.",incorrect:"Un code cadeau comporte 6 caractères : des lettres et des chiffres.",notfound:"Ce code n’existe pas. Vérifiez-le et réessayez.",used:"Ce code a déjà été utilisé.",mine:"Vous avez déjà activé ce code. Retrouvez-le dans l’historique.",inactive:"Ce code n’est plus actif.",expired:"Ce code est expiré.",net:"Connexion impossible. Vérifiez votre internet et réessayez."};
-function cgGo(){var c=cgS(),i=document.getElementById("cgIn");if(!i||c.busy||!sb)return;var v=i.value.replace(/[^A-Za-z0-9]/g,"").toUpperCase();c.val=v;
- if(v.length!==6){cgSet(v.length?"Il manque des caractères : le code en contient 6.":"Saisissez votre code cadeau.");i.focus();return}
- try{i.blur()}catch(x){}c.busy=true;c.res=null;cgSet("");var b=document.getElementById("cgGo");if(b){b.disabled=true;var sp=b.querySelector("span");if(sp)sp.textContent="Vérification…"}
- sb.rpc("redeem_gift_code",{p_code:v}).then(function(r){var d=r&&r.data;if((r&&r.error)||!d)throw new Error("net");
-  c.busy=false;var st=String(d.status||"net");
-  if(st==="ok"){c.res=d;c.val="";c.msg="";try{toast("Code cadeau activé","green")}catch(e){}cgLoad(true);cgRepaint();return}
-  var m=st==="rate_limited"?"Trop d’essais. Réessayez dans "+Math.max(1,Math.ceil((d.retry_after||900)/60))+" minute"+(Math.ceil((d.retry_after||900)/60)>1?"s":"")+".":(CGE[st]||CGE.net);
-  if((st==="notfound"||st==="incorrect")&&typeof d.left==="number"&&d.left>0&&d.left<5)m+=" "+d.left+" essai"+(d.left>1?"s":"")+" restant"+(d.left>1?"s":"")+".";
-  c.msg=m;c.kind="er";cgRepaint()}).catch(function(){c.busy=false;c.msg=CGE.net;c.kind="er";cgRepaint()})}
-function cgRepaint(){var b=document.getElementById("aBody");if(!b||acView()!=="cg")return;var u=curU();if(!u)return;acRefresh();var i=document.getElementById("cgIn");if(i&&cgS().val&&i.value!==cgS().val)i.value=cgS().val}
-document.addEventListener("input",function(e){var t=e.target;if(!t||t.id!=="cgIn")return;var v=t.value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,6);if(t.value!==v){var p=t.selectionStart;t.value=v}cgS().val=v;if(cgS().msg)cgSet("")});
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="cgIn"){e.preventDefault();cgGo()}});
-document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("#cgGo,[data-cgretry],[data-cgpaste]"):null;if(!t)return;if(t.id==="cgGo")cgGo();else if(t.hasAttribute("data-cgpaste")){cgPaste(t)}else{cgS().err=false;cgLoad(true)}});
-function cgPaste(b){var i=document.getElementById("cgIn");var fail=function(){try{toast("Collage automatique indisponible : appuyez longtemps sur le champ puis « Coller ».","red")}catch(e){}if(i)i.focus()};
- try{if(!navigator.clipboard||!navigator.clipboard.readText){fail();return}navigator.clipboard.readText().then(function(x){var m=String(x||"").match(/[A-Za-z0-9]{6}/g),v=(m&&m[0]||String(x||"").replace(/[^A-Za-z0-9]/g,"")).toUpperCase().slice(0,6);if(!v){try{toast("Aucun code trouvé dans le presse-papiers.","red")}catch(e){}return}
-  cgS().val=v;cgSet("");if(i)i.value=v;try{b.blur()}catch(e){}},fail)}catch(e){fail()}}
 
 /* ===== Code PIN : pastille « Clavier sécurisé » + explication (pourquoi les chiffres changent de place) ===== */
 var PNW='<div class="pnw" id="pnW" role="dialog" aria-modal="true" aria-labelledby="pnWt"><div class="pnwb" data-pnx="1"></div><div class="pnws"><button type="button" class="pnwx" data-pnx="1" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="pnwi"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.400 3 7.600 7 9 4-1.400 7-4.600 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 id="pnWt">Pourquoi les chiffres changent de place ?</h3>'+
@@ -9383,7 +9315,7 @@ function axRipple(t,e){try{if(!t||window.matchMedia("(prefers-reduced-motion: re
 function axSwap(d){var b=document.getElementById("aBody");if(b){b.classList.remove("axlv","axswp","axna","axbk");void b.offsetWidth;if(d==="back")b.classList.add("axbk");b.classList.add("axswp");clearTimeout(b.__sw);b.__sw=setTimeout(function(){b.classList.remove("axswp")},520)}}
 var axNavT=0;
 function gpSt(){if(gpFor!==sess){gpin=null;gpFor=sess;GPR={};gpBusy=false;bioReset()}return gpin}
-function hasGiftCart(){return cart.some(function(i){var p=byId[i.id],g=(p&&p.g)||i.id,q=byId[g]||p;return !!q&&(q.k==="c"||vch(g))})}
+function hasGiftCart(){return cart.some(function(i){var p=byId[i.id],g=(p&&p.g)||i.id,q=byId[g]||p;return !!q&&(q.k==="c"||vch(g)||giftLine(i.id))})}
 function gpBlock(){return hasGiftCart()&&!sess}
 function gpRefresh(){if(current==="cart")renderCart();else if(current==="order")renderOrder(true);if(acct.classList.contains("on")&&(atab==="gift"||atab==="menu"||atab==="sec"||atab==="bio")&&curU())acRefresh()}
 function gpLoad(f){if(!sb||!sess||gpBusy||(!f&&Date.now()-gpTry<4000))return;gpBusy=true;gpTry=Date.now();var me=sess;
@@ -9664,7 +9596,12 @@ $("#scDlOk").addEventListener("click",delAll);
 dl.addEventListener("click",function(e){if(e.target===dl&&!busy)dl.hidden=true});
 fab.addEventListener("click",function(){if(isOpen)closeW();else openW()});
 $("#scX").addEventListener("click",closeW);
-$("#scFull").addEventListener("click",function(){w.classList.toggle("full");var f=w.classList.contains("full");this.setAttribute("aria-label",f?"Réduire":"Plein écran");this.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(f?"M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3":"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3")+'"/></svg>';place();ml.scrollTop=ml.scrollHeight});
+$("#scFull").addEventListener("click",function(){var on=!w.classList.contains("full"),f=this;
+ w.classList.toggle("full",on);f.setAttribute("aria-label",on?"Réduire":"Plein écran");
+ f.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(on?"M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3":"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3")+'"/></svg>';
+ w.classList.remove("vvm","kbo","gc-rs");w.style.removeProperty("--vvt");w.style.removeProperty("--vvh");
+ if(!on){try{var ae=document.activeElement;if(ae&&w.contains(ae)&&ae.blur)ae.blur()}catch(e){}document.body.classList.remove("sc-fullm","sc-kb");window.scrollTo(0,0)}
+ place();var gb=function(){place();[ml,document.getElementById("aiMsgs")].forEach(function(x){if(x)x.scrollTop=x.scrollHeight})};gb();requestAnimationFrame(gb);setTimeout(gb,260)});
 btn.addEventListener("click",send);
 inp.addEventListener("input",fit);
 inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}});
@@ -9907,8 +9844,8 @@ function ordHtml(m,i){var o=m.order;if(!o||typeof o!=="object"||!Array.isArray(o
  else if(st==="exp")h+='<div class="aios er">Confirmation expirée (10 minutes).</div><div class="aioa"><button type="button" class="go" data-oa="again">Préparer à nouveau</button></div>';
  else if(st==="err"){h+='<div class="aios er">'+esc(o.err||"Paiement indisponible. Réessayez.")+'</div><div class="aioa"><button type="button" data-oa="no">Annuler</button><button type="button" class="go" data-oa="ok">Réessayer</button></div>'}
  return h+'</div>'}
-function thBox(m){var ks=m.steps.filter(function(k){return STD[k]}).slice(0,14);if(!ks.length)return "";var o=!!m.open,sd=m.seed||m.ts||0,sc=+m.dur>0?" · "+(m.dur/1000).toFixed(1).replace(".",",")+" s":"";
- return '<div class="ath'+(o?" on":"")+'"><button type="button" class="athb" data-th="1" aria-expanded="'+o+'"><span>Résumé · '+ks.length+" étape"+(ks.length>1?"s":"")+sc+'</span><svg class="atc" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="atl"><ol>'+ks.map(function(k){return '<li>'+gcStIcon(k)+'<span><b>'+esc(stDone(k,sd))+'</b><small>'+esc(stDesc(k,m))+'</small></span></li>'}).join("")+"</ol></div></div>"}
+function thBox(m){var ks=m.steps.filter(function(k){return STD[k]}).slice(0,14);if(!ks.length)return "";var sd=m.seed||m.ts||0,lk=ks[ks.length-1],sc=+m.dur>0?" · "+(m.dur/1000).toFixed(1).replace(".",",")+" s":"";
+ return '<div class="ath ats"><button type="button" class="athb" data-th="1" data-meta="'+ks.length+" étape"+(ks.length>1?"s":"")+sc+'" aria-label="Voir les étapes"><span>'+esc(stDone(lk,sd))+'</span></button><div class="atl"><ol>'+ks.map(function(k){return '<li>'+gcStIcon(k)+'<span><b>'+esc(stDone(k,sd))+'</b><small>'+esc(stDesc(k,m))+'</small></span></li>'}).join("")+"</ol></div></div>"}
 function bub(m,i){if(!m.__t)m.__t=(m.ts&&Date.now()-m.ts<4000)?Date.now():1;var _e=Date.now()-m.__t,_nw=_e<340,me=m.r==="u",h=((m.r!=="u"&&!m.err&&Array.isArray(m.steps))?'<div class="rsr">'+thBox(m)+'</div>':"")+'<div class="scr '+(me?"me":"ad")+(m.err?" er":"")+(_nw?" anew":"")+'" data-i="'+i+'"'+(_nw&&_e>0?' style="animation-delay:-'+_e+'ms"':"")+'>'+(me?"":AIAV)+'<div class="scbb">';
  if(me){if(m.imgs&&m.imgs.length)h+='<div class="aith">'+m.imgs.map(function(u){return '<img class="scim'+(m.imgs.length>1?" s":"")+'" src="'+u+'" alt="Image envoyée">'}).join("")+'</div>';else if(m.ni)h+='<p class="aini">'+IC_IMG+(+m.ni>1?(+m.ni)+" images":"1 image")+'</p>'}
  
@@ -11172,7 +11109,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)c
 function gcResume(btn,mode){try{if(!btn)return;var box=btn.closest(".agth,.ath");if(!box)return;var lis=box.querySelectorAll("li");if(!lis.length)return;
 var old=document.querySelector(".rsm");if(old)old.remove();
 var host=mode==="adm"?(document.getElementById("adm")||document.body):document.body,m=document.createElement("div");m.className="rsm";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Résumé");
-var meta=(btn.textContent||"").replace(/^\s*Résumé\s*·?\s*/,"").trim();
+var meta=(btn.getAttribute("data-meta")||btn.textContent||"").replace(/^\s*Résumé\s*·?\s*/,"").trim();
 var items="";lis.forEach(function(l){items+="<li>"+l.innerHTML+"</li>"});
 m.innerHTML='<div class="rsp"><div class="rsh"><div><h4>Résumé</h4><p>'+meta.replace(/[<>&]/g,"")+'</p></div><button type="button" class="rsx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rsb"><ol>'+items+'</ol><p class="rsn">Étapes réellement effectuées pour préparer cette réponse.</p></div></div>';
 var ls=m.querySelectorAll("li");ls.forEach(function(l,i){l.style.animationDelay=(60+i*45)+"ms"});
@@ -14861,40 +14798,6 @@ window.addEventListener("load",function(){pre();fix()});
 </script>
 
 <style id="gc-v21">
-/* Code Cadeau */
-html body #acct .cgw{display:grid;gap:14px}
-html body #acct .cgl{display:grid}
-html body #acct .cgr{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--bd,#e6ebf5)}
-html body #acct .cgr:first-child{border-top:0;padding-top:4px}
-html body #acct .cgi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pri2,#eaf1ff);color:var(--pri,#0b63f6)}
-html body #acct .cgi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html body #acct .cgt{flex:1;min-width:0}
-html body #acct .cgt b{display:block;font-size:.98rem;font-weight:800;letter-spacing:.02em}
-html body #acct .cgt small{display:block;margin-top:2px;color:var(--mut,#64748b);font-size:.8rem;line-height:1.4}
-html body #acct .cgb{flex:none;font-style:normal;font-size:.72rem;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--bg,#f1f5f9);color:var(--mut,#64748b)}
-html body #acct .cgb.ok{background:rgba(22,163,74,.12);color:#16a34a}
-html body #acct .cgb.warn{background:rgba(217,119,6,.13);color:#c26a00}
-html body #acct .cgp{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg,#f1f5f9);font-size:.82rem}
-html body #acct .cgp span{flex:1;min-width:0}
-html body #acct .cgp b{display:inline;font-size:.86rem;letter-spacing:.04em;word-break:break-all}
-html body #acct .cgp.big{justify-content:space-between;padding:12px 14px;margin:10px 0 6px}
-html body #acct .cgp.big b{font-size:1.1rem;letter-spacing:.06em}
-html body #acct .cge{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 6px;text-align:center;color:var(--mut,#64748b);font-size:.9rem}
-html body #acct .cge p{margin:0}
-html body #acct .cgl2{display:block;margin:6px 0 8px;font-size:.84rem;font-weight:700}
-html body #acct .cgin{width:100%;box-sizing:border-box;text-align:center;font-size:1.6rem;font-weight:800;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;padding:14px 10px;font-variant-numeric:tabular-nums}
-html body #acct .cgin::placeholder{letter-spacing:.32em;font-weight:700;color:color-mix(in srgb,var(--mut,#64748b) 55%,transparent)}
-html body #acct .cgm{min-height:1.3em;margin:8px 2px 10px;font-size:.85rem;font-weight:600;text-align:center;color:var(--mut,#64748b)}
-html body #acct .cgm.er{color:#e11d48}
-html body #acct .cgn{margin:16px 0 0;padding:0 0 0 18px;color:var(--mut,#64748b);font-size:.82rem;line-height:1.6}
-html body #acct .cgn b{color:var(--tx,#0b1530);letter-spacing:.05em}
-html body #acct .cgok{display:grid;gap:4px;justify-items:center;text-align:center;margin:4px 0 16px;padding:18px 14px;border-radius:16px;background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.25)}
-html body #acct .cgok i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#16a34a}
-html body #acct .cgok i svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-html body #acct .cgok h4{margin:6px 0 0;font-size:1.05rem}
-html body #acct .cgok p{margin:0;font-size:.9rem;line-height:1.5}
-html body #acct .cgok .cgp.big{width:100%;box-sizing:border-box;background:var(--card,#fff)}
-html body #acct .cgok .btn{margin-top:10px}
 /* Code PIN : pastille en haut à droite */
 html body #acct .pnh{position:relative}
 html body #acct .pnsc{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:6px 8px 6px 10px;border:1px solid color-mix(in srgb,var(--pri,#0b63f6) 30%,transparent);border-radius:99px;background:var(--pri2,#eaf1ff);color:var(--pri,#0b63f6);font:inherit;font-size:.72rem;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
@@ -14937,12 +14840,6 @@ html body #cartBox .kbk{flex:none;display:grid;place-items:center;width:42px;hei
 html body #cartBox .kbk:active{transform:scale(.94)}
 html body #cartBox .kbk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 html body #cartBox .wn>*{flex:1}
-/* Code Cadeau : bouton Coller */
-html body #acct .cglr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 8px}
-html body #acct .cglr .cgl2{margin:0}
-html body #acct .cgpb{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--bd,#e6ebf5);border-radius:99px;background:var(--card,#fff);color:var(--pri,#0b63f6);font:inherit;font-size:.8rem;font-weight:800;outline:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html body #acct .cgpb:active{background:var(--pri2,#eaf1ff)}
-html body #acct .cgpb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== Panier : stepper 1/2/3 clair + squelette de chargement ===== */
 .ks3{padding:14px 10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh)}
@@ -15050,6 +14947,18 @@ html body #v-order .sti.on .std i{animation:stpl 1.4s ease-in-out infinite}
 #admfa .amb:disabled{opacity:.6}
 #admfa .aml{background:none;border:0;color:#9fb0d6;text-decoration:underline;padding:6px}
 #admfa .ame{min-height:1.2em;color:#ff8097}
+</style>
+<style id="gc-v22">
+/* Assistante IA : réponse sans cadre (comme Claude) ; seule la dernière étape reste visible, « … » si trop long */
+html body #aiMsgs .scr.ad{align-self:stretch;max-width:100%;gap:0}
+html body #aiMsgs .scr.ad>.aiav,html body #aiMsgs .scr.ad>.scav{display:none!important}
+html body #aiMsgs .scr.ad .scbb,html body #aiMsgs .scr.ad.er .scbb{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px 4px!important;max-width:100%;width:100%;box-sizing:border-box}
+html body #aiMsgs .scr.ad.er .scbb{color:#e11d48}
+html body #aiMsgs .rsr{width:auto;max-width:100%;margin:6px 0 0 2px}
+html body #aiMsgs .ath.ats{display:block;max-width:100%;min-width:0}
+html body #aiMsgs .ath.ats .athb{display:block!important;width:100%!important;max-width:100%;border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;border-radius:0!important;color:var(--mut,#64748b)!important;font-size:.84rem!important;font-weight:500!important;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #aiMsgs .ath.ats .athb span{display:inline;white-space:nowrap}
+html body #aiMsgs .ath.ats .athb:hover{color:var(--tx,#0b1530)!important}
 </style>
 </body>
 </html>
