@@ -9625,7 +9625,7 @@ $("#scDlOk").addEventListener("click",delAll);
 dl.addEventListener("click",function(e){if(e.target===dl&&!busy)dl.hidden=true});
 fab.addEventListener("click",function(){if(isOpen)closeW();else openW()});
 $("#scX").addEventListener("click",closeW);
-$("#scFull").addEventListener("click",function(){var on=!w.classList.contains("full"),f=this;
+$("#scFull").addEventListener("click",function(ev){if(ev){ev.stopPropagation()}var on=!w.classList.contains("full"),f=this;
  w.classList.toggle("full",on);f.setAttribute("aria-label",on?"Réduire":"Plein écran");
  f.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(on?"M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3":"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3")+'"/></svg>';
  w.classList.remove("vvm","kbo","gc-rs");w.style.removeProperty("--vvt");w.style.removeProperty("--vvh");
@@ -14754,7 +14754,7 @@ html[data-theme="dark"] .gcib-b{color:#f0b596}
  /* Chat : il s'ouvre en petit ; on touche l'en-tête (ou on glisse vers le haut) pour passer en plein écran, et on retouche pour réduire. */
  try{var w=document.getElementById("scw"),f=document.getElementById("scFull"),hd=w&&w.querySelector(".sch");
   if(w&&f&&hd){var y0=null;
-   hd.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))return;f.click()});
+   hd.addEventListener("click",function(e){var pa=e.composedPath?e.composedPath():[];if(e.__gcFull||pa.some(function(n){return n&&n.tagName==="BUTTON"})||(e.target.closest&&e.target.closest("button")))return;f.click()});
    hd.addEventListener("touchstart",function(e){y0=e.touches&&e.touches[0]?e.touches[0].clientY:null},{passive:true});
    hd.addEventListener("touchend",function(e){if(y0===null)return;var t=e.changedTouches&&e.changedTouches[0];if(!t)return;var d=t.clientY-y0;y0=null;
     var full=w.classList.contains("full");if((d<-30&&!full)||(d>30&&full)){f.click();e.preventDefault()}},{passive:false})}}catch(e){}
@@ -14876,17 +14876,6 @@ html body #aiMsgs .ath.ats .athb:hover{border-color:var(--pri,#0b63f6)!important
 /* Mes commandes (compte) : même présentation que l'Historique */
 html body #acct .aoh{margin:0 0 4px}
 </style>
-<style id="gc-v22">
-/* Assistante IA : réponse sans cadre (comme Claude) ; seule la dernière étape reste visible, « … » si trop long */
-html body #aiMsgs .scr.ad{align-self:stretch;max-width:100%;gap:0}
-html body #aiMsgs .scr.ad>.aiav,html body #aiMsgs .scr.ad>.scav{display:none!important}
-html body #aiMsgs .scr.ad .scbb,html body #aiMsgs .scr.ad.er .scbb{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px 4px!important;max-width:100%;width:100%;box-sizing:border-box}
-html body #aiMsgs .scr.ad.er .scbb{color:#e11d48}
-html body #aiMsgs .rsr{width:auto;max-width:100%;margin:6px 0 0 2px}
-html body #aiMsgs .ath.ats{display:block;max-width:100%;min-width:0}
-html body #aiMsgs .ath.ats .athb{display:block!important;width:100%!important;max-width:100%;border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;border-radius:0!important;color:var(--mut,#64748b)!important;font-size:.84rem!important;font-weight:500!important;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-html body #aiMsgs .ath.ats .athb span{display:inline;white-space:nowrap}
-html body #aiMsgs .ath.ats .athb:hover{color:var(--tx,#0b1530)!important}
-</style>
+
 </body>
 </html>
