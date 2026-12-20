@@ -86,12 +86,10 @@ html.gcb,html.gcb body{overflow:hidden!important;height:100%}
 <meta name="googlebot" content="index, follow">
 <meta name="geo.region" content="MG">
 <link rel="canonical" href="https://gamecash-mg.vercel.app/">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="icon" type="image/png" sizes="48x48" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
 <link rel="shortcut icon" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png">
 <link rel="preload" as="image" href="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GameCash MG">
@@ -5032,7 +5030,9 @@ var SB_URL="https://zstfejffovkcqcrjxada.supabase.co",SB_KEY="sb_publishable_kU8
 /* retour Google : succès -> session posée ; annulation / refus -> message clair, retour sur l'écran de connexion, adresse propre */
 if(window.__gcOA){(function(oa){var hp=new URLSearchParams(String(oa.h||"").replace(/^#/,"")),qp=new URLSearchParams(String(oa.q||"")),at=hp.get("access_token"),rt=hp.get("refresh_token"),
  ec=String(hp.get("error")||qp.get("error")||""),ed=String(hp.get("error_description")||qp.get("error_description")||""),cd=qp.get("code");window.__gcOA=null;
- var fin=function(){try{history.replaceState(null,"","#account")}catch(e){}try{go("account")}catch(e){}};
+ var fin=function(){try{history.replaceState(null,"","#account")}catch(e){}try{go("account")}catch(e){}
+ /* filet : si le compte reste vide ou « en attente » après le retour de Google, on le ré-affiche (jamais d'écran blanc) */
+ var wd=function(n){setTimeout(function(){try{var b=document.getElementById("accBox");if(current==="account"&&sess&&b&&(!b.firstElementChild||b.classList.contains("gwait"))){b.classList.remove("gwait");renderAcc()}}catch(e){}if(n<4)wd(n+1)},800)};wd(0)};
  if(at&&rt&&sb){sb.auth.setSession({access_token:at,refresh_token:rt}).then(function(r){if(r&&r.error)throw r.error;setTimeout(function(){fin();try{toast("Connecté avec Google")}catch(e){}},0)}).catch(function(x){gcErr("oauth.return",x);setTimeout(function(){fin();try{toast("Connexion Google impossible. Réessayez.","red")}catch(e){}},400)})}
  else if(ec||ed){try{sessionStorage.removeItem("gc_pinreset")}catch(e){}
   var den=/access_denied|denied|cancel|annul/i.test(ec+" "+ed);
@@ -8572,7 +8572,7 @@ function sessMail(){try{var k=Object.keys(localStorage).filter(function(k){retur
 function gBoxClr(){var b=$("#accBox");if(b){b.innerHTML="";b.classList.remove("gwait")}}
 function gateGo(u){gateFor=null;clearTimeout(gateTm);
   if(S.ok&&S.mail===u.m){gBoxClr();return}
-  if(sess!==u.m){var b0=$("#accBox");if(b0)b0.classList.remove("gwait");return}gBoxClr();var cu=curU();if(cu)_o3(cu)}
+  if(String(sess||"").toLowerCase()!==String(u.m||"").toLowerCase()){var b0=$("#accBox");if(b0)b0.classList.remove("gwait");try{renderAcc()}catch(x){}return}gBoxClr();var cu=curU();if(cu)_o3(cu);else{try{renderAcc()}catch(x){}}}
 /* on attend (1,5 s max) que le profil et les commandes soient là : l'écran change une seule fois, sans clignoter */
 function gateDone(u,why){clearTimeout(gateLd);if(gateFor!==u.m)return;
   if(why==="timeout"||(S.ok&&S.mail===u.m)||dataReady()||AP.err)return gateGo(u);
@@ -8585,7 +8585,7 @@ openAcct=function(u){acct.style.visibility="";
  var bx=$("#accBox");if(bx&&bx.firstChild)bx.classList.add("gwait");else acct.classList.remove("on");
  /* admin : aucun texte de chargement ; client : texte simple seulement si l'attente dure */
  clearTimeout(gateLd);
- clearTimeout(gateTm);gateTm=setTimeout(function(){gateDone(u,"timeout")},9000);
+ clearTimeout(gateTm);gateTm=setTimeout(function(){gateDone(u,"timeout")},3000);
  gate(u).then(function(){gateDone(u)},function(e){console.error("admin",e);gateDone(u)})};
 /* pré-vérification admin dès la connexion : le compte s'affiche instantanément, sans écran vide */
 async function warmAdm(se){try{var us=se&&se.user,t=se&&se.access_token;if(!us||!t||S.mail===us.email)return;var j=await fetch(ADM_URL+"/me",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+t},body:"{}"}).then(function(r){return r.json()});if(S.mail===us.email)return;S.ok=!!(j&&j.admin);gcAdminFlag(S.ok);S.mail=us.email;admHintSet(us.email,S.ok)}catch(e){gcErr("admin.check",e)}}
@@ -9123,29 +9123,22 @@ function renderAcctView(u){
 try{["scroll","touchmove"].forEach(function(ev){acct.addEventListener(ev,function(){acct.__tc=Date.now()},{passive:true})})}catch(e){}
 
 
-/* ===== Compte > Mes commandes : même présentation que l'Historique (En direct, chiffres, recherche, filtres, groupes par date) ===== */
-var aoF="all",aoQ="",aoN=20;
-function aoList(all){var sf=hf,sq=hq;hf=aoF;hq=aoQ;var l;try{l=hList(all)}finally{hf=sf;hq=sq}return l}
+/* ===== Compte > Mes commandes : suivi des commandes en cours d'abord, puis les terminées (l'Historique garde la liste complète, la recherche et les filtres) ===== */
+var aoN=5;
 function acOrdersHtml(){
- var all=myOrders(),isD=function(o){return stat(o)[0]===3},nDone=all.filter(isD).length,nRef=all.filter(function(o){return stat(o)[0]===0}).length,
- nWait=all.filter(function(o){return payState(o)==="unpaid"}).length,nRun=all.length-nDone-nRef-nWait,spent=all.filter(paidOk).reduce(function(t,o){return t+otm(o)},0);
- if(aoF==="ref"&&!nRef)aoF="all";if(aoF==="wait"&&!nWait)aoF="all";
- var live=hluHtml().replace(/ id="[^"]*"/g,"").replace(/<em class="hlt"[^>]*>[^<]*<\/em>/,"");
- var h='<div class="hh aoh"><div class="hhr"><h3>Mes commandes</h3>'+live+'</div><p>'+(all.length?"Suivi en temps réel : paiement et livraison de toutes vos commandes, mis à jour tout seuls.":"Vos commandes apparaîtront ici dès la première, avec leur suivi en temps réel.")+'</p></div>';
+ var all=myOrders(),isD=function(o){return stat(o)[0]===3},isR=function(o){return stat(o)[0]===0},
+ run=all.filter(function(o){return !isD(o)&&!isR(o)}),end=all.filter(function(o){return isD(o)||isR(o)}),
+ nDone=all.filter(isD).length,spent=all.filter(paidOk).reduce(function(t,o){return t+otm(o)},0),
+ live=hluHtml().replace(/ id="[^"]*"/g,"").replace(/<em class="hlt"[^>]*>[^<]*<\/em>/,"");
+ var h='<div class="aoh"><p>'+(all.length?"Suivez ici vos commandes en cours : paiement et livraison se mettent à jour tout seuls.":"Vos commandes apparaîtront ici dès la première, avec leur suivi en temps réel.")+'</p>'+live+'</div>';
  if(!all.length)return h+'<div class="hz"><span><svg><use href="#i-clock"/></svg></span><h4>Aucune commande pour le moment</h4><p>Votre première commande apparaîtra ici, avec son suivi en temps réel.</p><button type="button" class="btn" data-go="cats">Découvrir les produits</button></div>';
- h+='<div class="hs hvst"><div><b>'+nDone+'</b><small>Livrées</small></div><div><b>'+nRun+'</b><small>En cours</small></div><div><b>'+ar(spent)+'</b><small>Total payé</small></div></div>';
- if(all.length>=3)h+='<div class="hq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aoQ" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="Rechercher : n° de commande, jeu…" aria-label="Rechercher dans mes commandes" value="'+esc(aoQ)+'"></div>';
- var ch=[["all","Toutes",all.length],["run","En cours",nRun],["done","Livrées",nDone]];if(nRef)ch.push(["ref","Rejetées",nRef]);if(nWait)ch.splice(1,0,["wait","En attente",nWait]);
- return h+'<div class="chips" id="aoC">'+ch.map(function(c){return '<button type="button" data-aof="'+c[0]+'" class="'+(c[0]===aoF?"on":"")+'">'+c[1]+'<em>'+c[2]+'</em></button>'}).join("")+'</div><div id="aoL">'+aoItems()+'</div>'}
-function aoItems(){var all=myOrders(),list=aoList(all),h="";
- if(!list.length)return '<div class="hz"><span><svg><use href="#i-'+(aoQ.trim()?"search":"check")+'"/></svg></span><h4>'+(aoQ.trim()?"Aucun résultat":"Rien à afficher ici")+'</h4><p>'+(aoQ.trim()?"Aucune commande ne correspond à « "+esc(aoQ.trim())+" ». Essayez un numéro de commande ou le nom d’un jeu.":aoF==="run"?"Aucune commande en cours pour le moment.":aoF==="wait"?"Aucune commande en attente de paiement.":aoF==="ref"?"Aucune livraison rejetée.":"Aucune commande n’a encore été livrée.")+'</p></div>';
- var last="";list.slice(0,aoN).forEach(function(o,ix){var g=grp(o);if(g!==last){h+='<div class="hg">'+g+'</div>';last=g}h+=oCard(o,ix)});
- if(list.length>aoN)h+='<button type="button" class="hmore" data-aomore="1">Afficher plus</button>';return h}
-function aoFill(){var e=document.getElementById("aoL");if(e)e.innerHTML=aoItems()}
-document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="aoQ"){aoQ=t.value;aoN=20;aoFill()}});
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-aof],[data-aomore]");if(!t)return;
- if(t.dataset.aomore){aoN+=20;aoFill();return}
- aoF=t.dataset.aof;aoN=20;var c=document.getElementById("aoC");if(c)c.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===t)});aoFill()});
+ h+='<div class="hs hvst"><div><b>'+run.length+'</b><small>En cours</small></div><div><b>'+nDone+'</b><small>Livrées</small></div><div><b>'+ar(spent)+'</b><small>Total payé</small></div></div><div class="aol">';
+ if(run.length)h+='<div class="hg">En cours · '+run.length+'</div>'+run.map(function(o,i){return oCard(o,i)}).join("");
+ else h+='<div class="hz"><span><svg><use href="#i-check"/></svg></span><h4>Aucune commande en cours</h4><p>Toutes vos commandes sont terminées. Retrouvez-les ci-dessous.</p></div>';
+ if(end.length){h+='<div class="hg">Terminées</div>'+end.slice(0,aoN).map(function(o,i){return oCard(o,i)}).join("");
+  if(end.length>aoN)h+='<button type="button" class="hmore" data-aomore="1">Afficher plus</button>'}
+ return h+'<button type="button" class="btn sec full aoall" data-go="history"><span>Voir tout l’historique</span></button></div>'}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-aomore]");if(!t)return;aoN+=5;try{acRefresh()}catch(x){}});
 
 /* ===== Code PIN : pastille « Clavier sécurisé » + explication (pourquoi les chiffres changent de place) ===== */
 var PNW='<div class="pnw" id="pnW" role="dialog" aria-modal="true" aria-labelledby="pnWt"><div class="pnwb" data-pnx="1"></div><div class="pnws"><button type="button" class="pnwx" data-pnx="1" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="pnwi"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.400 3 7.600 7 9 4-1.400 7-4.600 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 id="pnWt">Pourquoi les chiffres changent de place ?</h3>'+
@@ -14867,14 +14860,19 @@ html body #aiMsgs .scr.ad .scbb li{margin:6px 0}
 html body #aiMsgs .scr.ad .scbb .aih{margin:16px 0 6px}
 html body #aiMsgs .rsr{width:100%;max-width:100%;margin:8px 0 12px;display:block}
 html body #aiMsgs .ath.ats{display:block;max-width:100%;min-width:0;margin:0!important}
-html body #aiMsgs .ath.ats .athb{display:flex!important;align-items:center;gap:10px;width:100%!important;max-width:100%;box-sizing:border-box;border:1px solid var(--bd,#e5e7eb)!important;background:var(--card,#fff)!important;box-shadow:none!important;padding:8px 12px 8px 10px!important;border-radius:14px!important;color:var(--tx,#0b1530)!important;font-size:.86rem!important;font-weight:600!important;text-align:left;cursor:pointer}
-html body #aiMsgs .ath.ats .athb .rsi{flex:none;width:28px;height:28px;border-radius:9px}
-html body #aiMsgs .ath.ats .athb .rsi svg{width:16px;height:16px}
-html body #aiMsgs .ath.ats .athb .atx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
-html body #aiMsgs .ath.ats .athb .ate{flex:none;width:18px;height:18px;fill:none;stroke:var(--mut,#64748b);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:1!important;transform:none!important}
-html body #aiMsgs .ath.ats .athb:hover{border-color:var(--pri,#0b63f6)!important}
+html body #aiMsgs .ath.ats .athb{display:flex!important;align-items:center;gap:8px;width:auto!important;max-width:100%;box-sizing:border-box;border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 0!important;border-radius:0!important;color:var(--mut,#64748b)!important;font-size:.92rem!important;font-weight:400!important;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #aiMsgs .ath.ats .athb .rsi{flex:none;width:20px;height:20px;border-radius:0;background:transparent!important;color:var(--mut,#64748b)!important;box-shadow:none!important;animation:none!important}
+html body #aiMsgs .ath.ats .athb .rsi svg{width:18px;height:18px}
+html body #aiMsgs .ath.ats .athb .atx{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+html body #aiMsgs .ath.ats .athb .ate{flex:none;width:16px;height:16px;fill:none;stroke:var(--mut,#64748b);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9!important;transform:none!important}
+html body #aiMsgs .ath.ats .athb:hover,html body #aiMsgs .ath.ats .athb:active{border:0!important;background:transparent!important;color:var(--tx,#0b1530)!important}
+html body #aiMsgs .rsr{margin:6px 0 8px}
 /* Mes commandes (compte) : même présentation que l'Historique */
-html body #acct .aoh{margin:0 0 4px}
+html body #acct .aoh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+html body #acct .aoh p{margin:0;flex:1;min-width:0;color:var(--mut,#64748b);font-size:.88rem;line-height:1.5}
+html body #acct .aoh .hlv{flex:none}
+html body #acct .aol .hg{margin:16px 2px 8px}
+html body #acct .aol .hmore,html body #acct .aol .aoall{margin-top:12px}
 </style>
 
 </body>
