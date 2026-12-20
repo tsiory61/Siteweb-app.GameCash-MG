@@ -14,6 +14,12 @@ if(tok||err||code){window.__gcOA={h:h,q:q}}
 if(err&&!tok){history.replaceState(null,"",location.pathname+"#account")}
 }catch(e){}})();
 </script>
+<script id="gc-scroll-guard">
+/* Le fil du chat ne doit jamais « sauter » en bas pendant que le client fait défiler (barre d'adresse qui bouge, clavier, redimensionnement) */
+(function(){var t=0;function mk(){t=Date.now()}
+["touchstart","touchmove","touchend","wheel","pointerdown"].forEach(function(e){document.addEventListener(e,mk,{passive:true,capture:true})});
+window.gcUsr=function(){if(Date.now()-t>2200)return false;var a=document.activeElement;return !(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))}})();
+</script>
 <script>
 /* « Version pour ordinateur » sur téléphone (Chrome/Samsung) : on fige la largeur à 1280 px pour que le mode PC reste stable après chaque clic de menu et ne retombe plus en mode téléphone. */
 (function(){try{var ua=navigator.userAgent||"",tp=navigator.maxTouchPoints||0,sm=Math.min(screen.width||9999,screen.height||9999)<=900;
@@ -9643,7 +9649,7 @@ ml.addEventListener("click",function(e){var im=e.target.closest(".scim");if(!im|
 lb.addEventListener("click",function(){gcLbOut(lb)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!lb.hidden)gcLbOut(lb);else if(!dl.hidden)dl.hidden=true;else if(isOpen)closeW()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&uid){load()}});
-if(window.visualViewport){var vr=function(){place();if(isOpen)ml.scrollTop=ml.scrollHeight};visualViewport.addEventListener("resize",vr);visualViewport.addEventListener("scroll",place)}
+if(window.visualViewport){var vr=function(){place();if(isOpen&&!(window.gcUsr&&window.gcUsr()))ml.scrollTop=ml.scrollHeight};visualViewport.addEventListener("resize",vr);visualViewport.addEventListener("scroll",place)}
 inp.addEventListener("focus",function(){setTimeout(function(){place();ml.scrollTop=ml.scrollHeight},250)});
 /* API pour le menu des messages (appui long, plein écran) */
 window.gcSup={
@@ -9779,6 +9785,7 @@ var SETS={
  rd:{p:[["analysé",""],["examiné",""],["étudié",""],["décortiqué",""],["décodé",""],["interprété",""],["passé"," en revue"],["relu",""],["compris",""],["cerné",""]],n:["Analyse","Examen","Étude","Lecture","Décodage","Interprétation","Décryptage","Revue","Compréhension","Cernage"]},
  wr:{p:[["rédigé",""],["composé",""],["relu",""],["structuré",""],["ajusté",""],["peaufiné",""],["vérifié",""],["contrôlé",""],["finalisé",""],["corrigé",""]],n:["Rédaction","Composition","Relecture","Structuration","Ajustement","Peaufinage","Vérification","Contrôle","Finalisation","Correction"]}
 };
+var SD=[""," avec soin"," en détail"," point par point"," à l’instant"],SL=[""," avec attention"," en détail"," pas à pas"," en profondeur"];
 function sx(g,b){return g==="f"?b+"e":g==="mp"?b+"s":g==="fp"?b+"es":b}
 function up(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 /* objet = [forme avec « de », sujet, genre] */
@@ -9808,7 +9815,7 @@ var OB={
  "tool:site_status":["chk",[["de l’état du service","l’état du service","m"],["des frais en vigueur","les frais en vigueur","mp"],["du taux de change","le taux de change","m"],["du délai de paiement","le délai de paiement","m"],["des produits épuisés","les produits épuisés","mp"],["de l’ouverture du service","l’ouverture du service","f"],["des délais de livraison","les délais de livraison","mp"],["de la disponibilité du site","la disponibilité du site","f"],["des réglages actuels du site","les réglages actuels du site","mp"],["de l’état des paiements","l’état des paiements","m"]]]
 };
 Object.keys(OB).forEach(function(k){var st=SETS[OB[k][0]],ob=OB[k][1];if(!STD[k])return;var dn=[],lv=[];
- ob.forEach(function(o){st.p.forEach(function(v){dn.push(up(o[1])+" "+sx(o[2],v[0])+v[1])});st.n.forEach(function(n){lv.push(n+" "+o[0]+"…")})});
+ ob.forEach(function(o){st.p.forEach(function(v){SD.forEach(function(x){dn.push(up(o[1])+" "+sx(o[2],v[0])+v[1]+x)})});st.n.forEach(function(n){SL.forEach(function(x){lv.push(n+" "+o[0]+x+"…")})})});
  STD[k][0]=STD[k][0].concat(dn);STL[k]=(STL[k]||[]).concat(lv)});
 })();STD["po:product"]=[["Jeu et serveur identifiés","Produit retrouvé et serveur confirmé"],"Le jeu et le serveur de votre compte ont été rapprochés du catalogue."];
 STD["po:pack"]=[["Pack et stock contrôlés","Disponibilité du pack vérifiée"],"Le pack demandé existe sur ce serveur et il en reste en stock."];
@@ -9865,11 +9872,12 @@ function stRow(k,n){var ks=(steps.length?steps.slice(0,Math.max(1,Math.min(n||1,
  return '<div class="s c" data-k="'+k+'"><div class="ath ats lv"><button type="button" class="athb" data-th="1" data-meta="'+ks.length+' étape'+(ks.length>1?"s":"")+' en cours" aria-label="Voir les étapes en cours">'+gcStIcon(k,lv)+'<span class="atx stx">'+esc(lv)+'</span><svg class="ate" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="atl"><ol>'+li+'</ol></div></div></div>'}
 function stHtml(){var k=steps.length?steps[steps.length-1]:"memory";return stRow(k,steps.length||1)}
 var stQ={shown:0,last:0,t:0};
+function stGap(){return Math.max(0,steps.length-stQ.shown)>3?950:1500}
 function drawSteps(){var el=$("#aiSt");if(!el)return;if(steps.length<=1&&stQ.shown>1)stQ.shown=0;
- var pump=function(){var e=$("#aiSt");if(!e){stQ.shown=0;return}var now=Date.now(),wait=Math.max(0,650-(now-stQ.last)),want=steps.length;if(stQ.shown>=want)return;
-  var go=function(){var e2=$("#aiSt");if(!e2)return;stQ.shown=Math.min(stQ.shown+1,steps.length);var k=steps[stQ.shown-1];stQ.last=Date.now();e2.innerHTML=stRow(k,stQ.shown);var near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<200;if(near)ml.scrollTop=ml.scrollHeight;aiArrow();if(stQ.shown<steps.length)stQ.t=setTimeout(pump,650)};
+ var pump=function(){var e=$("#aiSt");if(!e){stQ.shown=0;return}var now=Date.now(),wait=Math.max(0,stGap()-(now-stQ.last)),want=steps.length;if(stQ.shown>=want)return;
+  var go=function(){var e2=$("#aiSt");if(!e2)return;stQ.shown=Math.min(stQ.shown+1,steps.length);var k=steps[stQ.shown-1];stQ.last=Date.now();e2.innerHTML=stRow(k,stQ.shown);var near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<200;if(near&&!window.gcUsr())ml.scrollTop=ml.scrollHeight;aiArrow();if(stQ.shown<steps.length)stQ.t=setTimeout(pump,stGap())};
   var c=e.firstElementChild;clearTimeout(stQ.t);if(c&&!c.classList.contains("out")&&stQ.shown>0){c.classList.add("out");stQ.t=setTimeout(go,Math.max(wait,170))}else stQ.t=setTimeout(go,wait)};
- if(!stQ.t||stQ.shown===0||Date.now()-stQ.last>650)pump();else if(stQ.shown<steps.length&&!el.querySelector(".out")){clearTimeout(stQ.t);stQ.t=setTimeout(pump,Math.max(0,650-(Date.now()-stQ.last)))}}
+ if(!stQ.t||stQ.shown===0||Date.now()-stQ.last>stGap())pump();else if(stQ.shown<steps.length&&!el.querySelector(".out")){clearTimeout(stQ.t);stQ.t=setTimeout(pump,Math.max(0,stGap()-(Date.now()-stQ.last)))}}
 async function readStream(res,onStep){var rd=res.body.getReader(),dec=new TextDecoder(),buf="",out=null,eat=function(l){if(!l.trim())return;var e;try{e=JSON.parse(l)}catch(x){return}if(e.t==="step")onStep(e.k);else if(e.t==="done")out=e.r};for(;;){var r=await rd.read();if(r.done)break;buf+=dec.decode(r.value,{stream:true});var ln=buf.split("\n");buf=ln.pop();ln.forEach(eat)}eat(buf);return out}
 var VN={home:"Accueil",cats:"Catégories",cart:"Panier",history:"Historique",account:"Mon compte",faq:"Aide & FAQ"};
 var coarse=function(){return matchMedia("(pointer:coarse)").matches};
@@ -10020,7 +10028,7 @@ function render(stick){try{if(window.gcTypeLoop)window.gcTypeLoop("ai",busy)}cat
  if(!msgs.length){h='<div class="sce"><span class="scav ia aiav" aria-hidden="true"><img src="https://i.postimg.cc/0NYfMtph/images.png" alt="" decoding="async"></span><b>Bonjour, je suis l’Assistante IA</b><p>Je vous aide à passer commande, suivre une livraison, retrouver votre ID de jeu ou choisir un moyen de paiement.</p></div>'}
  else msgs.forEach(function(m,i){h+=bub(m,i)});
  if(busy)h+='<div class="scr ad">'+AIAV+'<div class="scbb"><div class="aist" id="aiSt">'+stHtml()+'</div></div></div>';
- var near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<160;ml.innerHTML=h;if(!msgs.length)ml.scrollTop=0;else if(stick||near||busy)ml.scrollTop=ml.scrollHeight;drawQr();aiArrow()}
+ var st0=ml.scrollTop,near=ml.scrollHeight-ml.scrollTop-ml.clientHeight<160,us=window.gcUsr&&window.gcUsr();ml.innerHTML=h;if(!msgs.length)ml.scrollTop=0;else if(stick||(!us&&(near||busy)))ml.scrollTop=ml.scrollHeight;else ml.scrollTop=st0;drawQr();aiArrow()}
 function ctx(){var v=typeof current==="string"?current:"home",o={view:v};if(v==="game"&&typeof gid==="string"&&gid)o.game=gid;return o}
 function payload(){
  var list=msgs.filter(function(m){return !m.err&&(m.t||(m.imgs&&m.imgs.length))}).slice(-16),left=4,withImg=0;
@@ -10084,6 +10092,8 @@ if(od){msgs.forEach(function(x){if(x.order&&!x.order.ost)x.order.ost="old"});ans
   ans={r:"a",err:1,t:msg,actions:(code==="daily"||code==="unavailable"||code==="busy"||code==="server")?[{t:"support"}]:[],ts:Date.now()};
   gcTrack("ai_error",{code:code,latency_ms:Date.now()-t0,has_image:m.imgs.length>0,$ai_trace_id:(e&&e.trace)||null})}
  if(uid!==u0||my!==rid){return}
+ /* analyse calme : on laisse défiler toutes les étapes (au moins ~3,4 s) avant d'afficher la réponse */
+ if(!ans.err){try{var dl=Date.now()+8000;while(Date.now()<dl&&(stQ.shown<steps.length||Date.now()-t0<3400||Date.now()-stQ.last<1100)){drawSteps();await new Promise(function(r){setTimeout(r,140)});if(uid!==u0||my!==rid)return}}catch(e){}}
  msgs.push(ans);sav();busy=false;btn.disabled=false;render(true);
  if(!coarse())inp.focus()}
 
@@ -10171,7 +10181,7 @@ ml.addEventListener("click",function(e){var t=e.target,c=t.closest(".aic");if(c)
  var z=t.closest(".aiw");if(z){zoomFig(z);return}
  var im=t.closest(".scim");if(im&&lb&&/^(data:image|https?:)/.test(im.src)){lb.firstElementChild.src=im.src;lb.hidden=false}});
 
-if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(tab==="ai"&&!w.hidden&&ml.scrollHeight-ml.scrollTop-ml.clientHeight<400)ml.scrollTop=ml.scrollHeight});
+if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(tab==="ai"&&!w.hidden&&!window.gcUsr()&&ml.scrollHeight-ml.scrollTop-ml.clientHeight<400)ml.scrollTop=ml.scrollHeight});
 /* ouverture du chat : onglet Support si un message admin non lu, sinon le dernier onglet utilisé */
 var fab=$("#scFab");
 if(fab)fab.addEventListener("click",function(){if(document.body.classList.contains("sc-open"))return;
@@ -14489,7 +14499,7 @@ html body #accBox .ga.auth>.gh .gx-pay small{color:rgba(255,255,255,.8)!importan
   w.classList.toggle("gc-rs",rs);
   if(vv){w.style.setProperty("--vvt",Math.max(0,vv.offsetTop)+"px");w.style.setProperty("--vvh",Math.round(vv.height)+"px")}
   if(window.scrollY)window.scrollTo(0,0);
-  var m=document.getElementById("scMsgs"),a=document.getElementById("aiMsgs");[m,a].forEach(function(x){if(x&&x.offsetParent&&x.scrollHeight-x.scrollTop-x.clientHeight<420)x.scrollTop=x.scrollHeight})}
+  var m=document.getElementById("scMsgs"),a=document.getElementById("aiMsgs");if(window.gcUsr&&window.gcUsr())return;[m,a].forEach(function(x){if(x&&x.offsetParent&&x.scrollHeight-x.scrollTop-x.clientHeight<420)x.scrollTop=x.scrollHeight})}
  var pt=null;function poll(){clearInterval(pt);var n=0;pt=setInterval(function(){fx();if(++n>25||!w.contains(document.activeElement)&&n>8)clearInterval(pt)},120)}
  function later(){fx();poll()}
  try{new MutationObserver(sync).observe(w,{attributes:true,attributeFilter:["class","hidden"]})}catch(e){}
@@ -14992,6 +15002,17 @@ html body #aiMsgs .aist .ath.ats .athb .rsi{display:grid!important}
 html body #aiMsgs .aist .ath .atl{display:none!important}
 html body #aiMsgs .aist .ath.ats .athb .atx{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html body #aiMsgs .ath.ats .athb .atx{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+/* Assistante IA : la réponse apparaît en douceur (résumé, puis texte, puis boutons) */
+@keyframes gcRv{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+html body #aiMsgs .scr.ad.anew .scbb>*{animation:gcRv .6s cubic-bezier(.2,.8,.2,1) both}
+html body #aiMsgs .scr.ad.anew .scbb>*:nth-child(2){animation-delay:.07s}
+html body #aiMsgs .scr.ad.anew .scbb>*:nth-child(3){animation-delay:.14s}
+html body #aiMsgs .scr.ad.anew .scbb>*:nth-child(4){animation-delay:.21s}
+html body #aiMsgs .scr.ad.anew .scbb>*:nth-child(5){animation-delay:.28s}
+html body #aiMsgs .scr.ad.anew .scbb>*:nth-child(n+6){animation-delay:.35s}
+html body #aiMsgs .rsr:has(+.scr.anew){animation:gcRv .5s ease both}
+html body #aiMsgs .aist .s.c{animation-duration:.45s}
+@media(prefers-reduced-motion:reduce){html body #aiMsgs .scr.ad.anew .scbb>*,html body #aiMsgs .rsr:has(+.scr.anew){animation:none}}
 </style>
 
 </body>
