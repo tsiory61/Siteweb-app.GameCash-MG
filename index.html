@@ -7,10 +7,12 @@
 function gcNote(){return'<div class="gcnote" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 3.2-2M10.7 5.1A15 15 0 0 1 22 9M2 9a15 15 0 0 1 3-2.2M12 20h.01"/></svg><div><b>Vous êtes hors ligne</b><span>Vérifiez votre connexion. Les commandes sont indisponibles pour le moment.</span></div><button type="button" data-gcretry>Réessayer</button></div>'}
 function gcDay(t){try{var d=new Date(t),y=Date.now()-d.getTime()>=365*864e5,s=d.toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo",day:"numeric",month:"long",year:y?"numeric":undefined});return s.replace(/(\d+\s)(\p{L})/u,function(m,a,b){return a+b.toUpperCase()})}catch(e){return""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}html.gcoa,html.gcoa body{overflow:auto!important;height:auto}</style>
 <script id="gc-oauth-early">/* capture du retour Google (#access_token=…, ou erreur si annulé / refusé) avant tout autre script : sinon le routeur le remplace par #home et la session est perdue. En cas d'annulation, l'adresse est nettoyée AVANT l'initialisation de Supabase (sinon il déconnecterait la session en cours). */
 (function(){try{var h=location.hash||"",q=location.search||"";
 var tok=/(^|[#&?])(access_token|refresh_token)=/.test(h),err=/(^|[#&?])(error|error_code|error_description)=/.test(h)||/[?&](error|error_code|error_description)=/.test(q),code=/[?&]code=/.test(q);
 if(tok||err||code){window.__gcOA={h:h,q:q}}
+if(tok||code){var _r=document.documentElement;_r.classList.add("gcoa");_r.classList.remove("gcb");if(tok){history.replaceState(null,"",location.pathname+"#account")}}
 if(err&&!tok){history.replaceState(null,"",location.pathname+"#account")}
 }catch(e){}})();
 </script>
@@ -31,7 +33,7 @@ if(tp>0&&sm&&!/Mobi|Android|iPhone|iPad|iPod/i.test(ua)&&/X11|Linux|Windows NT|M
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f5f8ff">
-<script>/* Cloudflare Turnstile : chargé seulement sur mobile/tablette ; jamais sur PC (largeur ≥ 960 px, y compris « version ordinateur » du navigateur) */(function(){if(window.innerWidth>=960)return;var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;document.head.appendChild(s)})()</script>
+<script>/* Cloudflare Turnstile : chargé sur tous les écrans (mobile, tablette et PC) */(function(){var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;document.head.appendChild(s)})()</script>
 
 <script>try{var __t=JSON.parse(localStorage.getItem("gc_theme"));if(__t==="dark"||__t==="light"){document.documentElement.setAttribute("data-theme",__t);var __m=document.querySelector("meta[name=theme-color]");if(__m)__m.content=__t==="dark"?"#0a1020":"#f5f8ff"}}catch(e){}</script>
 <script>try{var __g=localStorage.getItem("gc_theme");if((!__g||__g==="null")&&JSON.parse(localStorage.getItem("gc_theme_mode"))==="auto"){var __d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",__d?"dark":"light");var __m2=document.querySelector("meta[name=theme-color]");if(__m2)__m2.content=__d?"#0a1020":"#f5f8ff"}}catch(e){}</script>
@@ -5038,7 +5040,7 @@ if(window.__gcOA){(function(oa){var hp=new URLSearchParams(String(oa.h||"").repl
  var fin=function(){try{history.replaceState(null,"","#account")}catch(e){}try{go("account")}catch(e){}
  /* filet : si le compte reste vide ou « en attente » après le retour de Google, on le ré-affiche (jamais d'écran blanc) */
  var wd=function(n){setTimeout(function(){try{var b=document.getElementById("accBox");if(current==="account"&&sess&&b&&(!b.firstElementChild||b.classList.contains("gwait"))){b.classList.remove("gwait");renderAcc()}}catch(e){}if(n<4)wd(n+1)},800)};wd(0)};
- if(at&&rt&&sb){sb.auth.setSession({access_token:at,refresh_token:rt}).then(function(r){if(r&&r.error)throw r.error;setTimeout(function(){fin();try{toast("Connecté avec Google")}catch(e){}},0)}).catch(function(x){gcErr("oauth.return",x);setTimeout(function(){fin();try{toast("Connexion Google impossible. Réessayez.","red")}catch(e){}},400)})}
+ if(at&&rt&&sb){sb.auth.setSession({access_token:at,refresh_token:rt}).then(function(r){if(r&&r.error)throw r.error;setTimeout(function(){fin();try{toast("Connexion réussie")}catch(e){}},0)}).catch(function(x){gcErr("oauth.return",x);setTimeout(function(){fin();try{toast("Connexion Google impossible. Réessayez.","red")}catch(e){}},400)})}
  else if(ec||ed){try{sessionStorage.removeItem("gc_pinreset")}catch(e){}
   var den=/access_denied|denied|cancel|annul/i.test(ec+" "+ed);
   setTimeout(function(){fin();try{toast(den?"Connexion Google annulée.":"Connexion Google impossible. Réessayez.",den?undefined:"red")}catch(e){}},500)}
@@ -6787,7 +6789,7 @@ function swapMode(m){var was=gm;gm=false;var t=$(".tabs.t2");if(!t||!$("#authBod
 function doAuth(){
   var m=$("#aM").value.trim().toLowerCase(),p=$("#aP")?$("#aP").value:"",em=/^\S+@\S+\.\S+$/.test(m),u=users.filter(function(x){return x.m===m})[0],bad=0;
   if(gm){bad=vchk([["aM",/^[^\s@]+@gmail\.com$/.test(m),"Entrez une adresse Gmail valide."]]);if(bad)return shk();
-    return busy(function(){var nu=curUByMail(m);if(!nu){var nm=m.split("@")[0].replace(/[._\d]+/g," ").trim()||"Joueur";nm=nm.replace(/\b\w/g,function(c){return c.toUpperCase()});users.push({n:nm,m:m,h:"",g:1,c:Date.now()});store.set("gc_users",users)}login(m,true);toast("Connecté avec Google")})}
+    return busy(function(){var nu=curUByMail(m);if(!nu){var nm=m.split("@")[0].replace(/[._\d]+/g," ").trim()||"Joueur";nm=nm.replace(/\b\w/g,function(c){return c.toUpperCase()});users.push({n:nm,m:m,h:"",g:1,c:Date.now()});store.set("gc_users",users)}login(m,true);toast("Connexion réussie")})}
   if(tab==="up"){var n=$("#aN").value.trim(),ph=$("#aPh").value.replace(/[\s.-]/g,""),t=$("#aT").checked;
     bad=vchk([["aN",n.length>=2,"Entrez votre nom complet."],["aPh",/^(?:\+?261|0)3[2-478]\d{7}$/.test(ph),"Numéro invalide (ex. 034 12 345 67)."],["aM",em,"Entrez une adresse e-mail valide."],["aP",p.length>=8,"8 caractères minimum."],["aP2",$("#aP2").value===p,"Les mots de passe ne correspondent pas."]]);
     if(!bad)bad=vchk([["aM",!u,"Un compte existe déjà avec cet e-mail."]]);
@@ -6917,7 +6919,7 @@ function doAuth(){
 var TS_KEY="0x4AAAAAAF1T0RkHlYovXSbY",tsId=null,tsEl=null,tsTok="",tsTimer=0,tsTry=0,tsTh="",tsPoll=0;
 function tsMsg(m){var e=$("#tsE");if(e)e.textContent=m||""}
 var tsQ=0,tsQT=0,tsInter=0;
-function tsPc(){return window.innerWidth>=960}
+function tsPc(){return false}
 function tsDefer(){var b=$("#aGo");if(!b||tsId===null||tsInter){tsMsg(tsNeed());return shk()}if(tsQ)return;tsQ=1;b.classList.add("ld");b.disabled=true;tsMsg("Vérification en cours…");clearTimeout(tsQT);tsQT=setTimeout(function(){if(!tsQ)return;tsQ=0;b.classList.remove("ld");b.disabled=false;tsMsg(tsNeed());shk()},15000)}
 function tsFlush(){if(!tsQ)return;tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b){b.classList.remove("ld");b.disabled=false}tsMsg("");doAuth()}
 function tsNeed(){return tsId===null?"Vérification en cours de chargement… patientez un instant.":"Cochez la case « Je suis un humain » pour continuer."}
@@ -6950,7 +6952,7 @@ function tsMount(){
       "expired-callback":function(){tsTok=""},
       "timeout-callback":function(){tsTok=""},
       "unsupported-callback":function(){tsReveal(el);tsMsg("Navigateur non supporté pour la vérification.");return true},
-      "error-callback":function(c){tsTok="";tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b){b.classList.remove("ld");b.disabled=false}tsReveal(el);tsMsg(String(c||"").indexOf("1102")===0?"Domaine non autorisé pour la vérification de sécurité.":"Vérification impossible. Réessayez ou rechargez la page.");return true}});
+      "error-callback":function(c){tsTok="";tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b){b.classList.remove("ld");b.disabled=false}tsReveal(el);tsMsg(String(c||"").indexOf("1102")===0?"Domaine non autorisé pour la vérification de sécurité ("+location.hostname+").":"Vérification impossible. Réessayez ou rechargez la page.");return true}});
     tsWatch(el)
   }catch(e){tsEl=null;tsId=null;tsReveal(el);console.warn(e)}
 }
@@ -10997,7 +10999,6 @@ if(i.complete)ar();else i.addEventListener("load",ar)})}catch(e){}})();
 
 
 /* ===== Cloudflare Turnstile ===== */
-@media(min-width:960px){.tswb{display:none!important}}
 .tswb{margin:16px 0 4px}.tsw{position:relative;min-height:65px;display:flex;justify-content:center;align-items:center;border-radius:12px;overflow:hidden}.tsw::before{content:"Vérification de sécurité…";position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--mut);font-size:.8rem;font-weight:600;transition:opacity .25s ease;pointer-events:none}.tsw.rd::before{opacity:0}.tsw iframe{max-width:100%;border-radius:12px;opacity:0;transition:opacity .25s ease}.tsw.rd iframe{opacity:1}
 .tse{display:block;min-height:0;margin-top:6px;color:#ff3b5c;font-size:.76rem;font-weight:600;text-align:center}
 .aerr{display:block;margin:8px 0;color:#ff3b5c;font-size:.8rem;font-weight:600;text-align:center}.aerr:empty{display:none}:root[data-theme="dark"] .aerr{color:#ff7a92}.tse:empty{display:none}
