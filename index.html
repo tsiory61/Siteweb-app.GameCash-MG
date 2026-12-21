@@ -5032,11 +5032,179 @@ window.gcReveal=function(root,sel){try{if(!root)return;
 /* retour arrière depuis la page Google : le bouton ne reste pas bloqué */
 window.addEventListener("pageshow",function(e){try{if(e.persisted){var b=document.getElementById("gBtn");if(b){b.disabled=false;b.classList.remove("ld")}}}catch(x){}});
 </script>
+<script id="gc-mfa">(function(){
+"use strict";
+if(window.GCMFA)return;
+var URL0="https://zstfejffovkcqcrjxada.supabase.co",KEY0="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",FN="/functions/v1/mfa-recovery";
+function SB(){return window.sb||null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m,k){try{if(typeof window.toast==="function")window.toast(m,k)}catch(e){}}
+function jwt(t){try{var p=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");p+="=".repeat((4-p.length%4)%4);return JSON.parse(decodeURIComponent(escape(atob(p))))}catch(e){return{}}}
+var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>';
+var ST={uid:null,state:"idle",fac:null,left:0,at:0,busy:false,gate:null,pend:false};
+function reset(uid){ST.uid=uid||null;ST.state="idle";ST.fac=null;ST.left=0;ST.at=0;ST.busy=false}
+function emit(){try{window.dispatchEvent(new CustomEvent("gcmfa"))}catch(e){}}
+/* ---------- accès Supabase ---------- */
+async function factor(){var r=await SB().auth.mfa.listFactors();var l=(r&&r.data&&r.data.totp)||[];return l.filter(function(f){return f.status==="verified"})[0]||null}
+async function verify(fid,code){var c=await SB().auth.mfa.challenge({factorId:fid});if(c.error)throw c.error;var v=await SB().auth.mfa.verify({factorId:fid,challengeId:c.data.id,code:code});if(v.error)throw v.error;return true}
+async function api(a,x){var s=(await SB().auth.getSession()).data.session;if(!s)throw Object.assign(new Error("auth"),{code:"auth"});
+ var r=await fetch(URL0+FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:window.SB_KEY||KEY0,Authorization:"Bearer "+s.access_token},body:JSON.stringify(Object.assign({action:a},x||{}))});
+ var d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){var e=new Error(d.error||"server");e.code=d.error||"server";e.status=r.status;throw e}return d}
+function msg(e){var c=String((e&&(e.code||e.error_code))||""),m=String((e&&e.message)||"").toLowerCase();
+ if(!navigator.onLine||/failed to fetch|network|load failed/.test(m))return"Connexion impossible. Vérifiez votre connexion internet.";
+ if(c==="rate"||c==="over_request_rate_limit"||(e&&e.status===429)||/rate limit|too many/.test(m))return"Trop d’essais. Patientez quelques minutes avant de réessayer.";
+ if(/invalid|incorrect|expired|mismatch|verification/.test(m)||c==="mfa_verification_failed")return"Code incorrect ou expiré. Vérifiez aussi l’heure de votre téléphone.";
+ return"Vérification impossible. Réessayez."}
+function copyText(t){return new Promise(function(ok,ko){try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){fb()});return}}catch(e){}fb();
+ function fb(){try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);var r=document.execCommand("copy");document.body.removeChild(a);r?ok():ko()}catch(e){ko()}}})}
+/* ---------- fenêtres ---------- */
+function ov(html){var o=document.createElement("div");o.className="gmo";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.innerHTML='<div class="gmc">'+html+'</div>';document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add("on")});return o}
+function cl(o){if(o&&o.parentNode)o.parentNode.removeChild(o)}
+function q(o,s){return o.querySelector(s)}
+function digits(inp,max,cb){inp.addEventListener("input",function(){var v=inp.value.replace(/\D/g,"").slice(0,max);if(v!==inp.value)inp.value=v;if(cb)cb(v)})}
+function lockBtn(b,secs,label){b.disabled=true;var t=setInterval(function(){secs--;if(secs<=0){clearInterval(t);b.disabled=false;b.textContent=label;return}b.textContent="Réessayez dans "+secs+" s"},1000);b.textContent="Réessayez dans "+secs+" s"}
+/* ---------- vérification (connexion) ---------- */
+function challenge(o){o=o||{};
+ var el=ov('<span class="gmi">'+SH+'</span><h2>'+esc(o.title||"Vérification en deux étapes")+'</h2><p class="gmp" data-s>'+esc(o.sub||"Entrez le code à 6 chiffres affiché dans votre application d’authentification.")+'</p><input class="gmin" data-i inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Code à 6 chiffres" enterkeyhint="done"><p class="gme" data-e role="alert"></p><button type="button" class="gmb" data-g>Valider</button><button type="button" class="gml" data-r>Utiliser un code de secours</button><button type="button" class="gml" data-x>'+esc(o.cancelText||"Annuler")+'</button>');
+ var inp=q(el,"[data-i]"),er=q(el,"[data-e]"),go=q(el,"[data-g]"),sub=q(el,"[data-s]"),rb=q(el,"[data-r]"),mode="totp",busy=false,fails=0;
+ setTimeout(function(){try{inp.focus()}catch(e){}},80);
+ function setMode(m){mode=m;inp.value="";er.textContent="";
+  if(m==="rec"){inp.removeAttribute("inputmode");inp.setAttribute("autocomplete","off");inp.setAttribute("maxlength","11");inp.setAttribute("placeholder","XXXXX-XXXXX");inp.classList.add("rec");sub.textContent="Entrez l’un de vos codes de secours. Il est à usage unique et désactivera la double authentification : vous pourrez la réactiver ensuite.";rb.textContent="Utiliser le code de mon application"}
+  else{inp.setAttribute("inputmode","numeric");inp.setAttribute("autocomplete","one-time-code");inp.setAttribute("maxlength","6");inp.setAttribute("placeholder","000000");inp.classList.remove("rec");sub.textContent=o.sub||"Entrez le code à 6 chiffres affiché dans votre application d’authentification.";rb.textContent="Utiliser un code de secours"}
+  try{inp.focus()}catch(e){}}
+ inp.addEventListener("input",function(){if(mode==="totp"){var v=inp.value.replace(/\D/g,"").slice(0,6);if(v!==inp.value)inp.value=v;if(v.length===6)run()}else{var w=inp.value.toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,11);if(w!==inp.value)inp.value=w}});
+ async function run(){if(busy||go.disabled)return;er.textContent="";
+  if(mode==="totp"){var c=inp.value.replace(/\D/g,"");if(c.length!==6){er.textContent="Saisissez les 6 chiffres du code.";return}
+   busy=true;go.disabled=true;go.classList.add("ld");
+   try{var f=await factor();if(!f)throw new Error("none");await verify(f.id,c);cl(el);if(o.onOk)o.onOk(false);return}
+   catch(e){fails++;er.textContent=msg(e);inp.value="";try{inp.focus()}catch(x){}}
+   busy=false;go.classList.remove("ld");go.disabled=false;if(fails>=5){fails=0;lockBtn(go,30,"Valider")}}
+  else{var rc=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(rc.length!==10){er.textContent="Entrez un code de secours complet (10 caractères).";return}
+   busy=true;go.disabled=true;go.classList.add("ld");
+   try{await api("use",{code:rc});try{await SB().auth.refreshSession()}catch(x){}cl(el);if(o.onOk)o.onOk(true);return}
+   catch(e){er.textContent=e.code==="invalid"?"Code de secours incorrect ou déjà utilisé.":e.code==="rate"?"Trop d’essais. Patientez 15 minutes avant de réessayer.":msg(e);inp.value=""}
+   busy=false;go.classList.remove("ld");go.disabled=false}}
+ go.addEventListener("click",run);inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run()}});
+ rb.addEventListener("click",function(){if(!busy)setMode(mode==="totp"?"rec":"totp")});
+ q(el,"[data-x]").addEventListener("click",function(){if(busy)return;cl(el);if(o.onCancel)o.onCancel()});
+ return el}
+/* ---------- barrière de connexion ---------- */
+function needs(se){var u=se&&se.user;if(!u)return false;if(jwt(se.access_token||"").aal==="aal2")return false;return(Array.isArray(u.factors)?u.factors:[]).some(function(f){return f&&f.status==="verified"})}
+function wrapToast(){if(wrapToast.d)return;var t=window.toast;if(typeof t!=="function")return;wrapToast.d=1;window.toast=function(m,k){if(ST.pend&&/^(Connexion réussie|Connecté avec)/i.test(String(m||"")))return;return t.apply(this,arguments)}}
+function closeGate(){if(ST.gate){cl(ST.gate);ST.gate=null}ST.pend=false}
+function openGate(){if(ST.gate)return;
+ ST.gate=challenge({sub:"Pour protéger votre compte GameCash MG, entrez le code à 6 chiffres affiché dans votre application d’authentification.",cancelText:"Annuler et se déconnecter",
+  onOk:function(rec){ST.gate=null;ST.pend=false;SB().auth.getSession().then(function(r){var se=r&&r.data&&r.data.session;if(se&&typeof window.applySession==="function")window.applySession(se,false);toast(rec?"Connexion réussie. La double authentification est désactivée : réactivez-la dans Mon compte.":"Connexion réussie")})},
+  onCancel:function(){ST.gate=null;ST.pend=false;var d=function(){toast("Déconnecté")};try{SB().auth.signOut({scope:"local"}).then(d,d)}catch(e){d()}}})}
+/* appelée au début de applySession : renvoie true si la session doit rester « invité » le temps de la vérification */
+function guard(se){wrapToast();if(!se||!se.user){closeGate();return false}
+ if(!needs(se)){if(ST.gate)closeGate();return false}
+ ST.pend=true;openGate();return true}
+/* ---------- état et rendu ---------- */
+async function load(force){if(ST.busy||!SB())return;if(!force&&ST.state==="ok"&&Date.now()-ST.at<30000)return;ST.busy=true;
+ try{var f=await factor(),left=0;if(f){var s=await api("status");left=s.left||0}ST.fac=f;ST.left=left;ST.state="ok"}catch(e){ST.state="err"}
+ ST.busy=false;ST.at=Date.now();emit()}
+function ensure(uid){if(ST.uid!==uid)reset(uid);if(ST.state==="idle")load()}
+function sub(uid){ensure(uid);return ST.state==="ok"?(ST.fac?"Activée · code demandé à chaque connexion":"Non activée · protégez votre compte"):ST.state==="err"?"Touchez pour vérifier l’état":"Vérification…"}
+function state(uid){ensure(uid);return ST.state==="ok"?(ST.fac?"on":"off"):ST.state}
+function fmtD(t){try{var d=new Date(t);return isNaN(d.getTime())?"":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}catch(e){return""}}
+function card(){var hd=function(b,t){return'<div class="gmhd"><span class="gmi sm">'+SH+'</span><div><h3>Double authentification (2FA)</h3><p>'+t+'</p></div>'+(b||"")+'</div>'};
+ if(ST.state==="err")return'<div class="gmcard">'+hd("","Impossible de lire l’état de la 2FA pour le moment.")+'<button type="button" class="gmb" data-gmf="retry">Réessayer</button></div>';
+ if(ST.state!=="ok")return'<div class="gmcard">'+hd("","Vérification en cours…")+'</div>';
+ if(!ST.fac)return'<div class="gmcard">'+hd('<em class="gmbd off">Désactivée</em>',"Ajoutez une deuxième étape de sécurité à votre connexion.")+
+  '<ol class="gmst"><li>Installez une application d’authentification (Google Authenticator, Authy, Aegis, Microsoft Authenticator).</li><li>Scannez le code QR ou copiez la clé de configuration.</li><li>Entrez le code à 6 chiffres, puis gardez vos codes de secours.</li></ol><p class="gmn">Une fois activée, un code à 6 chiffres sera demandé à chaque connexion (e-mail ou Google). Même avec votre mot de passe, personne ne peut accéder à votre compte sans ce code.</p><button type="button" class="gmb" data-gmf="on">Activer la double authentification</button></div>';
+ var low=ST.left<=2,dt=fmtD(ST.fac.created_at);
+ return'<div class="gmcard">'+hd('<em class="gmbd on">Activée</em>',"Votre compte est protégé par un code à usage unique.")+
+  '<div class="gmkv"><span>Application d’authentification</span><b>Configurée'+(dt?' · '+esc(dt):'')+'</b></div>'+
+  '<div class="gmkv"><span>Codes de secours restants</span><b class="'+(low?"warn":"")+'">'+ST.left+' sur 8</b></div>'+
+  (low?'<p class="gmn warn">'+(ST.left===0?"Vous n’avez plus de code de secours.":"Il vous reste peu de codes de secours.")+' Générez-en de nouveaux pour ne pas perdre l’accès à votre compte.</p>':'<p class="gmn">Conservez vos codes de secours : ils vous permettent de vous reconnecter si vous perdez votre téléphone.</p>')+
+  '<button type="button" class="gmb sec" data-gmf="regen">Générer de nouveaux codes de secours</button><button type="button" class="gmb dg" data-gmf="off">Désactiver la double authentification</button></div>'}
+function view(uid){ensure(uid);return card()}
+/* ---------- activation ---------- */
+function showCodes(el,codes,onDone){
+ el.firstChild.innerHTML='<span class="gmi">'+SH+'</span><h2>Vos codes de secours</h2><p class="gmp">Conservez ces '+codes.length+' codes dans un endroit sûr (gestionnaire de mots de passe, papier). Chacun ne sert qu’une fois. Si vous perdez votre téléphone, il permet de vous reconnecter. <b>Ils ne seront plus affichés.</b></p><div class="gmcg">'+codes.map(function(c){return'<code>'+esc(c)+'</code>'}).join("")+'</div><div class="gmrow"><button type="button" class="gmb sec" data-c>Copier les codes</button><button type="button" class="gmb sec" data-d>Télécharger</button></div><label class="gmck"><input type="checkbox" data-y><span>J’ai enregistré mes codes de secours</span></label><button type="button" class="gmb" data-f disabled>Terminer</button>';
+ var txt="GameCash MG - Codes de secours (usage unique)\n\n"+codes.join("\n")+"\n";
+ var cb=q(el,"[data-c]"),fin=q(el,"[data-f]"),y=q(el,"[data-y]");
+ cb.addEventListener("click",function(){copyText(codes.join("\n")).then(function(){cb.textContent="Copié ✓";setTimeout(function(){cb.textContent="Copier les codes"},1800)},function(){toast("Copie impossible : sélectionnez les codes","red")})});
+ q(el,"[data-d]").addEventListener("click",function(){try{var a=document.createElement("a"),u=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.href=u;a.download="gamecash-codes-de-secours.txt";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},500)}catch(e){toast("Téléchargement impossible : copiez les codes","red")}});
+ y.addEventListener("change",function(){fin.disabled=!y.checked});
+ fin.addEventListener("click",function(){cl(el);if(onDone)onDone()})}
+async function enroll(o){o=o||{};var S=SB(),d;
+ if(!S){toast("Service indisponible. Réessayez.","red");return}
+ try{var l=(await S.auth.mfa.listFactors()).data||{};await Promise.all((l.all||[]).filter(function(x){return x.status==="unverified"}).map(function(x){return S.auth.mfa.unenroll({factorId:x.id})}));
+  var r=await S.auth.mfa.enroll({factorType:"totp",issuer:"GameCash MG",friendlyName:"GameCash MG "+Date.now().toString(36)});if(r.error)throw r.error;d=r.data}
+ catch(e){toast(msg(e),"red");return}
+ var sec=String(d.totp.secret||""),grp=sec.replace(/(.{4})/g,"$1 ").trim(),uri=String(d.totp.uri||""),done=false;
+ var el=ov('<span class="gmi">'+SH+'</span><h2>Activer la double authentification</h2><ol class="gmst"><li>Installez <b>Google Authenticator</b>, Authy, Aegis ou Microsoft Authenticator.</li><li>Scannez ce code QR ou copiez la clé ci-dessous.</li><li>Entrez le code à 6 chiffres affiché.</li></ol><div class="gmqr"><img src="'+esc(d.totp.qr_code)+'" alt="Code QR de configuration" width="180" height="180"></div>'+(/^otpauth:\/\//i.test(uri)?'<a class="gmop" href="'+esc(uri)+'">Ouvrir dans mon application</a>':'')+'<div class="gmkey"><small>Clé de configuration</small><div class="gmkv2"><code>'+esc(grp)+'</code><button type="button" class="gmcp" data-k>Copier</button></div></div><input class="gmin" data-i inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Code à 6 chiffres"><p class="gme" data-e role="alert"></p><button type="button" class="gmb" data-g>Activer</button><button type="button" class="gml" data-x>Annuler</button>');
+ var inp=q(el,"[data-i]"),er=q(el,"[data-e]"),go=q(el,"[data-g]"),busy=false;
+ digits(inp,6,function(v){if(v.length===6)run()});
+ q(el,"[data-k]").addEventListener("click",function(e){var b=e.currentTarget;copyText(sec).then(function(){b.textContent="Copié ✓";setTimeout(function(){b.textContent="Copier"},1800)},function(){toast("Copie impossible : sélectionnez la clé","red")})});
+ async function run(){if(busy||go.disabled)return;er.textContent="";var c=inp.value.replace(/\D/g,"");if(c.length!==6){er.textContent="Saisissez les 6 chiffres du code.";return}
+  busy=true;go.disabled=true;go.classList.add("ld");
+  try{await verify(d.id,c);done=true}catch(e){er.textContent=msg(e);inp.value="";busy=false;go.classList.remove("ld");go.disabled=false;return}
+  ST.state="idle";load(true);if(o.onDone)try{o.onDone()}catch(x){}
+  toast("Double authentification activée");
+  try{var g=await api("generate");showCodes(el,g.codes||[],null)}
+  catch(e){el.firstChild.innerHTML='<span class="gmi">'+SH+'</span><h2>2FA activée</h2><p class="gmp">La double authentification est active, mais les codes de secours n’ont pas pu être générés. Réessayez maintenant : ils sont indispensables si vous perdez votre téléphone.</p><button type="button" class="gmb" data-t>Générer mes codes de secours</button><button type="button" class="gml" data-z>Plus tard</button>';
+   q(el,"[data-z]").addEventListener("click",function(){cl(el);load(true)});
+   q(el,"[data-t]").addEventListener("click",async function(ev){var b=ev.currentTarget;b.disabled=true;try{var g2=await api("generate");showCodes(el,g2.codes||[],function(){load(true)})}catch(x){b.disabled=false;toast("Génération impossible. Réessayez.","red")}})}}
+ go.addEventListener("click",run);inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run()}});
+ q(el,"[data-x]").addEventListener("click",function(){if(busy||done)return;try{S.auth.mfa.unenroll({factorId:d.id})}catch(e){}cl(el);if(o.onCancel)o.onCancel()});
+ setTimeout(function(){try{inp.focus()}catch(e){}},120)}
+/* ---------- désactivation / nouveaux codes : demandent le code actuel ---------- */
+function prompt2(o){var el=ov('<span class="gmi'+(o.danger?" dg":"")+'">'+SH+'</span><h2>'+esc(o.title)+'</h2><p class="gmp">'+esc(o.text)+'</p><input class="gmin" data-i inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Code à 6 chiffres"><p class="gme" data-e role="alert"></p><button type="button" class="gmb'+(o.danger?" dg2":"")+'" data-g>'+esc(o.ok)+'</button><button type="button" class="gml" data-x>Annuler</button>');
+ var inp=q(el,"[data-i]"),er=q(el,"[data-e]"),go=q(el,"[data-g]"),busy=false;digits(inp,6,function(v){if(v.length===6)run()});
+ async function run(){if(busy||go.disabled)return;er.textContent="";var c=inp.value.replace(/\D/g,"");if(c.length!==6){er.textContent="Saisissez les 6 chiffres du code.";return}
+  busy=true;go.disabled=true;go.classList.add("ld");
+  try{var f=await factor();if(!f)throw new Error("none");await verify(f.id,c);await o.run(el)}catch(e){er.textContent=(e&&e.code==="aal2")?"Session à vérifier : reconnectez-vous.":msg(e);inp.value="";busy=false;go.classList.remove("ld");go.disabled=false;try{inp.focus()}catch(x){}}}
+ go.addEventListener("click",run);inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run()}});
+ q(el,"[data-x]").addEventListener("click",function(){if(!busy)cl(el)});setTimeout(function(){try{inp.focus()}catch(e){}},120);return el}
+function disable(){prompt2({title:"Désactiver la 2FA ?",text:"Entrez le code à 6 chiffres de votre application pour confirmer. Votre compte sera moins bien protégé.",ok:"Désactiver",danger:true,
+ run:async function(el){var f=await factor();var r=await SB().auth.mfa.unenroll({factorId:f.id});if(r.error)throw r.error;try{await api("clear")}catch(e){}try{await SB().auth.refreshSession()}catch(e){}cl(el);ST.state="idle";load(true);toast("Double authentification désactivée")}})}
+function regen(){prompt2({title:"Nouveaux codes de secours",text:"Entrez le code à 6 chiffres de votre application. Les anciens codes seront aussitôt invalidés.",ok:"Générer",
+ run:async function(el){var g=await api("generate");el.firstChild.innerHTML="";showCodes(el,g.codes||[],function(){load(true)});ST.state="idle";load(true)}})}
+function manage(){var el=ov('<div data-b></div><button type="button" class="gml" data-x>Fermer</button>');el.classList.add("gmlist");
+ var b=q(el,"[data-b]");function paint(){b.innerHTML=card()}
+ function onE(){if(!el.isConnected){window.removeEventListener("gcmfa",onE);return}paint()}
+ window.addEventListener("gcmfa",onE);q(el,"[data-x]").addEventListener("click",function(){window.removeEventListener("gcmfa",onE);cl(el)});
+ SB().auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;if(u)reset(u.id);paint();load(true)});paint()}
+document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-gmf]"):null;if(!t)return;e.preventDefault();var a=t.getAttribute("data-gmf");
+ if(a==="on")enroll({});else if(a==="off")disable();else if(a==="regen")regen();else if(a==="retry"){ST.state="idle";load(true)}});
+/* ---------- styles ---------- */
+var css=".gmo,.gmo *{box-sizing:border-box}.gmo{font-family:inherit;position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(5,10,30,.62);opacity:0;transition:opacity .2s;overflow:auto;-webkit-overflow-scrolling:touch}.gmo.on{opacity:1}"+
+".gmc{font-family:inherit;width:min(400px,100%);margin:auto;background:var(--card,#fff);color:var(--tx,#0b1530);border:1px solid var(--bd,#e6ebf5);border-radius:22px;padding:24px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}"+
+".gmc h2{margin:10px 0 6px;font-size:1.2rem;line-height:1.25}.gmp{margin:0 0 14px;color:var(--mut,#6b7690);font-size:.88rem;line-height:1.5}.gmp b{color:var(--tx,#0b1530)}"+
+".gmi{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pri2,#e6efff);color:var(--pri,#0b63f6)}.gmi svg{width:28px;height:28px}.gmi.sm{width:42px;height:42px;flex:none}.gmi.sm svg{width:22px;height:22px}.gmi.dg{background:#fde8ea;color:#d1243a}"+
+".gmin{width:100%;box-sizing:border-box;text-align:center;font-size:1.6rem;letter-spacing:.45em;font-weight:700;padding:12px 8px 12px 16px;border-radius:14px;border:1.5px solid var(--bd,#e6ebf5);background:var(--bg,#f5f8ff);color:var(--tx,#0b1530);outline:none;font-family:inherit}.gmin.rec{font-size:1.15rem;letter-spacing:.15em}.gmin:focus{border-color:var(--pri,#0b63f6);box-shadow:0 0 0 3px rgba(11,99,246,.15)}"+
+".gme{min-height:1.2em;margin:8px 0;color:#d1243a;font-size:.82rem;line-height:1.35}"+
+".gmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin-top:8px;padding:13px 14px;border:0;border-radius:14px;background:var(--pri,#0b63f6);color:#fff;font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer}.gmb:disabled{opacity:.5;cursor:not-allowed}.gmb.sec{background:var(--pri2,#e6efff);color:var(--pri,#0b63f6)}.gmb.dg{background:transparent;color:#d1243a;border:1.5px solid rgba(209,36,58,.35)}.gmb.dg2{background:#d1243a}"+
+".gmb.ld::before{content:'';width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:gmsp .7s linear infinite}@keyframes gmsp{to{transform:rotate(360deg)}}"+
+".gml{display:block;width:100%;margin:6px 0 0;padding:10px;border:0;background:none;color:var(--mut,#6b7690);font-weight:500;font-size:.86rem;font-family:inherit;cursor:pointer}.gml:hover{color:var(--tx,#0b1530)}"+
+".gmst{text-align:left;margin:4px 0 12px;padding-left:20px;color:var(--mut,#6b7690);font-size:.86rem;line-height:1.5}.gmst li{margin:4px 0}.gmst b{color:var(--tx,#0b1530)}"+
+".gmqr{display:grid;place-items:center;margin:8px 0}.gmqr img{width:180px;height:180px;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--bd,#e6ebf5);image-rendering:pixelated}"+
+".gmop{display:inline-block;margin:2px 0 10px;color:var(--pri,#0b63f6);font-size:.85rem;font-weight:600;text-decoration:none}"+
+".gmkey{text-align:left;margin:4px 0 12px}.gmkey small{display:block;color:var(--mut,#6b7690);font-size:.76rem;margin-bottom:4px}.gmkv2{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--bd,#e6ebf5);border-radius:12px;background:var(--bg,#f5f8ff)}.gmkv2 code{flex:1;font:600 .84rem ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;user-select:all;color:var(--tx,#0b1530)}"+
+".gmcp{flex:none;padding:8px 12px;border:0;border-radius:10px;background:var(--pri,#0b63f6);color:#fff;font-weight:600;font-size:.8rem;font-family:inherit;cursor:pointer}"+
+".gmcg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.gmcg code{padding:10px 6px;border:1px dashed var(--bd,#cfd8ea);border-radius:10px;background:var(--bg,#f5f8ff);font:700 .92rem ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;user-select:all;color:var(--tx,#0b1530)}"+
+".gmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gmrow .gmb{margin-top:0}"+
+".gmck{display:flex;align-items:center;gap:10px;margin:12px 0 4px;text-align:left;font-size:.86rem;color:var(--tx,#0b1530);cursor:pointer}.gmck input{width:20px;height:20px;flex:none;accent-color:var(--pri,#0b63f6)}"+
+".gmcard{background:var(--card,#fff);border:1px solid var(--bd,#e6ebf5);border-radius:18px;padding:16px;margin:0 0 12px;color:var(--tx,#0b1530);text-align:left}.gmlist .gmcard{margin:0;border:0;padding:0}"+
+".gmhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.gmhd h3{margin:0;font-size:1.02rem}.gmhd p{margin:2px 0 0;color:var(--mut,#6b7690);font-size:.84rem;line-height:1.4}.gmhd>div{flex:1;min-width:0}"+
+".gmbd{flex:none;font-style:normal;font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px}.gmbd.on{background:#e3f6ea;color:#14803c}.gmbd.off{background:var(--pri2,#eef1f7);color:var(--mut,#6b7690)}"+
+".gmkv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--bd,#e6ebf5);font-size:.88rem}.gmkv span{color:var(--mut,#6b7690)}.gmkv b{text-align:right}.gmkv b.warn{color:#c26a00}"+
+".gmn{margin:10px 0 4px;color:var(--mut,#6b7690);font-size:.84rem;line-height:1.5}.gmn.warn{color:#c26a00}"+
+".gmcard .gmb{margin-top:10px}.gmcard .gmst{margin-top:0}"+
+"@media(prefers-reduced-motion:reduce){.gmo{transition:none}.gmb.ld::before{animation-duration:1.6s}}";
+var st=document.createElement("style");st.id="gc-mfa-css";st.textContent=css;(document.head||document.documentElement).appendChild(st);
+window.GCMFA={guard:guard,pending:function(){return ST.pend},challenge:challenge,enroll:enroll,disable:disable,regen:regen,manage:manage,view:view,sub:sub,state:state,load:load};
+})();
+</script>
 <script>/*GC-AI:PUBLIC-START*/
 
 (function(){
 "use strict";
-var SB_URL="https://zstfejffovkcqcrjxada.supabase.co",SB_KEY="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){gcErr("supabase.init",e)}
+var SB_URL="https://zstfejffovkcqcrjxada.supabase.co",SB_KEY="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){gcErr("supabase.init",e)}window.sb=sb;window.SB_KEY=SB_KEY;
 /* Déconnexion sûre : réseau lent ou coupé = la session de cet appareil est quand même effacée */
 if(sb)(function(){var real=sb.auth.signOut.bind(sb.auth),key="sb-"+new URL(SB_URL).hostname.split(".")[0]+"-auth-token";
  function wipe(){try{localStorage.removeItem(key);localStorage.removeItem(key+"-code-verifier");localStorage.removeItem(key+"-user")}catch(e){}return{error:null}}
@@ -6848,7 +7016,7 @@ function ownerSwitch(id,pending){var prev=null;try{prev=localStorage.getItem("gc
  try{pcoSet(null)}catch(e){}
  try{localStorage.setItem("gc_owner",id)}catch(e){}
  try{save()}catch(e){}try{rerender()}catch(e){}}
-function applySession(se,quiet){ownerSwitch(se&&se.user?se.user.id:"guest",!(se&&se.user)&&sessWait);sessWait=false;var u=se&&se.user;if(u){var md=u.user_metadata||{};users=[{n:md.name||md.full_name||String(u.email).split("@")[0],m:u.email,p:md.phone||"",c:Date.parse(u.created_at)||Date.now(),id:u.id,gp:gPhoto(md),pv:Array.isArray(u.app_metadata&&u.app_metadata.providers)?u.app_metadata.providers:[]}];sess=u.email;users[0].ls=Date.parse(u.last_sign_in_at)||0;mergeAP(users[0])}else{users=[];sess=null}
+function applySession(se,quiet){try{if(window.GCMFA&&GCMFA.guard(se)){se=null;quiet=true}}catch(_g){}ownerSwitch(se&&se.user?se.user.id:"guest",!(se&&se.user)&&sessWait);sessWait=false;var u=se&&se.user;if(u){var md=u.user_metadata||{};users=[{n:md.name||md.full_name||String(u.email).split("@")[0],m:u.email,p:md.phone||"",c:Date.parse(u.created_at)||Date.now(),id:u.id,gp:gPhoto(md),pv:Array.isArray(u.app_metadata&&u.app_metadata.providers)?u.app_metadata.providers:[]}];sess=u.email;users[0].ls=Date.parse(u.last_sign_in_at)||0;mergeAP(users[0])}else{users=[];sess=null}
  if(!quiet&&current==="account")renderAcc();setTimeout(syncSb,0)}
 if(sb)sb.auth.onAuthStateChange(function(ev,se){
  if(window.__rvf&&se){applySession(se,true);return}
@@ -7727,7 +7895,7 @@ VW.notif=async function(el){
     return hd+'<details class="nfi"><summary><span class="nfe">'+m[0]+'</span><span class="nft"><b>'+esc(r.subject)+'</b><small>'+esc(m[1])+' · '+hm+(r.error&&r.status!=="sent"?' · '+esc(r.error):'')+'</small></span><span class="nfs">'+pill(st)+'</span></summary><div class="nfx">'+(body||'<div class="nfb">Aucun détail enregistré.</div>')+'<div class="nfm">Reçu à '+hm+(r.sent_at&&r.status==="sent"?' · e-mail envoyé à '+new Date(r.sent_at).toLocaleTimeString("fr-FR",{timeZone:"Indian/Antananarivo",hour:"2-digit",minute:"2-digit"}):'')+'</div>'+(rs?'<div class="xbar" style="margin-top:8px">'+rs+'</div>':'')+'</div></details>'}).join("");
   var chips=GR.map(function(g2){var n=g2[0]==="all"?rows.length:rows.filter(function(r){return km(r.kind)[2]===g2[0]}).length;return '<button type="button" class="nfc'+(f===g2[0]?' on':'')+'" data-a="nff" data-f="'+g2[0]+'">'+g2[1]+'<em>'+n+'</em></button>'}).join("");
   el.innerHTML='<div class="xc"><h3>Alertes par e-mail</h3><p class="nfp">Tout ce qui se passe sur le site est envoyé automatiquement à <b>gamecashmgofficiel@gmail.com</b> avec une explication claire : commandes, paiements, livraisons, nouveaux comptes, messages, avis, commentaires, signalements, stock, codes promo, connexions admin et modifications des réglages. Les commandes restent 100 % automatiques.</p>'+
-  (np?'<div class="xc phw" style="margin:8px 0"><b>Envoi e-mail non configuré</b><p>Ajoutez le secret <b>GMAIL_APP_PASSWORD</b> (mot de passe d’application Gmail, 16 caractères) dans Supabase › Edge Functions › Secrets. Les alertes en attente partiront alors automatiquement.</p></div>':'')+
+  (np?'<div class="xc phw" style="margin:8px 0"><b>Envoi e-mail non configuré</b><p>La configuration d’envoi côté serveur est incomplète. Les alertes en attente partiront automatiquement dès qu’elle sera corrigée.</p></div>':'')+
   '<div class="nfst"><div><b>'+cnt.sent+'</b><span>Envoyés</span></div><div class="'+(cnt.pending?'w':'')+'"><b>'+cnt.pending+'</b><span>En attente</span></div><div class="'+(cnt.bad?'r':'')+'"><b>'+cnt.bad+'</b><span>Échecs</span></div></div>'+
   '<div class="xbar" style="justify-content:flex-start"><button class="xb" data-a="nft">Envoyer un e-mail de test</button>'+((pd||cnt.bad)?'<button class="xb s" data-a="nfr">Renvoyer les '+(pd+cnt.bad)+' non envoyés</button>':'')+'<button class="xb s" data-a="nfl">Actualiser</button></div></div>'+
   '<div class="xc" style="margin-top:14px"><h3>Historique ('+list.length+')</h3><div class="nfch">'+chips+'</div>'+(items||'<p class="ld" style="text-align:center;padding:24px 0">Aucune alerte dans cette catégorie.</p>')+'</div>'};
@@ -7737,7 +7905,7 @@ VW.set=async function(el){
   var u=(await sb.auth.getUser()).data.user||{},role=(await sb.rpc("admin_role")).data||"admin",lastIn=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"}):"—";
   if(MK.cur==null&&S.rs&&Number(S.rs.current)>0)MK.cur=Number(S.rs.current);
   el.innerHTML='<div id="mkw">'+mkCard()+'</div><div class="xg2" style="align-items:start"><div style="display:grid;gap:14px"><div class="xc"><h3>Mon compte admin</h3><div class="xkv"><span>E-mail</span><b>'+esc(S.mail||u.email||"")+'</b></div><div class="xkv"><span>Rôle</span><b>'+esc(RLD[role]?RLD[role][0]:role)+'</b></div><div class="xkv"><span>Dernière connexion</span><b>'+esc(lastIn)+'</b></div><div class="xbar"><button class="xb s" data-a="outall">Déconnecter tous mes appareils</button><button class="xb s" data-a="out">Se déconnecter</button></div></div>'+
-  '<div class="xc"><h3>Changer le mot de passe</h3><div class="xfm" style="grid-template-columns:1fr"><label>Nouveau mot de passe<input type="password" id="pw1" autocomplete="new-password" placeholder="8 caractères minimum"></label><label>Confirmer<input type="password" id="pw2" autocomplete="new-password"></label></div><div class="xbar"><button class="xb" data-a="pwd">Modifier le mot de passe</button></div></div></div>'+
+  '<div class="xc"><h3>Double authentification (2FA)</h3><p style="margin:0 0 6px;color:var(--m);font-size:.86rem;line-height:1.5">Un code à usage unique est demandé à chaque connexion admin. Gérez ici l’application d’authentification et vos codes de secours.</p><div class="xbar"><button class="xb" data-a="mfa">Gérer la 2FA</button></div></div></div>'+
   '<div style="display:grid;gap:14px">'+svcCard(m.service)+'<div id="rtw">'+rateCard(S.rs)+'</div>'+'<div class="xc"><h3>Paiement</h3><div class="xfm" style="grid-template-columns:1fr"><label>Frais de paiement (%)<input type="number" step="0.1" id="sF" min="0" max="20" value="'+(((m.fee!=null?m.fee:.028)*100).toFixed(2))+'"></label><label>Expiration du paiement (minutes)<input type="number" id="sX" min="15" max="1440" value="'+(m.payment_expiry_minutes||30)+'"></label></div><div class="xbar"><button class="xb" data-a="sv">Enregistrer</button></div></div>'+'<div id="pww">'+watchCard(S.au)+'</div>'+
   '<div class="xc"><h3>Livraison & taux dollar</h3><p style="margin:0 0 6px;color:var(--m);font-size:.86rem;line-height:1.5">Livraison automatique, taux dollar → Ariary et solde fournisseur se règlent dans Shop2topup. En mode automatique, le taux public suit le taux réel du marché + votre tombony (10 % par défaut, modifiable ci-dessus) ; en mode manuel, il reste fixe et tous les prix en Ariary le suivent.</p><div class="xbar"><button class="xb s" data-a="t2go">Ouvrir Shop2topup</button></div></div></div></div>';rtPaint();mkStart()};
 function svcTxt(on){return on?["Service activé","Les clients peuvent ouvrir les jeux et les cartes cadeaux, remplir leur panier et commander."]:["Service désactivé","Les jeux et cartes cadeaux affichent « indisponible », le panier est vide et aucune commande n’est possible."]}
@@ -8128,7 +8296,6 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)
   else if(a==="rladd"){var r=g("rlR").value,u=S.rpick;if(!u)return;act(async function(){rq(await sb.rpc("admin_set_role",{p_user:u,p_role:r}));note("Rôle attribué");VW.roles(g("xv"))})}
   else if(a==="rlrm"){if(!confirm("Retirer l’accès admin de ce compte ?"))return;act(async function(){rq(await sb.rpc("admin_set_role",{p_user:i,p_role:"none"}));note("Accès retiré");VW.roles(g("xv"))})}
   else if(a==="t2go"){ago("s2t")}
-  else if(a==="pwd"){act(async function(){var p=g("pw1").value,q=g("pw2").value;if(p.length<8)throw new Error("8 caractères minimum");if(p!==q)throw new Error("Les deux mots de passe sont différents");var r=await sb.auth.updateUser({password:p});if(r.error)throw r.error;g("pw1").value="";g("pw2").value="";note("Mot de passe modifié")})}
   else if(a==="outall")gcAsk({title:"Déconnecter tous vos appareils ?",text:"Votre compte sera fermé partout, y compris sur cet appareil. Vous devrez vous reconnecter.",ok:"Tout déconnecter",busy:"Déconnexion…",danger:true,dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"global"}).then(function(r){if(r&&r.error)throw r.error;try{sessionStorage.setItem("gc_bye","1")}catch(e){}location.reload()})}});});
 A.addEventListener("change",function(e){var t=e.target;if(!t.dataset||!t.dataset.rl)return;
   act(async function(){try{rq(await sb.rpc("admin_set_role",{p_user:t.dataset.rl,p_role:t.value}));note("Rôle modifié")}catch(x){note(x.message||"Erreur",true)}VW.roles(g("xv"))})});
@@ -8187,7 +8354,7 @@ var jfr=function(o){return JSON.stringify(o).slice(0,160)};
 function pbar(){return '<div class="xr">'+[1,7,14,30].map(function(d){return '<button class="xq'+(PD()===d?" on":"")+'" data-p="pd" data-i="'+d+'">'+(d===1?"24 h":d+" jours")+'</button>'}).join("")+'<a class="xb s m" href="'+PH_UI+'" target="_blank" rel="noopener">Ouvrir PostHog</a></div>'}
 function phErr(e,w){var c=e.code,m=esc(e.message||"Erreur inconnue");
  if(c==="quota")return '<div class="xc phw"><b>Quota PostHog atteint</b><p>'+m+'</p><small>Les données déjà collectées restent dans PostHog. L’affichage reprendra automatiquement ensuite.</small></div>';
- if(c==="secret_missing"||c==="auth"||c==="scope")return '<div class="xc phw"><b>Configuration PostHog requise</b><p>'+m+'</p><small>Secret Supabase : <b>POSTHOG_PERSONAL_API_KEY</b> (clé phx_…) · Projet 713259 · Région US.</small></div>';
+ if(c==="secret_missing"||c==="auth"||c==="scope")return '<div class="xc phw"><b>Configuration PostHog requise</b><p>'+m+'</p><small>La clé d’accès PostHog n’est pas configurée côté serveur.</small></div>';
  return '<div class="xc phw"><b>Il y a une erreur dans « '+esc(w||"PostHog")+' »</b><p>'+m+'</p></div>'}
 function phLine(a,k,lab){if(!a.length)return '<p class="ld">Aucune donnée pour cette période.</p>';var W=600,H=170,p=34,mx=Math.max.apply(null,[1].concat(a.map(function(x){return +x[k]||0}))),X=function(i){return p+i*(W-p-8)/Math.max(1,a.length-1)},Y=function(v){return H-22-(v/mx)*(H-34)},pts=a.map(function(x,i){return X(i).toFixed(1)+","+Y(+x[k]||0).toFixed(1)});
  return '<svg class="ch" viewBox="0 0 '+W+' '+H+'"><line x1="'+p+'" x2="'+(W-8)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--l)"/><text x="'+(p-5)+'" y="'+(Y(mx)+4)+'" text-anchor="end" fill="var(--m)" font-size="10">'+nf(mx)+'</text><path class="ar" d="M'+X(0)+','+Y(0)+' L'+pts.join(" L")+' L'+X(a.length-1)+','+Y(0)+'Z"/><polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--a)" stroke-width="2.5" stroke-linejoin="round"/><text x="'+p+'" y="'+(H-5)+'" fill="var(--m)" font-size="10">'+esc(lab(a[0]))+'</text><text x="'+(W-8)+'" y="'+(H-5)+'" text-anchor="end" fill="var(--m)" font-size="10">'+esc(lab(a[a.length-1]))+'</text></svg>'}
@@ -8389,7 +8556,7 @@ tm("ph_wh",async function(el){var l=(await phHF()).filter(phIsWh);el.innerHTML='
 PHF.wh=function(){phForm("Nouveau webhook",[["name","Nom"],["url","URL (https://…)","url"],["ev","Événement déclencheur","select",[["payment_status","Paiement (payment_status)"],["order_created","Commande créée"],["signup_completed","Inscription"],["$exception","Erreur du site"],["","Tous les événements"]]]],async function(v){if(!/^https:\/\/.+/i.test(v.url))throw new Error("L’URL doit commencer par https://");await phDo("POST","hog_functions/",{type:"destination",name:v.name||"Webhook GameCash",template_id:"template-webhook",enabled:true,inputs:{url:{value:v.url},method:{value:"POST"},headers:{value:{"Content-Type":"application/json"}},body:{value:{event:"{event}",person:"{person}",properties:"{event.properties}"}}},filters:v.ev?{events:[{id:v.ev,name:v.ev,type:"events",order:0}]}:{}})})};
 tm("ph_wf",async function(el){var l=await phList("hog_flows/?limit=100");el.innerHTML='<div class="xr"><a class="xb" target="_blank" rel="noopener" href="'+PH_UI+'/workflows">+ Créer un workflow</a></div>'+table(["Workflow","État","Mis à jour"],l.map(function(x){return '<tr><td><b>'+esc(x.name||x.id)+'</b></td><td>'+pill(x.status==="active"?["Actif","g"]:[x.status||"—",""])+'</td><td>'+pdt(x.updated_at)+'</td></tr>'}))});
 tm("ph_ap",async function(el){var s=await phc({op:"status"}),rs=["feature_flags","experiments","surveys","session_recordings","hog_functions","external_data_sources","insights","dashboards","cohorts","actions","annotations"];
- el.innerHTML='<div class="xg">'+kp("Clé API (secret serveur)",s.configured?"Configurée":"Manquante",s.configured?"a":"w")+kp("Projet","713259")+kp("Région","US Cloud")+kp("Votre rôle",esc(s.role))+'</div>'+(s.blocked_until?'<div class="xc phw"><b>Quota atteint</b><p>Reprise vers '+new Date(s.blocked_until).toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})+' (heure de Madagascar).</p></div>':'')+'<div class="xc" style="margin-bottom:14px"><h3>Explorateur API (lecture)</h3><div class="xr"><select id="apR" style="max-width:300px">'+rs.map(function(r){return '<option>'+r+'</option>'}).join("")+'</select><button class="xb" data-p="api">Exécuter</button></div><pre class="phj" id="apO">Choisissez une ressource puis « Exécuter ».</pre></div><div class="xc"><h3>Secret à créer</h3><p>Supabase › Edge Functions › Secrets : <b>POSTHOG_PERSONAL_API_KEY</b> = votre clé personnelle PostHog (phx_…, scopes « All »). Facultatifs : <b>POSTHOG_PROJECT_ID</b> (713259) et <b>POSTHOG_HOST</b> (https://us.posthog.com).</p></div>'});
+ el.innerHTML='<div class="xg">'+kp("Clé API (secret serveur)",s.configured?"Configurée":"Manquante",s.configured?"a":"w")+kp("Votre rôle",esc(s.role))+'</div>'+(s.blocked_until?'<div class="xc phw"><b>Quota atteint</b><p>Reprise vers '+new Date(s.blocked_until).toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})+' (heure de Madagascar).</p></div>':'')+'<div class="xc" style="margin-bottom:14px"><h3>Explorateur API (lecture)</h3><div class="xr"><select id="apR" style="max-width:300px">'+rs.map(function(r){return '<option>'+r+'</option>'}).join("")+'</select><button class="xb" data-p="api">Exécuter</button></div><pre class="phj" id="apO">Choisissez une ressource puis « Exécuter ».</pre></div>'});
 A.addEventListener("click",function(e){var b=e.target.closest("[data-p],[data-g]");if(!b)return;
  if(b.dataset.g){var gp=b.parentNode;gp.classList.toggle("phopen");S.pgo=gp.classList.contains("phopen");b.setAttribute("aria-expanded",S.pgo?"true":"false");return}
  var a=b.dataset.p,i=b.dataset.i;
@@ -8559,29 +8726,11 @@ async function mfaVerify(fid,code){var c=await sb.auth.mfa.challenge({factorId:f
 function mfaMsg(e){var m=String((e&&e.message)||"");return /invalid|incorrect|expired/i.test(m)?"Code incorrect ou expiré.":/rate|too many|limit/i.test(m)?"Trop d’essais. Patientez un instant.":/6 chiffres/i.test(m)?m:"Vérification impossible. Réessayez."}
 async function mfaNeed(){var r=await sb.auth.mfa.getAuthenticatorAssuranceLevel();var d=r&&r.data;return !!(d&&d.nextLevel==="aal2"&&d.currentLevel!=="aal2")}
 function mfaChallenge(done){
-  var o=document.createElement("div");o.id="admfa";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
-  o.innerHTML='<div class="amc"><h2>Vérification en deux étapes</h2><p>Entrez le code à 6 chiffres de votre application d’authentification.</p><input id="amI" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Code à 6 chiffres"><p class="ame" id="amE" role="alert"></p><button type="button" class="amb" id="amG">Valider</button><button type="button" class="aml" id="amO">Se déconnecter</button></div>';
-  document.body.appendChild(o);
-  var inp=o.querySelector("#amI"),er=o.querySelector("#amE"),bt=o.querySelector("#amG"),busy=false;
-  setTimeout(function(){inp.focus()},50);
-  async function go(){if(busy)return;var code=inp.value.replace(/\D/g,"");if(code.length!==6){er.textContent="Saisissez les 6 chiffres du code.";return}
-    busy=true;bt.disabled=true;er.textContent="";
-    try{var f=await mfaFactor();if(!f)throw new Error("none");await mfaVerify(f.id,code);o.remove();done()}
-    catch(e){er.textContent=mfaMsg(e);busy=false;bt.disabled=false;inp.select()}}
-  bt.addEventListener("click",go);inp.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
-  o.querySelector("#amO").addEventListener("click",function(){o.remove();sb.auth.signOut({scope:"local"}).then(function(){location.reload()},function(){location.reload()})})}
-async function mfaEnroll(){
-  try{
-    var l=(await sb.auth.mfa.listFactors()).data||{};(l.all||[]).filter(function(x){return x.status==="unverified"}).forEach(function(x){sb.auth.mfa.unenroll({factorId:x.id})});
-    var r=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"GameCash MG "+Date.now().toString(36)});if(r.error)throw r.error;var d=r.data;
-    modal('<h3>Scannez ce code</h3><p class="ld">Ouvrez votre application d’authentification (Google Authenticator, Aegis, Authy…), scannez le code, puis entrez le code à 6 chiffres.</p><div style="text-align:center;margin:10px 0"><img src="'+esc(d.totp.qr_code)+'" alt="Code QR" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:12px"></div><p class="ld" style="word-break:break-all">Clé manuelle : <b>'+esc(d.totp.secret)+'</b></p><input id="amC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="width:100%;margin:8px 0"><div class="xr"><button type="button" class="xb" id="amV">Activer</button><button type="button" class="xb s" data-a="mc">Annuler</button></div>');
-    g("amV").addEventListener("click",function(){act(async function(){var c=g("amC").value.replace(/\D/g,"");if(c.length!==6)throw new Error("Saisissez les 6 chiffres du code.");await mfaVerify(d.id,c);S.mfa=true;unmodal();note("Double authentification activée")})})
-  }catch(e){note(mfaMsg(e),true)}}
-async function mfaPanel(){
-  var f=null;try{f=await mfaFactor()}catch(e){}
-  if(f){modal('<h3>Double authentification</h3><p class="ld">La double authentification est <b>activée</b> sur ce compte : un code à 6 chiffres est demandé à chaque connexion admin.</p><div class="xr"><button type="button" class="xb s" data-a="mc">Fermer</button><button type="button" class="xb d" id="amOff">Désactiver</button></div>');
-    var b=g("amOff"),sure=false;b.addEventListener("click",function(){if(!sure){sure=true;b.textContent="Confirmer la désactivation";return}act(async function(){var r=await sb.auth.mfa.unenroll({factorId:f.id});if(r.error)throw r.error;unmodal();note("Double authentification désactivée")})})}
-  else{modal('<h3>Double authentification</h3><p class="ld">Protégez l’accès admin avec un code à usage unique en plus du mot de passe. Fortement conseillé.</p><div class="xr"><button type="button" class="xb" id="amOn">Activer</button><button type="button" class="xb s" data-a="mc">Plus tard</button></div>');g("amOn").addEventListener("click",mfaEnroll)}}
+  GCMFA.challenge({title:"Vérification en deux étapes",sub:"Entrez le code à 6 chiffres de votre application d’authentification pour ouvrir la console admin.",cancelText:"Se déconnecter",
+    onOk:function(){done()},
+    onCancel:function(){sb.auth.signOut({scope:"local"}).then(function(){location.reload()},function(){location.reload()})}})}
+function mfaEnroll(){GCMFA.enroll({onDone:function(){S.mfa=true;note("Double authentification activée")}})}
+function mfaPanel(){GCMFA.manage()}
 function open(){if(S.mfa){openPanel();idleReset();return}
   mfaNeed().then(function(need){if(!need){S.mfa=true;openPanel();idleReset();return}
     if(document.getElementById("admfa"))return;mfaChallenge(function(){S.mfa=true;openPanel();idleReset()})},function(){S.mfa=true;openPanel();idleReset()})}
@@ -8884,7 +9033,7 @@ document.addEventListener("keydown",function(e){var t=e.target;if(t&&t.id==="vcI
 document.addEventListener("input",function(e){var t=e.target;if(!t)return;
  if(t.id==="vcIn"){VC.q=t.value;vcSync();if(VC.res&&!VC.busy){VC.res=null;VC.rp=0;VC.rpt="";VC.rpErr="";vcPaint()}}
  else if(t.id==="vcRt"){VC.rpt=t.value}});
-var AXV={menu:["grid","Aperçu"],avis:["star","Donner mon avis"],vc:["shield","Vérifier les contacts"],orders:["clock","Mes commandes"],gift:["pinpad","Code PIN"],bio:["fp","Déverrouillage biométrique"],ids:["pad","Mes ID de jeu"],info:["user","Informations personnelles"],sec:["shield","Sécurité du compte"],help:["chat","Aide & Support"],rep:["alert","Réclamation ou problème"],terms:["list","Conditions d’utilisation"],privacy:["shield","Politique de confidentialité"],about:["bell","À propos"],theme:["sun","Apparence"],lang:["chat","Langue"]},AXO=["menu","info","ids","sec","orders","gift","bio","help","vc","rep","avis","theme","lang","terms","privacy","about"];
+var AXV={menu:["grid","Aperçu"],avis:["star","Donner mon avis"],vc:["shield","Vérifier les contacts"],orders:["clock","Mes commandes"],gift:["pinpad","Code PIN"],bio:["fp","Déverrouillage biométrique"],ids:["pad","Mes ID de jeu"],info:["user","Informations personnelles"],sec:["shield","Sécurité du compte"],"2fa":["lock","Double authentification (2FA)"],help:["chat","Aide & Support"],rep:["alert","Réclamation ou problème"],terms:["list","Conditions d’utilisation"],privacy:["shield","Politique de confidentialité"],about:["bell","À propos"],theme:["sun","Apparence"],lang:["chat","Langue"]},AXO=["menu","info","ids","sec","2fa","orders","gift","bio","help","vc","rep","avis","theme","lang","terms","privacy","about"];
 
 /* ===== Conditions d’utilisation & Politique de confidentialité : pages intégrées au menu Compte (connecté ou non) ===== */
 var LGK=null,
@@ -8940,11 +9089,12 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
  pinTxt=D.pin===true?'<b class="pnon">Activé</b>':D.pin===false?'<b style="color:#c26a00">Non activé</b>':'<b>Vérification…</b>';
 
  if(v==="menu")return h+'<div class="axm"><div class="axcard">'+axHead(u,true)+'</div>'+axAlert(D)+axStats(D)+axComplete(D)+
-  axSec("Mon compte",axRow("user","Informations personnelles","Nom, pseudo, téléphone, photo de profil",'data-nv="info"')+axRow("pad","Mes ID de jeu",D.ids.length?D.ids.length+" enregistré"+(D.ids.length>1?"s":""):"Aucun ID enregistré",'data-nv="ids"')+axRow("shield","Sécurité du compte","Mot de passe, e-mail, appareils connectés",'data-nv="sec"'))+
+  axSec("Mon compte",axRow("user","Informations personnelles","Nom, pseudo, téléphone, photo de profil",'data-nv="info"')+axRow("pad","Mes ID de jeu",D.ids.length?D.ids.length+" enregistré"+(D.ids.length>1?"s":""):"Aucun ID enregistré",'data-nv="ids"')+axRow("shield","Sécurité du compte","Mot de passe, e-mail, appareils connectés",'data-nv="sec"')+axRow("lock","Double authentification (2FA)",window.GCMFA?GCMFA.sub(u.id):"",'data-nv="2fa"'))+
   axSec("Commandes & cartes cadeaux",axRow("clock","Mes commandes",D.all.length?D.all.length+" commande"+(D.all.length>1?"s":"")+" · suivi en temps réel":"Aucune commande pour le moment",'data-nv="orders"')+axRow("pinpad","Code PIN",pinSub(D),D.pin===false?'data-gpmk="1"':'data-nv="gift"')+bioRow(D))+
   axSec("Aide & sécurité",axRow("head","Aide & Support","Assistance IA 24h/7j · WhatsApp · questions fréquentes",'data-nv="help"')+axRow("shield","Vérifier les contacts GameCash MG","Facebook ou WhatsApp : est-ce vraiment officiel ?",'data-nv="vc"')+axRow("alert","Réclamation ou problème",rpSub(),'data-nv="rep"')+axRow("star","Donner mon avis",rvSub(),'data-nv="avis"'))+
   axApp()+axSec("Session",axRow("out","Se déconnecter","Fermer votre session sur cet appareil",'id="lo"',"out"))+'</div>'+
   '<div class="axo">'+axAlert(D)+axStats(D)+axComplete(D)+'<div class="axtwo">'+'<div class="panel axp"><div class="ah"><h3>Accès rapide</h3><p>L’essentiel de votre compte, à portée de main.</p></div>'+axQuick()+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Paiement et livraison automatiques.</b> Votre commande est traitée dès que le paiement est confirmé. En cas de souci, le Support vous répond sur WhatsApp.</p></div></div></div>'+axRecent(D,3)+'</div>';
+ if(v==="2fa")return h+(window.GCMFA?GCMFA.view(u.id):"");
  if(v==="orders")return h+acOrdersHtml();
  if(v==="gift")return h+pinView(D);
  if(v==="bio")return h+bioView(D);
@@ -8955,7 +9105,7 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
   '<div class="axkv"><span>Adresse e-mail</span><b>'+esc(u.m)+'</b></div><p class="axnote">L’adresse e-mail ne peut pas être modifiée.</p></div>'+
   '<div class="panel axp"><div class="ah"><h3>Mon compte</h3><p>Ces informations ne se modifient pas.</p></div><div class="axkv"><span>Matricule client</span><b>'+esc(mc)+' <button class="cp cpi" data-copy="'+esc(mc)+'" aria-label="Copier le matricule" title="Copier">'+CPI+'</button></b></div>'+(dj?'<div class="axkv"><span>Membre depuis</span><b>'+esc(dj)+'</b></div>':"")+'<div class="axkv"><span>Connexion</span><b>'+(gg?"Google":"E-mail et mot de passe")+'</b></div><p class="axnote">Pour changer votre mot de passe ou gérer vos appareils, ouvrez <button type="button" class="lk" data-nv="sec">Sécurité du compte</button>.</p></div></div>'+
   '<button class="btn full" id="axSave"><span>Enregistrer les modifications</span></button>'}
-  if(v==="sec"){var isG=(u.pv||[]).indexOf("google")>-1&&(u.pv||[]).indexOf("email")<0;return h+'<div class="axtwo"><div class="panel axp"><div class="ah"><h3>Connexion</h3><p>Les informations liées à votre accès. Pour des raisons de sécurité, votre code PIN n’est jamais affiché : seul son état (activé ou non) l’est.</p></div><div class="axkv"><span>E-mail</span><b>'+esc(u.m)+'</b></div><div class="axkv"><span>Statut</span><b class="axok"><svg><use href="#i-check"/></svg>Compte protégé</b></div><div class="axkv"><span>Code PIN</span>'+pinTxt+'</div><div class="axkv"><span>Déverrouillage biométrique</span>'+bioStTxt()+'</div><div class="axkv"><span>Dernière connexion</span><b>'+fmtDt(u.ls)+'</b></div><div class="axkv"><span>Appareil actuel</span><b>'+esc(devName())+'</b></div><div class="axkv"><span>Compte créé le</span><b>'+(u.c?new Date(u.c).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"—")+'</b></div></div>'+
+  if(v==="sec"){var isG=(u.pv||[]).indexOf("google")>-1&&(u.pv||[]).indexOf("email")<0;return h+'<div class="axtwo"><div class="panel axp"><div class="ah"><h3>Connexion</h3><p>Les informations liées à votre accès. Pour des raisons de sécurité, votre code PIN n’est jamais affiché : seul son état (activé ou non) l’est.</p></div><div class="axkv"><span>E-mail</span><b>'+esc(u.m)+'</b></div><div class="axkv"><span>Statut</span><b class="axok"><svg><use href="#i-check"/></svg>Compte protégé</b></div><div class="axkv"><span>Code PIN</span>'+pinTxt+'</div><div class="axkv"><span>Déverrouillage biométrique</span>'+bioStTxt()+'</div><div class="axkv"><span>Double authentification</span>'+(function(){var q=window.GCMFA?GCMFA.state(u.id):"load";return q==="on"?'<b class="pnon">Activée</b>':q==="off"?'<b style="color:#c26a00">Non activée</b>':'<b>Vérification…</b>'})()+'</div><div class="axkv"><span>Dernière connexion</span><b>'+fmtDt(u.ls)+'</b></div><div class="axkv"><span>Appareil actuel</span><b>'+esc(devName())+'</b></div><div class="axkv"><span>Compte créé le</span><b>'+(u.c?new Date(u.c).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"—")+'</b></div></div>'+
   (isG?'<div class="panel axp"><div class="ah"><h3>Connexion avec Google</h3><p>Votre compte est protégé par Google : il n’y a pas de mot de passe GameCash à gérer.</p></div><div class="axkv"><span>Méthode</span><b class="axok"><svg><use href="#i-check"/></svg>Google</b></div><p class="axnote">Pour changer de mot de passe Google, utilisez les paramètres de votre compte Google.</p></div></div>':'<div class="panel axp"><div class="ah"><h3>Mot de passe</h3><p>Changez-le régulièrement ; 8 caractères minimum.</p></div>'+fld("aC","Mot de passe actuel","password","Mot de passe actuel","current-password")+fld("aP","Nouveau mot de passe","password","8 caractères minimum","new-password",'<small class="sl2" id="axStr"></small>')+fld("aP2","Confirmer","password","Retapez-le ici","new-password")+'<button class="btn full" id="axPw"><span>Mettre à jour le mot de passe</span></button></div></div>')+
   '<div class="axtwo">'+
   '<div class="panel axp"><div class="ah"><h3>Appareils connectés</h3><p>Vous avez perdu un téléphone ou utilisé un ordinateur public ? Déconnectez d’un seul geste tous les autres appareils où votre compte est ouvert.</p></div><button class="btn sec full" id="axOth"><span>Déconnecter tous les autres appareils</span></button><p class="axnote">Cet appareil reste connecté.</p></div></div>'+
@@ -15257,5 +15407,6 @@ function run(){var o=box.querySelector(".o3");if(!o)return;var id=((o.querySelec
   if(!seen[key])seen[key]=now+250+(n++)*450;var d=seen[key]-now;if(d>-600&&!li.classList.contains("gf")){li.style.setProperty("--d",d+"ms");li.classList.add("gf");setTimeout(function(){li.classList.remove("gf")},d+650)}})}
 new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
 </script>
+<script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(typeof acct!=="undefined"&&acct.classList.contains("on")&&typeof acRefresh==="function")acRefresh()}catch(e){}});</script>
 </body>
 </html>
