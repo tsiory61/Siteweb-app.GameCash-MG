@@ -15158,5 +15158,33 @@ html:root[data-theme="dark"] body #acct ::placeholder{color:#8791ae;opacity:1}
 html:root[data-theme="dark"] body #acct .pnr{background:var(--card)!important;border:1px solid var(--bd)!important;color:var(--tx)!important}
 html:root[data-theme="dark"] body #acct .pnr *{color:inherit!important}
 </style>
+<style id="gc-v27">
+/* ===== Thème sombre : logos lisibles, étapes du panier, fond continu ===== */
+html{background:var(--bg)}
+/* 1. Logo GameCash MG : même pastille claire en haut, dans le menu et en bas de l'accueil */
+html:root[data-theme="dark"] body header .logo img,
+html:root[data-theme="dark"] body footer.gcf .gclogo,
+html:root[data-theme="dark"] body header .gclogo,
+html:root[data-theme="dark"] body .dr .gclogo,
+html:root[data-theme="dark"] body .wv .gclogo{background:#fff!important;border-radius:50%;padding:2px;box-sizing:border-box;object-fit:contain}
+/* 2. Logos des jeux (PNG transparents) : tuile claire douce, le logo ne disparaît plus */
+html:root[data-theme="dark"] body .cov.hl:not(.nl):not(:has(.lg:not(.ok))){background:#eaf0fc!important}
+html:root[data-theme="dark"] body .cov.hl .lg,
+html:root[data-theme="dark"] body .cov.hl .lg.ok{background:transparent!important}
+html:root[data-theme="dark"] body .p2m .lg.fop{background:#fff;border-radius:12px;padding:3px;box-sizing:border-box;overflow:hidden}
+/* 3. Étapes Panier › Paiement */
+.ks3{padding:4px 12px 2px}
+.ks3 ol{list-style:none;margin:0;padding:0;display:flex;align-items:flex-start}
+.ks3 li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;color:var(--mut)}
+.ks3 li+li::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;border-radius:2px;background:var(--bd)}
+.ks3 li.cu::before{background:var(--pri)}
+.ks3 li.dn::before{background:#12b76a}
+.ks3 li b{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;font-weight:800;line-height:1;color:var(--mut);background:var(--card);border:2px solid var(--bd);transition:background .25s,border-color .25s,color .25s}
+.ks3 li b svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ks3 li small{font-size:.76rem;font-weight:700;letter-spacing:-.005em}
+.ks3 li.cu b{background:var(--pri);border-color:var(--pri);color:#fff}
+.ks3 li.dn b{background:#12b76a;border-color:#12b76a;color:#fff}
+.ks3 li.cu small,.ks3 li.dn small{color:var(--tx)}
+</style>
 </body>
 </html>
