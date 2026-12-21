@@ -5070,8 +5070,8 @@ function challenge(o){o=o||{};
  var inp=q(el,"[data-i]"),er=q(el,"[data-e]"),go=q(el,"[data-g]"),sub=q(el,"[data-s]"),rb=q(el,"[data-r]"),mode="totp",busy=false,fails=0;
  setTimeout(function(){try{inp.focus()}catch(e){}},80);
  function setMode(m){mode=m;inp.value="";er.textContent="";
-  if(m==="rec"){inp.removeAttribute("inputmode");inp.setAttribute("autocomplete","off");inp.setAttribute("maxlength","11");inp.setAttribute("placeholder","XXXXX-XXXXX");inp.classList.add("gmrec");sub.textContent="Entrez l’un de vos codes de secours. Il est à usage unique et désactivera la double authentification : vous pourrez la réactiver ensuite.";rb.textContent="Utiliser le code de mon application"}
-  else{inp.setAttribute("inputmode","numeric");inp.setAttribute("autocomplete","one-time-code");inp.setAttribute("maxlength","6");inp.setAttribute("placeholder","000000");inp.classList.remove("gmrec");sub.textContent=o.sub||"Entrez le code à 6 chiffres affiché dans votre application d’authentification.";rb.textContent="Utiliser un code de secours"}
+  if(m==="rec"){inp.removeAttribute("inputmode");inp.setAttribute("autocomplete","off");inp.setAttribute("maxlength","11");inp.setAttribute("placeholder","XXXXX-XXXXX");inp.classList.add("gmbk");sub.textContent="Entrez l’un de vos codes de secours. Il est à usage unique et désactivera la double authentification : vous pourrez la réactiver ensuite.";rb.textContent="Utiliser le code de mon application"}
+  else{inp.setAttribute("inputmode","numeric");inp.setAttribute("autocomplete","one-time-code");inp.setAttribute("maxlength","6");inp.setAttribute("placeholder","000000");inp.classList.remove("gmbk");sub.textContent=o.sub||"Entrez le code à 6 chiffres affiché dans votre application d’authentification.";rb.textContent="Utiliser un code de secours"}
   try{inp.focus()}catch(e){}}
  inp.addEventListener("input",function(){if(mode==="totp"){var v=inp.value.replace(/\D/g,"").slice(0,6);if(v!==inp.value)inp.value=v;if(v.length===6)run()}else{var w=inp.value.toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,11);if(w!==inp.value)inp.value=w}});
  async function run(){if(busy||go.disabled)return;er.textContent="";
@@ -5176,7 +5176,7 @@ var css=".gmo,.gmo *{box-sizing:border-box}.gmo{font-family:inherit;position:fix
 ".gmc{font-family:inherit;width:min(400px,100%);margin:auto;background:var(--card,#fff);color:var(--tx,#0b1530);border:1px solid var(--bd,#e6ebf5);border-radius:22px;padding:24px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}"+
 ".gmc h2{margin:10px 0 6px;font-size:1.2rem;line-height:1.25}.gmp{margin:0 0 14px;color:var(--mut,#6b7690);font-size:.88rem;line-height:1.5}.gmp b{color:var(--tx,#0b1530)}"+
 ".gmi{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pri2,#e6efff);color:var(--pri,#0b63f6)}.gmi svg{width:28px;height:28px}.gmi.sm{width:42px;height:42px;flex:none}.gmi.sm svg{width:22px;height:22px}.gmi.dg{background:#fde8ea;color:#d1243a}"+
-".gmin{width:100%;box-sizing:border-box;text-align:center;font-size:1.6rem;letter-spacing:.45em;font-weight:700;padding:12px 8px 12px 16px;border-radius:14px;border:1.5px solid var(--bd,#e6ebf5);background:var(--bg,#f5f8ff);color:var(--tx,#0b1530);outline:none;font-family:inherit}.gmin.gmrec{font-size:1.15rem;letter-spacing:.15em}.gmin:focus{border-color:var(--pri,#0b63f6);box-shadow:0 0 0 3px rgba(11,99,246,.15)}"+
+".gmin{width:100%;box-sizing:border-box;text-align:center;font-size:1.6rem;letter-spacing:.45em;font-weight:700;padding:12px 8px 12px 16px;border-radius:14px;border:1.5px solid var(--bd,#e6ebf5);background:var(--bg,#f5f8ff);color:var(--tx,#0b1530);outline:none;font-family:inherit}.gmin.gmbk{font-size:1.15rem;letter-spacing:.15em}.gmin:focus{border-color:var(--pri,#0b63f6);box-shadow:0 0 0 3px rgba(11,99,246,.15)}"+
 ".gme{min-height:1.2em;margin:8px 0;color:#d1243a;font-size:.82rem;line-height:1.35}"+
 ".gmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin-top:8px;padding:13px 14px;border:0;border-radius:14px;background:var(--pri,#0b63f6);color:#fff;font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer}.gmb:disabled{opacity:.5;cursor:not-allowed}.gmb.sec{background:var(--pri2,#e6efff);color:var(--pri,#0b63f6)}.gmb.dg{background:transparent;color:#d1243a;border:1.5px solid rgba(209,36,58,.35)}.gmb.dg2{background:#d1243a}"+
 ".gmb.ld::before{content:'';width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:gmsp .7s linear infinite}@keyframes gmsp{to{transform:rotate(360deg)}}"+
@@ -7029,7 +7029,7 @@ setInterval(hluUi,5000);window.addEventListener("online",function(){HERR=false;h
 /* paiement expiré à l'heure pile : l'écran suit le temps même sans nouvel événement */
 var HSG="";setInterval(function(){if(document.hidden||(current!=="history"&&current!=="order"))return;var sg=myOrders().map(function(o){return o.id+stat(o)[0]+payState(o)}).join();if(HSG&&sg!==HSG){if(current==="history"){if(!(document.activeElement&&document.activeElement.id==="hQ"))renderHist(false)}else renderOrder(true)}HSG=sg},5000);
 var syncSbD=dbn(function(){syncSb()},1500);
-function syncSb(){if(!sb||!users[0])return;sb.from("orders").select("id,status,pay_status,data,payment_url,expires_at,accepted_at,delivered_at,access_token,delivery_state,delivery_note,created_at,fiveone_reference,paid_at,updated_at").order("created_at",{ascending:false}).limit(100).then(function(r){ORD_OK=true;if(r.error||!r.data){if(acct.classList.contains("on"))acRefresh();return}var ch=false;
+function syncSb(){if(!sb||!users[0])return;return sb.from("orders").select("id,status,pay_status,data,payment_url,expires_at,accepted_at,delivered_at,access_token,delivery_state,delivery_note,created_at,fiveone_reference,paid_at,updated_at").order("created_at",{ascending:false}).limit(100).then(function(r){ORD_OK=true;if(r.error||!r.data){if(acct.classList.contains("on"))acRefresh();return}var ch=false;
  r.data.forEach(function(w){if(applyOrdRow(w))ch=true});
  /* commande supprimée côté admin : elle disparaît aussi de l'Historique */
  if(r.data.length){var ids={},old=Date.parse(r.data[r.data.length-1].created_at)||0,n0=orders.length;r.data.forEach(function(w){ids[w.id]=1});orders=orders.filter(function(o){return !(o.tk&&o.u===sess&&!ids[o.id]&&(r.data.length<100||(o.ts||0)>=old))});if(orders.length!==n0)ch=true}
@@ -9044,12 +9044,12 @@ function axData(u){var all=myOrders().slice().sort(function(a,b){return (b.ts||0
   done:all.filter(function(o){return stat(o)[0]===3}),
   spent:all.filter(paidOk).reduce(function(s,o){return s+otm(o)},0),
   pin:gpSt()};
- D.chk=[[!!u.m,"Adresse e-mail","Connexion et suivi de commande",null],[!!u.p,"Numéro de téléphone","Pour vous joindre en cas de besoin","info"],[!!u.ps,"Pseudo","Le nom affiché sur votre compte","info"],[D.pin===true,"Code PIN","Créez votre code PIN pour sécuriser vos cartes cadeaux","gift"],[ids.length>0,"ID de jeu enregistré","Rechargez plus vite","ids"]];
+ D.chk=[[!!u.m,"Adresse e-mail","Connexion et suivi de commande",null],[!!u.p,"Numéro de téléphone","Pour vous joindre en cas de besoin","info"],[!!u.ps,"Pseudo","Le nom affiché sur votre compte","info"],[D.pin===true,"Sécurité du Code carte cadeau","Choisissez un verrouillage pour sécuriser vos cartes cadeaux","gift"],[ids.length>0,"ID de jeu enregistré","Rechargez plus vite","ids"]];
  D.pc=Math.round(D.chk.filter(function(c){return c[0]}).length*100/D.chk.length);return D}
 function axAlert(D){return""}
 function axStats(D){return""}
 function axComplete(D){return""}
-function axQuick(){return '<div class="axqa"><button type="button" data-nv="orders"><svg><use href="#i-clock"/></svg>Suivre mes commandes</button><a class="wa" href="https://wa.me/261385795039" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Contacter le Support</a><button type="button" data-nv="ids"><svg><use href="#i-pad"/></svg>Mes ID de jeu</button><button type="button" data-nv="gift"><svg><use href="#i-pinpad"/></svg>Code PIN</button></div>'}
+function axQuick(){return '<div class="axqa"><button type="button" data-nv="orders"><svg><use href="#i-clock"/></svg>Suivre mes commandes</button><a class="wa" href="https://wa.me/261385795039" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Contacter le Support</a><button type="button" data-nv="ids"><svg><use href="#i-pad"/></svg>Mes ID de jeu</button><button type="button" data-nv="gift"><svg><use href="#i-pinpad"/></svg>Sécurité du Code carte cadeau</button></div>'}
 function axRecent(D,n){if(!D.all.length)return"";return '<div class="axrh"><h4 class="axs" style="margin:6px 4px">Dernières commandes</h4><button type="button" class="lk" data-nv="orders">Tout voir</button></div>'+D.all.slice(0,n).map(function(o,i){return oCard(o,i)}).join("")}
 function axIdList(D){return D.ids.map(function(g){var x=uid[g],nm=byId[g]?byId[g].n:g;return '<div class="axli"><div class="t"><b>'+esc(nm)+'</b><small>ID : '+esc(x.u)+(x.z?' ('+esc(x.z)+')':'')+'</small>'+(x.v?'<small class="axok"><svg><use href="#i-check"/></svg>'+esc(x.v)+'</small>':'')+'</div><div class="acts"><button type="button" class="axmini cpi" data-copy="'+esc(x.u)+'" aria-label="Copier l’ID" title="Copier">'+CPI+'</button><button type="button" class="axmini dg" data-uidrm="'+esc(g)+'">'+(uidC===g?"Confirmer ?":"Supprimer")+'</button></div></div>'}).join("")}
 function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><span>Certaines données n’ont pas pu être chargées.</span><button type="button" class="axmini" data-retry="1">Réessayer</button></div>':""),
@@ -9073,7 +9073,7 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
   '<div class="axkv"><span>Adresse e-mail</span><b>'+esc(u.m)+'</b></div><p class="axnote">L’adresse e-mail ne peut pas être modifiée.</p></div>'+
   '<div class="panel axp"><div class="ah"><h3>Mon compte</h3><p>Ces informations ne se modifient pas.</p></div><div class="axkv"><span>Matricule client</span><b>'+esc(mc)+' <button class="cp cpi" data-copy="'+esc(mc)+'" aria-label="Copier le matricule" title="Copier">'+CPI+'</button></b></div>'+(dj?'<div class="axkv"><span>Membre depuis</span><b>'+esc(dj)+'</b></div>':"")+'<div class="axkv"><span>Connexion</span><b>'+(gg?"Google":"E-mail et mot de passe")+'</b></div><p class="axnote">Pour changer votre mot de passe ou gérer vos appareils, ouvrez <button type="button" class="lk" data-nv="sec">Sécurité du compte</button>.</p></div></div>'+
   '<button class="btn full" id="axSave"><span>Enregistrer les modifications</span></button>'}
-  if(v==="sec"){var isG=(u.pv||[]).indexOf("google")>-1&&(u.pv||[]).indexOf("email")<0;return h+'<div class="axtwo"><div class="panel axp"><div class="ah"><h3>Connexion</h3><p>Les informations liées à votre accès. Pour des raisons de sécurité, votre code PIN n’est jamais affiché : seul son état (activé ou non) l’est.</p></div><div class="axkv"><span>E-mail</span><b>'+esc(u.m)+'</b></div><div class="axkv"><span>Statut</span><b class="axok"><svg><use href="#i-check"/></svg>Compte protégé</b></div><div class="axkv"><span>Code PIN</span>'+pinTxt+'</div><div class="axkv"><span>Déverrouillage biométrique</span>'+bioStTxt()+'</div><div class="axkv"><span>Double authentification</span>'+(function(){var q=window.GCMFA?GCMFA.state(u.id):"load";return q==="on"?'<b class="pnon">Activée</b>':q==="off"?'<b style="color:#c26a00">Non activée</b>':'<b>Vérification…</b>'})()+'</div><div class="axkv"><span>Dernière connexion</span><b>'+fmtDt(u.ls)+'</b></div><div class="axkv"><span>Appareil actuel</span><b>'+esc(devName())+'</b></div><div class="axkv"><span>Compte créé le</span><b>'+(u.c?new Date(u.c).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"—")+'</b></div></div>'+
+  if(v==="sec"){var isG=(u.pv||[]).indexOf("google")>-1&&(u.pv||[]).indexOf("email")<0;return h+'<div class="axtwo"><div class="panel axp"><div class="ah"><h3>Connexion</h3><p>Les informations liées à votre accès. Pour des raisons de sécurité, votre code PIN n’est jamais affiché : seul son état (activé ou non) l’est.</p></div><div class="axkv"><span>E-mail</span><b>'+esc(u.m)+'</b></div><div class="axkv"><span>Statut</span><b class="axok"><svg><use href="#i-check"/></svg>Compte protégé</b></div><div class="axkv"><span>Sécurité du Code carte cadeau</span>'+pinTxt+'</div><div class="axkv"><span>Déverrouillage biométrique</span>'+bioStTxt()+'</div><div class="axkv"><span>Double authentification</span>'+(function(){var q=window.GCMFA?GCMFA.state(u.id):"load";return q==="on"?'<b class="pnon">Activée</b>':q==="off"?'<b style="color:#c26a00">Non activée</b>':'<b>Vérification…</b>'})()+'</div><div class="axkv"><span>Dernière connexion</span><b>'+fmtDt(u.ls)+'</b></div><div class="axkv"><span>Appareil actuel</span><b>'+esc(devName())+'</b></div><div class="axkv"><span>Compte créé le</span><b>'+(u.c?new Date(u.c).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"—")+'</b></div></div>'+
   (isG?'<div class="panel axp"><div class="ah"><h3>Connexion avec Google</h3><p>Votre compte est protégé par Google : il n’y a pas de mot de passe GameCash à gérer.</p></div><div class="axkv"><span>Méthode</span><b class="axok"><svg><use href="#i-check"/></svg>Google</b></div><p class="axnote">Pour changer de mot de passe Google, utilisez les paramètres de votre compte Google.</p></div></div>':'<div class="panel axp"><div class="ah"><h3>Mot de passe</h3><p>Changez-le régulièrement ; 8 caractères minimum.</p></div>'+fld("aC","Mot de passe actuel","password","Mot de passe actuel","current-password")+fld("aP","Nouveau mot de passe","password","8 caractères minimum","new-password",'<small class="sl2" id="axStr"></small>')+fld("aP2","Confirmer","password","Retapez-le ici","new-password")+'<button class="btn full" id="axPw"><span>Mettre à jour le mot de passe</span></button></div></div>')+
   '<div class="axtwo">'+
   '<div class="panel axp"><div class="ah"><h3>Appareils connectés</h3><p>Vous avez perdu un téléphone ou utilisé un ordinateur public ? Déconnectez d’un seul geste tous les autres appareils où votre compte est ouvert.</p></div><button class="btn sec full" id="axOth"><span>Déconnecter tous les autres appareils</span></button><p class="axnote">Cet appareil reste connecté.</p></div></div>'+
@@ -9393,14 +9393,14 @@ function bioLoad(f){if(!sb||!sess||!bioSupported()||BIO.busy||(!f&&Date.now()-BI
   gpRefresh()}).catch(function(){BIO.busy=false;BIO.err=true;gpRefresh()})}
 function bioK(D){if(!bioSupported())return"na";if(D.pin===false)return"nopin";if(D.pin!==true||BIO.devs===null)return BIO.err?"err":"load";return bioHere()?"on":"off"}
 function pinSub(D){return D.pin===true?'<span class="axst on">Activé</span> · touchez pour le modifier':D.pin===false?'<span class="axst off">Non activé</span> · touchez pour le créer':"Vérification…"}
-function bioSub(D){var k=bioK(D);return k==="na"?"Indisponible sur cet appareil":k==="nopin"?"Créez d’abord votre code PIN":k==="err"?"Vérification impossible · touchez pour réessayer":k==="load"?"Vérification…":k==="on"?'<span class="axst on">Activé</span> · à la place du code PIN, sur cet appareil':'<span class="axst off">Désactivé</span> · à la place du code PIN, pour les cartes cadeaux'}
+function bioSub(D){var k=bioK(D);return k==="na"?"Indisponible sur cet appareil":k==="nopin"?"Choisissez d’abord un verrouillage":k==="err"?"Vérification impossible · touchez pour réessayer":k==="load"?"Vérification…":k==="on"?'<span class="axst on">Activé</span> · à la place du code PIN, sur cet appareil':'<span class="axst off">Désactivé</span> · à la place du code PIN, pour les cartes cadeaux'}
 function bioRow(D){var k=bioK(D),on=k==="on";
  return '<div class="axrow axbio'+(k==="na"?" dis":"")+'"><button type="button" class="axbm" data-nv="bio" aria-label="Déverrouillage biométrique : ouvrir les détails"><span class="axi"><svg><use href="#i-fp"/></svg></span><span class="axt"><b>Déverrouillage biométrique</b><small>'+bioSub(D)+'</small></span></button><span class="sw2'+(on?" on":k==="load"?" ld":"")+'" role="switch" tabindex="'+(k==="na"?"-1":"0")+'" aria-label="Activer le déverrouillage biométrique" aria-checked="'+on+'"'+(k==="na"?' aria-disabled="true"':'')+' data-biosw="1"></span></div>'}
 function bioSwitch(D){var k=bioK(D),sm=(k==="on"||k==="off")?"À la place du code pour les Cartes Cadeaux":bioSub(D);return '<div class="axrow axsw nob'+(k==="na"?" dis":"")+'" role="switch" tabindex="0" aria-label="Déverrouillage biométrique" aria-checked="'+(k==="on")+'"'+(k==="na"||k==="load"?' aria-disabled="true"':'')+' data-biosw="1"><span class="axt"><b>Déverrouillage biométrique</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><span class="sw2'+(k==="on"?" on":k==="load"?" ld":"")+'" aria-hidden="true"></span></div>'}
 function bioStTxt(){if(!bioSupported())return '<b>Indisponible</b>';if(BIO.devs===null)return '<b>Vérification…</b>';return bioHere()?'<b class="pnon">Activé</b>':'<b style="color:#c26a00">Désactivé</b>'}
 function bioToggle(){var k=bioK({pin:gpSt()});
  if(k==="na"){toast("Le déverrouillage biométrique n’est pas disponible sur cet appareil.","red");return}
- if(k==="nopin"){toast("Créez d’abord votre code PIN.");gpOid=null;kpCreate();return}
+ if(k==="nopin"){toast("Choisissez d’abord un schéma, un code ou un mot de passe.");return}
  if(k==="err"){BIO.err=false;BIO.devs=null;gpRefresh();bioLoad(true);return}
  if(k==="load")return;
  if(k==="off"){bioEnable();return}
@@ -9614,7 +9614,7 @@ function gpAsk(oid){gpOid=oid;GPU={mode:"order",oid:oid};
  if(bioReady()){bioReveal(oid);return}
  gpAskPin(oid)}
 function gpAskPin(oid){gpOid=oid;GPU={mode:"order",oid:oid};
- gcAsk({title:"Saisissez votre code",sub:"Pour afficher le code de votre carte cadeau",link:{t:"Code PIN oublié ?",f:function(){kpClose();gpForgot()}},
+ window.gcCode({title:"Saisissez votre code",sub:"Pour afficher le code de votre carte cadeau",link:{t:"Code PIN oublié ?",f:function(){kpClose();gpForgot()}},
   cb:function(p,ui){ui.wait(true);sb.rpc("gift_reveal",{p_order:oid,p_pin:p}).then(function(r){ui.wait(false);var d=r&&r.data;
    if(r.error||!d){ui.reset(PNE.server);return}
    if(d.error){ui.reset(PNE[d.error]||PNE.server);return}
@@ -10903,6 +10903,58 @@ var ORD_OK=false;
 function dataReady(){return !sb||(!!AP.loaded&&!!ORD_OK)}
 function accLoader(){return ''}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-retry]");if(!t||!sb||!curUid)return;AP.loaded=false;AP.err=false;ORD_OK=false;acRefresh();pullProfile();syncSb()});
+(function(){
+var N={off:["Désactivé","Les codes s’affichent directement"],pin6:["Code à 6 chiffres","Un code réservé à vos cartes cadeaux"],pattern:["Schéma","Un tracé reliant au moins 4 points"],password:["Mot de passe","Lettres et chiffres, 8 caractères au moins"]},L={pin5:"code PIN",pin6:"code à 6 chiffres",pattern:"schéma",password:"mot de passe"};
+var M=null,who=null,old=pinView;
+var E={bad:"Saisie incorrecte.",locked:"Trop d’essais. Réessayez plus tard.",weak:"Trop simple ou format incorrect.",mfa_required:"Reconnectez-vous avec la double authentification.",code:"Code incorrect ou expiré.",wait:"Patientez avant de demander un autre code.",login_required:"Reconnectez-vous."},ERR="Connexion impossible. Réessayez.";
+async function method(){var r=await sb.rpc("gift_lock_method");if(r.error)throw r.error;who=sess;return M=r.data}
+/* boîte unique : fields = [[type,libellé]] ; ok(valeurs) renvoie un message d'erreur ou rien */
+function box(title,fields,ok,link){var d=gpOverlay('<h3>'+title+'</h3><div id="glf"></div><p class="err" id="gle" role="alert"></p>'+(link?'<button type="button" class="gft" id="glk">'+link[0]+'</button>':'')+'<div class="gfa"><button type="button" class="gft" id="gpX">Annuler</button><button type="button" class="gft pr" id="glo">Valider</button></div>'),f=d.querySelector("#glf"),get=[],busy=0;
+ fields.forEach(function(x){var t=x[0],h=document.createElement("div");h.innerHTML='<p>'+x[1]+'</p>';f.appendChild(h);
+  if(t==="pattern"){var g=document.createElement("div"),v="",down=0;g.className="glg";for(var i=1;i<10;i++){var b=document.createElement("b");b.dataset.n=i;g.appendChild(b)}h.appendChild(g);
+   var add=function(e){var el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.parentNode===g&&v.indexOf(el.dataset.n)<0){v+=el.dataset.n;el.classList.add("on")}};
+   g.onpointerdown=function(e){v="";down=1;[].forEach.call(g.children,function(c){c.classList.remove("on")});try{g.setPointerCapture(e.pointerId)}catch(_){}add(e)};g.onpointermove=function(e){if(down)add(e)};g.onpointerup=g.onpointercancel=function(){down=0};get.push(function(){return v})}
+  else{var n=document.createElement("input");n.className="fld gfc";n.type="password";n.autocomplete="off";if(t!=="password"){n.inputMode="numeric";n.maxLength=t==="pin5"?5:6}h.appendChild(n);get.push(function(){return n.value})}});
+ var go=d.querySelector("#glo");go.onclick=async function(){if(busy)return;busy=1;go.disabled=true;var m;try{m=await ok(get.map(function(g){return g()}))}catch(e){m=ERR}busy=0;go.disabled=false;var el=d.querySelector("#gle");if(el)el.textContent=m||""};
+ if(link)d.querySelector("#glk").onclick=link[1]}
+/* affichage d'un code de carte cadeau */
+window.gcCode=async function(o){var m;try{m=await method()}catch(e){toast(ERR,"red");return}
+ var ui=function(res){return{wait:function(){},reset:function(t){res(t)}}};
+ if(m==="off"){o.cb("off",ui(function(t){toast(t,"red")}));return}
+ if(m==="pin5"||!m)return kpOpen(o);
+ /* succès : le code appelle kpClose() avant d'ouvrir l'écran suivant -> on ferme notre boîte à ce moment-là */
+ box("Saisissez votre "+L[m],[[m,o.sub||"Pour afficher le code de votre carte cadeau"]],function(v){return new Promise(function(res){var k=window.kpClose,done=function(t){window.kpClose=k;res(t)};window.kpClose=function(){window.kpClose=k;gpClose();res("")};o.cb(v[0],{wait:function(){},reset:done})})},[L[m].charAt(0).toUpperCase()+L[m].slice(1)+" oublié ?",function(){gpForgot()}]);
+ var d=document.querySelector("#gpO .gpd"),id=gpOid;if(d&&id&&o.sub&&/afficher/.test(o.sub)&&bioReady()){var f=document.createElement("button");f.type="button";f.className="gft glfp";f.textContent="Utiliser mon empreinte";f.onclick=function(){gpClose();bioReveal(id)};d.appendChild(f)}};
+function edit(cur,next){var f=[];if(cur&&cur!=="off")f.push([cur,"Actuel : "+L[cur]]);if(next!=="off")f.push([next,"Nouveau : "+L[next]],[next,"Confirmez"]);
+ box(next==="off"?"Désactiver la sécurité":N[next][0],f,async function(v){var o=cur&&cur!=="off"?v.shift():"";if(next!=="off"&&v[0]!==v[1])return"Les deux saisies ne correspondent pas.";
+  var r=await sb.rpc("gift_lock_set",{p_old:o,p_method:next,p_new:v[0]||""});if(r.error)return ERR;if(r.data!=="ok")return E[r.data]||ERR;M=next;gpClose();toast("Sécurité mise à jour");gpLoad(true);gpRefresh()},cur&&cur!=="off"?[L[cur]+" oublié ?",function(){gpForgot()}]:null)}
+pinView=function(D){if(D.pin===null||D.pin===undefined)return old(D);bioLoad();
+ if(who!==sess){M=null;who=sess;method().then(gpRefresh).catch(function(){who=null})}
+ var I={off:'<svg viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0"/></svg>',pin6:'<b>123</b>',pattern:'<svg viewBox="0 0 24 24"><path d="M5 6h.01M12 6h.01M19 6h.01M5 12h.01M12 12h.01M19 12h.01M5 18h.01M12 18h.01M19 18h.01"/></svg>',password:'<b>***</b>'};
+ return '<div class="axp pnx gls"><h3>Sécurité du Code carte cadeau</h3><h4>Verrouillage des codes</h4><div class="glc" role="radiogroup">'+Object.keys(N).map(function(k){return '<button type="button" class="glr'+(M===k?" on":"")+'" role="radio" aria-checked="'+(M===k)+'" data-gl="'+k+'"><em>'+I[k]+'</em><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+'</div><div class="glc">'+bioSwitch(D)+'</div><p class="pnn">'+(M==="pin5"?"Protection actuelle : code PIN à 5 chiffres. ":"")+'Demandé pour afficher un code carte cadeau. 5 essais maximum, puis blocage temporaire.</p>'+(M&&M!=="off"?'<button type="button" class="gft" id="lbFg">'+L[M].charAt(0).toUpperCase()+L[M].slice(1)+' oublié ?</button>':'')+'</div>'};
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-gl]");if(!t)return;var k=t.dataset.gl;method().then(function(c){if(c!==k)edit(c,k)}).catch(function(){toast(ERR,"red")})});
+async function call(b){var r=await sb.functions.invoke("gift-lock-otp",{body:b});return r.error?{error:"net"}:r.data||{error:"net"}}
+window.gcBio=function(o){method().then(function(m){if(m==="off")toast("La sécurité est désactivée : l’empreinte n’est pas nécessaire.");else window.gcCode(o)}).catch(function(){toast(ERR,"red")})};
+gpNoPinSheet=function(){gpOverlay('<h3>Protégez vos codes cartes cadeaux</h3><p>Choisissez un verrouillage, puis touchez de nouveau votre code.</p>'+["pin6","pattern","password"].map(function(k){return '<button type="button" class="glr" data-gl="'+k+'"><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+'<button type="button" class="gft" id="gpX">Annuler</button>')};
+var ask0=gpAsk;gpAsk=function(oid){if(M==="off"&&who===sess&&sess)return gpAskPin(oid);return ask0(oid)};
+if(sb)sb.auth.onAuthStateChange(function(ev,se){if(se)setTimeout(function(){if(sess)method().catch(function(){})},1500);else{M=null;who=null}});
+gpForgot=async function(){if(!sb||!sess){toast("Connectez-vous d’abord.","red");return}
+ var prev;try{prev=await method()}catch(e){toast(ERR,"red");return}
+ var r=await call({action:"send"}).catch(function(){return{error:"net"}});if(r.error){toast(E[r.error]||ERR,"red");return}
+ box("Code envoyé par e-mail",[["code","Saisissez les 6 chiffres reçus sur l’adresse de votre compte"]],async function(v){var x=await call({action:"reset",code:v[0]});if(x.error)return E[x.error]||ERR;gpClose();M=null;who=null;gpLoad(true);
+  if(prev&&prev!=="pin5"&&prev!=="off")edit(null,prev);else kpCreate()})};
+})();
+(function(){
+/* « Connexion réussie » : seulement quand le compte est entièrement chargé */
+var busy=0,sync=syncSb;
+if(typeof sync==="function")syncSb=function(){busy++;var end=function(){busy--},r;try{r=sync.apply(this,arguments)}catch(e){end();throw e}Promise.resolve(r).then(end,end);return r};
+gcHello=function(m,k){var t0=Date.now(),ok=0;(function w(){if(window.GCMFA&&GCMFA.pending())return;
+ var ready=sess&&!busy&&!sessWait&&!document.querySelector("#aGo.ld,.axwait,#acct.ldg,.gmo");ok=ready?ok+1:0;
+ if(ok>=6||(sess&&Date.now()-t0>25000))return toast(m,k,1);if(Date.now()-t0<30000)setTimeout(w,150)})()};
+/* empreinte : le bouton de repli porte le nom du verrouillage choisi */
+var rv=bioReveal,T={pin6:"mon code à 6 chiffres",pattern:"mon schéma",password:"mon mot de passe"};
+if(rv)bioReveal=function(o){rv(o);sb.rpc("gift_lock_method").then(function(r){var b=document.getElementById("fpPin");if(b&&T[r.data])b.lastChild.textContent="Utiliser "+T[r.data]})};
+})();
 })();
 
 /*GC-AI:PUBLIC-END*/
@@ -15377,43 +15429,15 @@ new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
 </script>
 <script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(typeof acct!=="undefined"&&acct.classList.contains("on")&&typeof acRefresh==="function")acRefresh()}catch(e){}});</script>
 <style>.glr{display:flex;gap:12px;align-items:center;width:100%;padding:14px 4px;background:0;border:0;color:inherit;text-align:left;font:inherit}.glr i{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #8b95a9;flex:none}.glr.on i{border:6px solid var(--pri,#1b5cf0)}.glr small{display:block;opacity:.65}.glg{display:grid;grid-template-columns:repeat(3,56px);gap:18px;justify-content:center;margin:14px 0;touch-action:none;user-select:none}.glg b{width:56px;height:56px;border-radius:50%;border:2px solid #8b95a9}.glg b.on{background:var(--pri,#1b5cf0);border-color:var(--pri,#1b5cf0)}</style>
-<script>(function(){
-var N={off:["Désactivé","Les codes s’affichent directement"],pin6:["Code à 6 chiffres","Un code réservé à vos cartes cadeaux"],pattern:["Schéma","Un tracé reliant au moins 4 points"],password:["Mot de passe","Lettres et chiffres, 8 caractères au moins"]},L={pin5:"code PIN",pin6:"code à 6 chiffres",pattern:"schéma",password:"mot de passe"};
-var M=null,who=null,old=window.pinView;
-var E={bad:"Saisie incorrecte.",locked:"Trop d’essais. Réessayez plus tard.",weak:"Trop simple ou format incorrect.",mfa_required:"Reconnectez-vous avec la double authentification.",code:"Code incorrect ou expiré.",wait:"Patientez avant de demander un autre code.",login_required:"Reconnectez-vous."},ERR="Connexion impossible. Réessayez.";
-async function method(){var r=await sb.rpc("gift_lock_method");if(r.error)throw r.error;who=sess;return M=r.data}
-/* boîte unique : fields = [[type,libellé]] ; ok(valeurs) renvoie un message d'erreur ou rien */
-function box(title,fields,ok,link){var d=gpOverlay('<h3>'+title+'</h3><div id="glf"></div><p class="err" id="gle" role="alert"></p>'+(link?'<button type="button" class="gft" id="glk">'+link[0]+'</button>':'')+'<div class="gfa"><button type="button" class="gft" id="gpX">Annuler</button><button type="button" class="gft pr" id="glo">Valider</button></div>'),f=d.querySelector("#glf"),get=[],busy=0;
- fields.forEach(function(x){var t=x[0],h=document.createElement("div");h.innerHTML='<p>'+x[1]+'</p>';f.appendChild(h);
-  if(t==="pattern"){var g=document.createElement("div"),v="",down=0;g.className="glg";for(var i=1;i<10;i++){var b=document.createElement("b");b.dataset.n=i;g.appendChild(b)}h.appendChild(g);
-   var add=function(e){var el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.parentNode===g&&v.indexOf(el.dataset.n)<0){v+=el.dataset.n;el.classList.add("on")}};
-   g.onpointerdown=function(e){v="";down=1;[].forEach.call(g.children,function(c){c.classList.remove("on")});try{g.setPointerCapture(e.pointerId)}catch(_){}add(e)};g.onpointermove=function(e){if(down)add(e)};g.onpointerup=g.onpointercancel=function(){down=0};get.push(function(){return v})}
-  else{var n=document.createElement("input");n.className="fld gfc";n.type="password";n.autocomplete="off";if(t!=="password"){n.inputMode="numeric";n.maxLength=t==="pin5"?5:6}h.appendChild(n);get.push(function(){return n.value})}});
- var go=d.querySelector("#glo");go.onclick=async function(){if(busy)return;busy=1;go.disabled=true;var m;try{m=await ok(get.map(function(g){return g()}))}catch(e){m=ERR}busy=0;go.disabled=false;var el=d.querySelector("#gle");if(el)el.textContent=m||""};
- if(link)d.querySelector("#glk").onclick=link[1]}
-/* affichage d'un code de carte cadeau */
-window.gcAsk=async function(o){var m;try{m=await method()}catch(e){toast(ERR,"red");return}
- var ui=function(res){return{wait:function(){},reset:function(t){res(t)}}};
- if(m==="off"){o.cb("off",ui(function(t){toast(t,"red")}));return}
- if(m==="pin5"||!m)return kpOpen(o);
- /* succès : le code appelle kpClose() avant d'ouvrir l'écran suivant -> on ferme notre boîte à ce moment-là */
- box("Saisissez votre "+L[m],[[m,o.sub||"Pour afficher le code de votre carte cadeau"]],function(v){return new Promise(function(res){var k=window.kpClose,done=function(t){window.kpClose=k;res(t)};window.kpClose=function(){window.kpClose=k;gpClose();res("")};o.cb(v[0],{wait:function(){},reset:done})})},[L[m].charAt(0).toUpperCase()+L[m].slice(1)+" oublié ?",function(){gpForgot()}])};
-function edit(cur,next){var f=[];if(cur&&cur!=="off")f.push([cur,"Actuel : "+L[cur]]);if(next!=="off")f.push([next,"Nouveau : "+L[next]],[next,"Confirmez"]);
- box(next==="off"?"Désactiver la sécurité":N[next][0],f,async function(v){var o=cur&&cur!=="off"?v.shift():"";if(next!=="off"&&v[0]!==v[1])return"Les deux saisies ne correspondent pas.";
-  var r=await sb.rpc("gift_lock_set",{p_old:o,p_method:next,p_new:v[0]||""});if(r.error)return ERR;if(r.data!=="ok")return E[r.data]||ERR;M=next;gpClose();toast("Sécurité mise à jour");gpRefresh()},cur&&cur!=="off"?[L[cur]+" oublié ?",function(){gpForgot()}]:null)}
-window.pinView=function(D){if(D.pin!==true)return old(D);bioLoad();
- if(who!==sess){M=null;who=sess;method().then(gpRefresh).catch(function(){who=null})}
- return '<div class="panel axp pnx"><h3>Sécurité du Code carte cadeau</h3>'+Object.keys(N).map(function(k){return '<button type="button" class="glr'+(M===k?" on":"")+'" role="radio" aria-checked="'+(M===k)+'" data-gl="'+k+'"><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+bioSwitch(D)+'<p class="pnn">5 essais maximum, puis blocage temporaire.</p>'+(M&&M!=="off"?'<button type="button" class="pnr" id="lbFg"><span>'+L[M].charAt(0).toUpperCase()+L[M].slice(1)+' oublié ?</span></button>':'')+'</div>'};
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-gl]");if(!t)return;var k=t.dataset.gl;method().then(function(c){if(c!==k)edit(c,k)}).catch(function(){toast(ERR,"red")})});
-async function call(b){var r=await sb.functions.invoke("gift-lock-otp",{body:b});return r.error?{error:"net"}:r.data||{error:"net"}}
-window.gcBio=function(o){method().then(function(m){if(m==="off")toast("La sécurité est désactivée : l’empreinte n’est pas nécessaire.");else window.gcAsk(o)}).catch(function(){toast(ERR,"red")})};
-var ask0=window.gpAsk;window.gpAsk=function(oid){if(M==="off"&&who===sess&&sess)return gpAskPin(oid);return ask0(oid)};
-if(sb)sb.auth.onAuthStateChange(function(ev,se){if(se)setTimeout(function(){if(sess)method().catch(function(){})},1500);else{M=null;who=null}});
-window.gpForgot=async function(){if(!sb||!sess){toast("Connectez-vous d’abord.","red");return}
- var prev;try{prev=await method()}catch(e){toast(ERR,"red");return}
- var r=await call({action:"send"}).catch(function(){return{error:"net"}});if(r.error){toast(E[r.error]||ERR,"red");return}
- box("Code envoyé par e-mail",[["code","Saisissez les 6 chiffres reçus sur l’adresse de votre compte"]],async function(v){var x=await call({action:"reset",code:v[0]});if(x.error)return E[x.error]||ERR;gpClose();M=null;who=null;gpLoad(true);
-  if(prev&&prev!=="pin5"&&prev!=="off")edit(null,prev);else kpCreate()})};
-})();</script>
+
+<style>
+html body .gmo input.gmin{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;height:58px!important;min-height:58px!important;flex:none!important;margin:14px 0 0!important;border:1.5px solid #9aa8c4!important;background:var(--bg,#f5f8ff)!important;color:var(--tx,#0b1530)!important}
+.gls h4{margin:14px 2px 8px}.glc{border:1px solid var(--bd,#e6ebf5);border-radius:18px;padding:4px 12px;margin-bottom:12px;background:var(--bg,#fff)}
+.gls .glr em{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(27,92,240,.1);color:var(--pri,#1b5cf0);font-style:normal;font-size:.8rem}
+.gls .glr em svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.glfp{display:block;margin:10px auto 0}
+html body .gls .glc .axsw{border:0!important;background:0!important;box-shadow:none!important;margin:0!important;padding:10px 0!important}
+</style>
+
 </body>
 </html>
