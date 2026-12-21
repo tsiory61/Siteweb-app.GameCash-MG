@@ -6971,7 +6971,7 @@ window.gcLogout=function(){
   run:function(){loBusy=true;
    var p=sb?sb.auth.signOut({scope:"local"}).catch(function(){}):Promise.resolve();
    return p.then(function(){try{localStorage.removeItem("gc_adm_hint")}catch(_){}try{if(window.__gateReset)window.__gateReset()}catch(_){}},function(x){loBusy=false;throw x})},
-  after:function(){atab="menu";if(sb){applySession(null,true)}else{sess=null;store.set("gc_sess",null)}tab="in";gm=false;renderAcc();toast("Vous êtes déconnecté");setTimeout(function(){loBusy=false},300)}})};
+  after:function(){atab="menu";if(sb){applySession(null,true)}else{sess=null;store.set("gc_sess",null)}tab="in";gm=false;renderAcc();toast("Déconnexion réussie");setTimeout(function(){loBusy=false},300)}})};
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("button"):null;if(!t||!sb)return;var id=t.id;
  if(id==="gBtn"){e.stopImmediatePropagation();e.preventDefault();
   if(t.disabled)return;
@@ -8113,7 +8113,7 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)
   else if(a==="rlrm"){if(!confirm("Retirer l’accès admin de ce compte ?"))return;act(async function(){rq(await sb.rpc("admin_set_role",{p_user:i,p_role:"none"}));note("Accès retiré");VW.roles(g("xv"))})}
   else if(a==="t2go"){ago("s2t")}
   else if(a==="pwd"){act(async function(){var p=g("pw1").value,q=g("pw2").value;if(p.length<8)throw new Error("8 caractères minimum");if(p!==q)throw new Error("Les deux mots de passe sont différents");var r=await sb.auth.updateUser({password:p});if(r.error)throw r.error;g("pw1").value="";g("pw2").value="";note("Mot de passe modifié")})}
-  else if(a==="outall")gcAsk({title:"Déconnecter tous vos appareils ?",text:"Votre compte sera fermé partout, y compris sur cet appareil. Vous devrez vous reconnecter.",ok:"Tout déconnecter",busy:"Déconnexion…",danger:true,dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"global"}).then(function(r){if(r&&r.error)throw r.error;location.reload()})}});});
+  else if(a==="outall")gcAsk({title:"Déconnecter tous vos appareils ?",text:"Votre compte sera fermé partout, y compris sur cet appareil. Vous devrez vous reconnecter.",ok:"Tout déconnecter",busy:"Déconnexion…",danger:true,dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"global"}).then(function(r){if(r&&r.error)throw r.error;try{sessionStorage.setItem("gc_bye","1")}catch(e){}location.reload()})}});});
 A.addEventListener("change",function(e){var t=e.target;if(!t.dataset||!t.dataset.rl)return;
   act(async function(){try{rq(await sb.rpc("admin_set_role",{p_user:t.dataset.rl,p_role:t.value}));note("Rôle modifié")}catch(x){note(x.message||"Erreur",true)}VW.roles(g("xv"))})});
 A.addEventListener("input",function(e){if(e.target.id==="uq"){S.uq=e.target.value;udraw()}else if(e.target.id==="rlQ"){S.rq=e.target.value;rlres()}});
@@ -8404,7 +8404,7 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-v],[data-a]
   var a=b.dataset.a,i=b.dataset.i;
   if(a==="menu")A.classList.toggle("mo");
   else if(a==="mfa")mfaPanel();
-  else if(a==="out")gcAsk({title:"Se déconnecter du panneau admin ?",text:"Vous quitterez l’espace admin et reviendrez à l’accueil du site.",ok:"Se déconnecter",busy:"Déconnexion…",done:"Déconnecté",dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"local"}).then(function(){admHintSet(S.mail,false);close();acct.style.visibility="";closeAcct();S.ok=false;S.mail="";S.auto=false;go("home")})}});
+  else if(a==="out")gcAsk({title:"Se déconnecter du panneau admin ?",text:"Vous quitterez l’espace admin et reviendrez à l’accueil du site.",ok:"Se déconnecter",busy:"Déconnexion…",done:"Déconnecté",dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"local"}).then(function(){admHintSet(S.mail,false);close();acct.style.visibility="";closeAcct();S.ok=false;S.mail="";S.auto=false;go("home")})},after:function(){toast("Déconnexion réussie")}});
   else if(a==="ref"){var rb=A.querySelector('[data-a="ref"]');if(rb){rb.classList.add("spin");setTimeout(function(){rb.classList.remove("spin")},900)}ago(S.v)}
   else if(a==="mc")unmodal();
   else if(a==="dd"){S.dd=+i;ago("dash")}
@@ -12495,6 +12495,7 @@ window.gcAsk=function(o){
    Promise.resolve().then(function(){return o.run&&o.run()}).then(function(){
     var w=Math.max(0,350-(Date.now()-t0));return new Promise(function(r){setTimeout(r,w)})
    }).then(function(){
+    if(/^Déconnexion/.test(o.busy||"")){busy=false;close();try{o.after&&o.after()}catch(e){}return}
     box.classList.remove("ld");box.classList.add("ok");yT.textContent=o.done||"Terminé";dlg.removeAttribute("aria-busy");
     setTimeout(function(){busy=false;close();try{o.after&&o.after()}catch(e){}},650)
    },function(x){
@@ -15139,5 +15140,6 @@ var o=new MutationObserver(function(l){l.forEach(function(x){x.addedNodes.forEac
 o.observe(document.body,{childList:true});var a=document.getElementById("adm");if(a)o.observe(a,{childList:true});else new MutationObserver(function(l,s){var a=document.getElementById("adm");if(a){o.observe(a,{childList:true});s.disconnect()}}).observe(document.body,{childList:true});
 })();
 </script>
+<script>addEventListener("load",function(){try{if(sessionStorage.getItem("gc_bye")){sessionStorage.removeItem("gc_bye");toast("Déconnexion réussie")}}catch(e){}});</script>
 </body>
 </html>
