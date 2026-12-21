@@ -7,7 +7,7 @@
 function gcNote(){return'<div class="gcnote" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 3.2-2M10.7 5.1A15 15 0 0 1 22 9M2 9a15 15 0 0 1 3-2.2M12 20h.01"/></svg><div><b>Vous êtes hors ligne</b><span>Vérifiez votre connexion. Les commandes sont indisponibles pour le moment.</span></div><button type="button" data-gcretry>Réessayer</button></div>'}
 function gcDay(t){try{var d=new Date(t),y=Date.now()-d.getTime()>=365*864e5,s=d.toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo",day:"numeric",month:"long",year:y?"numeric":undefined});return s.replace(/(\d+\s)(\p{L})/u,function(m,a,b){return a+b.toUpperCase()})}catch(e){return""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}html.gcow::before{content:"Connexion en cours\2026";position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding-top:72px;background:#f5f8ff;color:#0f1f4b;font:600 15px system-ui,sans-serif}html.gcow::after{content:"";position:fixed;z-index:2147483647;left:50%;top:50%;width:38px;height:38px;margin:-30px 0 0 -19px;border-radius:50%;border:4px solid rgba(29,78,216,.18);border-top-color:#1d4ed8;animation:gcow .8s linear infinite}@keyframes gcow{to{transform:rotate(360deg)}}html[data-theme="dark"].gcow::before{background:#0b1020;color:#e8edff}</style>
+<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}html.gcow::before{content:"";position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding-top:72px;background:#f5f8ff;color:#0f1f4b;font:600 15px system-ui,sans-serif}html.gcow::after{content:"";position:fixed;z-index:2147483647;left:50%;top:50%;width:38px;height:38px;margin:-30px 0 0 -19px;border-radius:50%;border:4px solid rgba(29,78,216,.18);border-top-color:#1d4ed8;animation:gcow .8s linear infinite}@keyframes gcow{to{transform:rotate(360deg)}}html[data-theme="dark"].gcow::before{background:#0b1020;color:#e8edff}</style>
 <script id="gc-oauth-early">/* capture du retour Google (#access_token=…, ou erreur si annulé / refusé) avant tout autre script : sinon le routeur le remplace par #home et la session est perdue. En cas d'annulation, l'adresse est nettoyée AVANT l'initialisation de Supabase (sinon il déconnecterait la session en cours). */
 (function(){try{var h=location.hash||"",q=location.search||"";
 var tok=/(^|[#&?])(access_token|refresh_token)=/.test(h),err=/(^|[#&?])(error|error_code|error_description)=/.test(h)||/[?&](error|error_code|error_description)=/.test(q),code=/[?&]code=/.test(q);
@@ -1809,6 +1809,7 @@ button,a,.card,.pt,.ho{touch-action:manipulation}
 /* ===== Notifications ===== */
 .toast{max-width:calc(100% - 32px);width:max-content;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .toast span{min-width:0}
+.toast svg{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(127,127,127,.28)}
 .toast.ok{background:#0c8a50;color:#fff}
 .toast.inf{background:var(--tx);color:var(--bg)}
 .toast.err{background:#e5153a;color:#fff;box-shadow:0 10px 28px rgba(229,21,58,.45)}
@@ -6060,7 +6061,7 @@ function renderOrder(quiet){
     else L.push(["Vérification","off","","Démarre dès que le paiement est envoyé."]);
     /* 4 · Livrée : reste grise tant que la commande n’est pas validée, jamais rouge */
     if(done){var dn=DVL.filter(function(l){return l.state==="done"}).length;L.push(["Livrée","ok",fdt(o.dl),(DVL.length>1&&dn?dn+"/"+DVL.length+" articles livrés. ":"")+(hasId?"Recharge livrée sur votre ID joueur.":"Votre commande a été livrée.")])}
-    else if(st[0]>=2){var dm={held:["À traiter",dvSafe(DV&&DV.note)||"Votre recharge est en attente de traitement. Elle sera envoyée automatiquement."],manual:["En cours","L’admin finalise votre livraison. Vous serez prévenu dans vos notifications."],waiting:["En cours","Le fournisseur traite votre recharge, cela peut prendre quelques minutes."],queued:["En file","Votre recharge va être envoyée dans quelques instants."],processing:["En cours","Votre recharge est en train d’être envoyée sur votre compte de jeu."],delivered:["Finalisation","La recharge est envoyée. La confirmation arrive dans un instant."]}[DVs]||["En cours","Votre recharge est en cours d’envoi."];L.push(["Livrée","on",dm[0],dm[1]+(dvLate(o)&&DVs!=="delivered"?" Si cela dépasse "+DLY_MIN+" minutes, contactez l’admin avec votre numéro de commande.":"")])}
+    else if(st[0]>=2){var nd=DVL.filter(function(l){return l.state==="done"}).length;var dm={held:["À traiter",dvSafe(DV&&DV.note)||"Votre recharge est en attente de traitement. Elle sera envoyée automatiquement."],manual:["En cours","L’admin finalise votre livraison. Vous serez prévenu dans vos notifications."],waiting:["En cours","Le fournisseur traite votre recharge, cela peut prendre quelques minutes."],queued:["En file","Votre recharge va être envoyée dans quelques instants."],processing:["En cours","Votre recharge est en train d’être envoyée sur votre compte de jeu."],delivered:["Finalisation","La recharge est envoyée. La confirmation arrive dans un instant."]}[DVs]||["En cours","Votre recharge est en cours d’envoi."];L.push(["Livrée","on",dm[0],dm[1]+(dvLate(o)&&DVs!=="delivered"?" Si cela dépasse "+DLY_MIN+" minutes, contactez l’admin avec votre numéro de commande.":"")]);if(DVL.length>1){var z=L[L.length-1];z[3]=nd+"/"+DVL.length+" articles prêts. La commande sera validée quand tout sera livré. "+z[3]}}
     else L.push(["Livrée","off","",hasId?"Livraison sur votre ID joueur dès la validation.":"Livraison dès la validation."]);
     var BOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
     return L.map(function(x,i){var nx=L[i+1],last=i===L.length-1;return '<li class="sti '+x[1]+(nx?' n'+nx[1]:'')+'"><span class="std">'+(x[1]==="ok"?'<svg><use href="#i-check"/></svg>':x[1]==="rj"?'<svg><use href="#i-x"/></svg>':x[1]==="on"?'<i></i>':last?BOX:'<em></em>')+'</span><div class="stc"><div class="sth"><b>'+x[0]+'</b>'+(x[2]?'<time>'+x[2]+'</time>':'')+'</div><small>'+x[3]+'</small></div></li>'}).join("")})();
@@ -6393,8 +6394,11 @@ function toast(m,k){try{if(window.gcOnToast)window.gcOnToast(m,k)}catch(_){}if(t
 function tNext(){var q=tq.shift();if(!q){tbusy=false;return}tbusy=true;var t=$("#toast"),m=String(q[0]).replace(/^[^A-Za-z\u00c0-\u00ff0-9]+/,""),
   bad=q[1]==="red"&&/impossible|indisponible|invalide|épuis|erreur|trop d|retirez|complétez|vérifiez|annulé|patientez|échou|refus/i.test(m),
   ty=q[1]==="red"?(bad?"err":(/appliqu/i.test(m)?"ok":"inf")):"ok";
-  t.className="toast "+ty;t.innerHTML='<svg><use href="#i-'+(ty==="err"?"x":ty==="inf"?"bell":"check")+'"/></svg><span>'+esc(m)+'</span>';void t.offsetWidth;t.classList.add("on");
+  t.className="toast "+ty;t.innerHTML='<svg><use href="#n-'+gcIco(m,ty)+'"/></svg><span>'+esc(m)+'</span>';void t.offsetWidth;t.classList.add("on");
   clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on");setTimeout(tNext,300)},ty==="err"?3600:tq.length?1700:2800)}
+var GCI={login:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',cart:'M2 3h3l2.7 12.4h10.8L21 7H6M9 20h.01M18 20h.01',trash:'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6',copy:'M9 9h11v11H9zM5 15H4V4h11v1',image:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8.5h.01',key:'M14 10a5 5 0 1 1-4-4.9M12 12l9-9M17 7l3 3',finger:'M6 11a6 6 0 0 1 12 0v3M9 12a3 3 0 0 1 6 0c0 4-1 6-2 8M5 15v2M9 16c0 2-.5 3-1 4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',star:'M12 3l2.8 5.7 6.2.9-4.500 4.4 1 6.2-5.500-2.900-5.500 2.900 1-6.2L3 9.600l6.2-.9z',tag:'M3 12V3h9l9 9-9 9zM8 8h.01',gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-6 0-4-6 0 0 4-6 6 0 0 0',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',wifi:'M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0M12 20h.01',x:'M6 6l12 12M18 6L6 18',alert:'M12 3L2 21h20zM12 10v5M12 18h.01',check:'M5 12.500l4.500 4.500L19 7.500',bell:'M6 9a6 6 0 0 1 12 0c0 7 2 8 2 8H4s2-1 2-8M10 21h4'};
+(function(){var h='';for(var k in GCI)h+='<symbol id="n-'+k+'" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="'+GCI[k]+'"/></symbol>';var d=document.createElement("div");d.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">'+h+'</svg>';document.body.appendChild(d.firstChild)})();
+function gcIco(m,ty){var R=[[/déconnexion|déconnecté/i,'logout'],[/connexion réussie|connecté avec/i,'login'],[/connexion|réseau|hors ligne/i,'wifi'],[/retiré du panier|supprimé|retirée|effacé/i,'trash'],[/panier/i,'cart'],[/copié|copie/i,'copy'],[/biométri|empreinte/i,'finger'],[/mot de passe|pin|code de/i,'key'],[/image|photo|reçu/i,'image'],[/avis/i,'star'],[/promo|réduction/i,'tag'],[/cadeau/i,'gift'],[/livr|recharge/i,'bolt'],[/compte|profil/i,'user']];for(var i=0;i<R.length;i++)if(R[i][0].test(m))return R[i][1];return ty==="err"?'alert':ty==="inf"?'bell':'check'}
 function tkMsg(id){return""}
 function nSt(id,s){var m={accepted:["Commande "+id+" acceptée"+tkMsg(id)],delivered:["Commande "+id+" livrée"],refused:["Commande "+id+" refusée","red"]}[s];if(m)toast(m[0],m[1])}
 function welcome(n){var u=n&&curU();return '<div class="wel"><div class="wl"><span class="wv">'+(u?'<b class="wi">'+esc(u.n.charAt(0).toUpperCase())+'</b>':'<svg><use href="#i-user"/></svg>')+'</span><div><h2>'+(u?esc(u.n):"Mon compte")+'</h2><p>'+(u?esc(u.m):"Suivez vos commandes et retrouvez vos codes cadeaux.")+'</p></div></div></div>'}
@@ -6790,7 +6794,7 @@ function authBody(){var up=tab==="up";
 function renderAcc(){
   var u=sess&&curU();
   if(u){LGK=null;return openAcct(u)}
-  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcld" style="min-height:60vh" role="status" aria-live="polite"><span class="gsp"></span><span>Connexion en cours…</span></div>';return}
+  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcld" style="min-height:60vh" role="status" aria-live="polite"><span class="gsp" aria-label="Patientez"></span></div>';return}
   closeAcct();sess=null;tab=tab==="up"?"up":"in";
   var _b=$("#accBox"),_t=_b&&_b.querySelector(".tabs.t2 button.on");
   if(!gm&&_t&&_t.dataset.mode===tab&&$("#authBody")&&!_b.querySelector(".axwait"))return;
@@ -9384,7 +9388,10 @@ function gpShow(oid){if(!gpFill(oid)){toast("Code introuvable. Actualisez la pag
  if(current==="order")renderOrder(true);toast("Code affiché pendant 60 secondes")}
 function gpHide(){GPR={};clearTimeout(gpTm);if(current==="order")renderOrder(true)}
 /* panneau « Livraison » / « Vos codes cadeaux » dans les détails de commande (historique) */
+function gcMixed(o){var a=(o.it||[]).filter(function(x){return !/^(UID|Paiement)/.test(x)});return a.some(function(x){return /^Carte cadeau/i.test(x)})&&a.some(function(x){return !/^Carte cadeau/i.test(x)})}
 function gpOrderPanel(o,DVL,P){
+ if(gcMixed(o)&&stat(o)[0]!==3){var h="",n=0;(o.it||[]).forEach(function(x){if(/^Carte cadeau/i.test(x)){var m=/×(\d+)\s*$/.exec(x);n+=m?+m[1]:1}});n=Math.min(n,20);for(var w=1;w<=n;w++)h+='<div class="gpw0"><span>Code carte cadeau'+(n>1?" "+w:"")+' :</span><b>_ _ _ _ _ _ _</b></div>';
+  var q=payState(o);return P("Codes carte cadeau","gift",h+'<p class="gpn">'+GPI.lock+'<span>'+(q==="refused"||q==="expired"?"Commande non validée : aucun code n’est affiché.":"Vos codes s’afficheront dès que toute la commande, recharge comprise, sera livrée.")+'</span></p>')}
  var L=DVL.filter(function(l){return l.state==="done"});if(!L.length)return gpWait(o,P);
  if(L.some(function(l){return l.gift||l.nc>0})){var s0=gpSt();if(s0===null)gpLoad();if(bioSupported()&&BIO.devs===null&&!BIO.err)bioLoad()}
  var gift=L.some(function(l){return l.gift||l.nc>0||(l.codes&&l.codes.length)}),shown=false,
@@ -10770,7 +10777,7 @@ function csFoot(focus){var a=find(CS.id);if(!a)return;
 /* ===== Compte v3 : états de chargement réels ===== */
 var ORD_OK=false;
 function dataReady(){return !sb||(!!AP.loaded&&!!ORD_OK)}
-function accLoader(){return '<div class="axwait" role="status" aria-live="polite"><div class="wi"><i></i></div><h3>Connexion en cours…</h3></div>'}
+function accLoader(){return ''}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-retry]");if(!t||!sb||!curUid)return;AP.loaded=false;AP.err=false;ORD_OK=false;acRefresh();pullProfile();syncSb()});
 })();
 
@@ -14330,16 +14337,16 @@ window.gcVib=function(k){try{if(navigator.vibrate)navigator.vibrate(VIB[k]||VIB.
 window.gcAlert=function(k){if(!sndOn())return;window.gcPlay(k);window.gcVib(k)};
 /* ---- événements du compte -> centre de notifications (son + vibration + cloche) ---- */
 var RULES=[
- [/^Compte créé/i,{t:"Compte créé",x:"Bienvenue sur GameCash MG ! Votre compte est prêt.",k:"ok",ic:"#i-user"}],
- [/^(Connexion réussie|Connecté avec Google)/i,{t:"Connexion réussie",x:"Vous êtes connecté à votre compte GameCash MG.",k:"in",ic:"#i-shield"}],
- [/^Mot de passe mis à jour/i,{t:"Mot de passe modifié",x:"Votre mot de passe a bien été mis à jour. Si ce n’était pas vous, contactez le Support.",k:"ok",ic:"#i-shield"}],
- [/^(Profil enregistré|Profil mis à jour|Modifications enregistrées)/i,{t:"Profil mis à jour",x:"Les modifications de votre profil ont été enregistrées.",k:"ok",ic:"#i-user"}],
- [/^Photo de profil mise à jour/i,{t:"Photo de profil mise à jour",x:"Votre nouvelle photo est enregistrée.",k:"ok",ic:"#i-user"}],
- [/^Photo retirée/i,{t:"Photo de profil retirée",x:"Votre photo de profil a été retirée.",k:"in",ic:"#i-user"}],
- [/^Déverrouillage biométrique activé/i,{t:"Déverrouillage biométrique activé",x:"Votre empreinte protège désormais l’affichage de vos codes cadeaux.",k:"ok",ic:"#i-shield"}],
- [/^Autres appareils déconnectés/i,{t:"Autres appareils déconnectés",x:"Votre compte n’est plus ouvert sur vos autres appareils.",k:"in",ic:"#i-shield"}],
- [/Votre avis a été (publié|mis à jour)/i,{t:"Avis publié",x:"Merci ! Votre avis a été enregistré.",k:"ok",ic:"#i-check"}],
- [/^Votre avis a été supprimé/i,{t:"Avis supprimé",x:"Votre avis a été retiré.",k:"in",ic:"#i-check"}]
+ [/^Compte créé/i,{t:"Compte créé",x:"Bienvenue sur GameCash MG ! Votre compte est prêt.",k:"ok",ic:"#n-user"}],
+ [/^(Connexion réussie|Connecté avec Google)/i,{t:"Connexion réussie",x:"Vous êtes connecté à votre compte GameCash MG.",k:"in",ic:"#n-login"}],
+ [/^Mot de passe mis à jour/i,{t:"Mot de passe modifié",x:"Votre mot de passe a bien été mis à jour. Si ce n’était pas vous, contactez le Support.",k:"ok",ic:"#n-key"}],
+ [/^(Profil enregistré|Profil mis à jour|Modifications enregistrées)/i,{t:"Profil mis à jour",x:"Les modifications de votre profil ont été enregistrées.",k:"ok",ic:"#n-user"}],
+ [/^Photo de profil mise à jour/i,{t:"Photo de profil mise à jour",x:"Votre nouvelle photo est enregistrée.",k:"ok",ic:"#n-image"}],
+ [/^Photo retirée/i,{t:"Photo de profil retirée",x:"Votre photo de profil a été retirée.",k:"in",ic:"#n-image"}],
+ [/^Déverrouillage biométrique activé/i,{t:"Déverrouillage biométrique activé",x:"Votre empreinte protège désormais l’affichage de vos codes cadeaux.",k:"ok",ic:"#n-finger"}],
+ [/^Autres appareils déconnectés/i,{t:"Autres appareils déconnectés",x:"Votre compte n’est plus ouvert sur vos autres appareils.",k:"in",ic:"#n-logout"}],
+ [/Votre avis a été (publié|mis à jour)/i,{t:"Avis publié",x:"Merci ! Votre avis a été enregistré.",k:"ok",ic:"#n-star"}],
+ [/^Votre avis a été supprimé/i,{t:"Avis supprimé",x:"Votre avis a été retiré.",k:"in",ic:"#n-trash"}]
 ];
 window.gcOnToast=function(m,k){
   try{if(k==="red"||typeof m!=="string")return;
