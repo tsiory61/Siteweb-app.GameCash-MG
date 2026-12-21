@@ -15141,5 +15141,19 @@ o.observe(document.body,{childList:true});var a=document.getElementById("adm");i
 })();
 </script>
 <script>addEventListener("load",function(){try{if(sessionStorage.getItem("gc_bye")){sessionStorage.removeItem("gc_bye");toast("Déconnexion réussie")}}catch(e){}});</script>
+<style id="gc-v25">
+/* Pied de page en thème sombre : une seule surface, cartes nettes, logo lisible */
+html:root[data-theme="dark"] body footer.gcf{background:var(--bg)!important;border-top:1px solid var(--bd);color:var(--tx)}
+html:root[data-theme="dark"] body footer.gcf .gclogo,html:root[data-theme="dark"] body header .gclogo,html:root[data-theme="dark"] body .dr .gclogo{background:#fff!important;border-radius:50%;padding:2px;box-sizing:border-box}
+html:root[data-theme="dark"] body footer.gcf .gcf-brand p{color:#b7c1da!important}
+html:root[data-theme="dark"] body footer.gcf .hst,html:root[data-theme="dark"] body footer.gcf a.mm{background:var(--card)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+html:root[data-theme="dark"] body footer.gcf .hst>span{background:transparent!important;border-color:var(--bd)!important}
+html:root[data-theme="dark"] body footer.gcf .hst b{color:var(--tx)}
+html:root[data-theme="dark"] body footer.gcf .hst .h24 b{color:#3ddc97}
+html:root[data-theme="dark"] body footer.gcf .hst small,html:root[data-theme="dark"] body footer.gcf .mmt small,html:root[data-theme="dark"] body footer.gcf h5,html:root[data-theme="dark"] body footer.gcf .gcf-cp{color:var(--mut)!important}
+html:root[data-theme="dark"] body footer.gcf .mmt b{color:var(--tx)!important}
+html:root[data-theme="dark"] body footer.gcf a.mm:active{background:var(--pri2)!important}
+html:root[data-theme="dark"] body footer.gcf .gcf-cp{border-color:var(--bd)!important}
+</style>
 </body>
 </html>
