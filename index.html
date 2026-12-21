@@ -5437,7 +5437,8 @@ document.addEventListener("input",function(e){var t=e.target;if(!t||t.id!=="pc"|
 var NXT='<button class="btn kcta" id="wNext"><span>Continuer</span><svg><use href="#i-arrow"/></svg></button>';
 var KSEC='<p class="ksec"><svg><use href="#i-lock"/></svg>Paiement par Five One Pay</p>';
 function kSteps(S,i){var CKS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',h='<div class="ks3" role="group" aria-label="Étape '+(i+1)+' sur '+S.length+' : '+S[i]+'"><ol>';
-  S.forEach(function(l,k){h+='<li class="'+(k<i?'dn':k===i?'cu':'')+'"'+(k===i?' aria-current="step"':'')+'><b>'+(k<i?CKS:(k+1))+'</b><small>'+l+'</small></li>'});return h+'</ol></div>'}
+  var M=window.__ks,now=Date.now();if(!M||M.n!==S.length||!document.querySelector('#cartBox .ks3'))M={from:i,to:i,t:0,n:S.length};else if(M.to!==i)M={from:M.to,to:i,t:now,n:S.length};window.__ks=M;var el=now-M.t;
+  S.forEach(function(l,k){var a=el<900?(k>M.from&&k<=M.to?' fw':k>M.to&&k<=M.from?' bk':''):'',dl=a?((a===' fw'?k-M.from-1:M.from-k)*220-el):0;h+='<li class="'+(k<i?'dn':k===i?'cu':'')+a+'"'+(a?' style="--d:'+dl+'ms"':'')+(k===i?' aria-current="step"':'')+'><b>'+(k<i?CKS:(k+1))+'</b><small>'+l+'</small></li>'});return h+'</ol></div>'}
 function renderCart(){
  var b=$("#cartBox"),y=window.scrollY;
  if(cart.length&&cart.some(function(i){return !byId[i.id]})){if(catLoading){b.dataset.ch="";b.innerHTML="";return}cart=cart.filter(function(i){return byId[i.id]});save()}
@@ -15211,5 +15212,37 @@ html:root body #acct .pnx .pnl{display:block;margin:14px 0 0!important;padding:0
 html:root body #acct .pnx .pnl>.pnr{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html:root body #acct .pnx .pnl>.pnr+.pnr{border-top:1px solid var(--bd)!important}
 </style>
+<style id="gc-line-anim">
+/* Panier : ()----()----() */
+html body .ks3 li+li::before{background:var(--bd)}
+html body .ks3 li+li::after{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;border-radius:2px;transform:scaleX(0);transform-origin:left center}
+html body .ks3 li+li.cu::after{background:var(--pri);transform:none}
+html body .ks3 li+li.dn::after{background:#12b76a;transform:none}
+html body .ks3 li+li.fw::after{animation:ksFill .45s cubic-bezier(.4,0,.2,1) var(--d,0ms) both}
+html body .ks3 li+li.bk::after{background:var(--pri);animation:ksBack .45s cubic-bezier(.4,0,.2,1) var(--d,0ms) both}
+html body .ks3 li.fw b{animation:ksDot .2s linear calc(var(--d,0ms) + .4s) both}
+@keyframes ksFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ksBack{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes ksDot{from{background:var(--card);border-color:var(--bd);color:var(--mut)}}
+/* Suivi d'une commande : seule la ligne bouge */
+html body #v-order .sti .std,html body #v-order .sti .std *{animation:none!important}
+html body #v-order .sti.ok.non::before{background:linear-gradient(transparent,rgba(255,255,255,.8),transparent) 0 -40px/100% 40px no-repeat,var(--cm-ok);animation:stRun 1.6s linear infinite}
+html body #v-order .sti.on::before{border:0;width:3px;background:linear-gradient(var(--pri) 55%,transparent 55%) 0 0/3px 12px repeat-y;animation:stFlow .7s linear infinite}
+html body #v-order .sti.ok.gf::before{background:linear-gradient(var(--cm-ok),var(--cm-ok)) top/100% 100% no-repeat,var(--bd);animation:stFill .6s ease var(--d,0ms) both}
+html body #v-order .sti.ok.nrj.gf::before{background:linear-gradient(var(--cm-ok),var(--cm-rj)) top/100% 100% no-repeat,var(--bd)}
+@keyframes stFill{from{background-size:100% 0}to{background-size:100% 100%}}
+@keyframes stRun{to{background-position:0 calc(100% + 40px),0 0}}
+@keyframes stFlow{to{background-position:0 12px}}
+@media(prefers-reduced-motion:reduce){html body .ks3 li::after,html body .ks3 li b,html body #v-order .sti::before{animation:none!important}}
+</style>
+<script id="gc-line-anim-js">
+/* la ligne verte se remplit à l'ouverture du suivi, puis à chaque nouvelle étape validée (même après une mise à jour en direct) */
+(function(){var box=document.getElementById("oBox");if(!box||!window.MutationObserver)return;var seen={};
+function run(){var o=box.querySelector(".o3");if(!o)return;var id=((o.querySelector(".o3tt p")||{}).textContent||"").split(" ")[0],now=Date.now(),n=0;
+ if(!o.classList.contains("na")&&!o.__gf){o.__gf=1;seen={}}
+ Array.prototype.forEach.call(o.querySelectorAll(".stl>.sti"),function(li,k){if(!li.classList.contains("ok")||!li.nextElementSibling)return;var key=id+":"+k;
+  if(!seen[key])seen[key]=now+250+(n++)*450;var d=seen[key]-now;if(d>-600&&!li.classList.contains("gf")){li.style.setProperty("--d",d+"ms");li.classList.add("gf");setTimeout(function(){li.classList.remove("gf")},d+650)}})}
+new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
+</script>
 </body>
 </html>
