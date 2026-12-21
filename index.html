@@ -4684,6 +4684,10 @@ input:not(:-webkit-autofill):focus,input:not(:-webkit-autofill):focus-visible,te
 .btn.mk .gcfl{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;background:linear-gradient(90deg,#2f7bff,#1457e0);transition:none;border-radius:0 6px 6px 0;box-shadow:2px 0 10px rgba(47,123,255,.55)}
 .btn.mk .gcfl.full{transition:width .7s cubic-bezier(.3,.7,.2,1);border-radius:0;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.btn.mk .gcfl{transition:none}}
+.gpc>span,.gpw0>span{color:#e11d48!important}
+.gpr{flex-wrap:wrap}.gpc{flex-basis:140px}
+.gpr button.gcc{margin-left:auto;height:34px;padding:0 14px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:inherit;font:700 .78rem/1 inherit;font-family:inherit;cursor:pointer}
+.gpr button.gcc:active{transform:scale(.96)}
 </style>
 </head>
 <body data-gcv="home">
@@ -7017,8 +7021,8 @@ function artName(o){return (o.it||[]).filter(function(x){return !/^(UID|Paiement
 function isGiftOrd(o){var p=pOf(o);return !!(p&&p.k==="c")||(o.it||[]).some(function(x){return /^Carte cadeau/i.test(x)})}
 /* carte cadeau pas encore livrée : on affiche l’emplacement du code */
 function gpWait(o,P){if(!isGiftOrd(o))return"";var q=payState(o),m=q==="paid"?"Paiement confirmé. Votre code est préparé automatiquement et s’affichera ici dans quelques instants.":q==="expired"?"Le paiement n’a pas été effectué : aucun code n’a été délivré.":q==="refused"?"Commande refusée : aucun code n’a été délivré. Contactez le Support si besoin.":q==="check"?"Paiement à vérifier. Contactez le Support avec votre numéro de commande.":q==="verify"?"Paiement reçu. Votre code s’affichera ici automatiquement après vérification.":"Paiement non confirmé. Votre code s’affichera ici automatiquement dès la confirmation de votre paiement.";
- var wn=0;(o.it||[]).forEach(function(x){if(/^Carte cadeau/i.test(x)){var mm=/×(\d+)\s*$/.exec(x);wn+=mm?+mm[1]:1}});wn=Math.min(Math.max(wn,1),20);var wh="";for(var wk=0;wk<wn;wk++)wh+='<div class="gpw0"><span>Code carte cadeau'+(wn>1?" "+(wk+1):"")+' :</span><b>_ _ _ _ _ _ _</b></div>';
- return P(wn>1?"Codes carte cadeau":"Code carte cadeau","gift",wh+'<p class="gpn">'+GPI.lock+'<span>'+m+'</span></p>')}
+ var sl=gcSlots(o.it);
+ return P(sl.n>1?"Codes carte cadeau":"Code carte cadeau","gift",sl.h+'<p class="gpn">'+GPI.lock+'<span>'+m+'</span></p>')}
 function dbn(fn,ms){var t;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms)}}
 function sj(v){if(v&&typeof v==="object"){if(Array.isArray(v))return"["+v.map(sj).join(",")+"]";return"{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+sj(v[k])}).join(",")+"}"}return JSON.stringify(v)}
 
@@ -9238,7 +9242,7 @@ var BI_FP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 BI_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
 BI_SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15 10"/></svg>',
 BI_LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-var BIE={bad_pin:"Code PIN incorrect.",pin_locked:"Trop d’essais. Réessayez dans 15 minutes.",no_pin:"Créez d’abord votre code PIN.",invalid_pin:"Le code doit contenir exactement 5 chiffres.",login_required:"Session expirée : reconnectez-vous.",
+var BIE={bad_pin:"Code PIN incorrect.",pin_locked:"Trop d’essais. Réessayez plus tard.",no_pin:"Créez d’abord votre code PIN.",invalid_pin:"Le code doit contenir exactement 5 chiffres.",login_required:"Session expirée : reconnectez-vous.",
  too_many_devices:"5 appareils maximum. Retirez-en un d’abord.",verify_failed:"Empreinte non reconnue. Réessayez.",challenge_expired:"Délai dépassé. Réessayez.",no_bio:"Empreinte non activée sur cet appareil.",bad_origin:"L’empreinte n’est pas disponible sur cette adresse du site.",
  too_many:"Trop d’essais. Patientez quelques minutes.",exists:"Cet appareil est déjà activé.",net:"Connexion impossible. Réessayez.",server:"Erreur. Réessayez.",bad_request:"Erreur. Réessayez."};
 function bioReset(){BIO.devs=null;BIO.busy=false;BIO.err=false;BIO.op=null}
@@ -9382,6 +9386,8 @@ function gpClose(){var d=document.getElementById("gpO");if(d)d.remove();if(BIO)B
 function gpErr(id,m){var e=document.getElementById(id+"e"),x=document.getElementById(id);if(!e&&x&&x.tagName!=="INPUT")e=x;if(e)e.textContent=m||"";
  var inp=(x&&x.tagName==="INPUT")?x:document.getElementById(id.replace(/e$/,""));
  if(inp&&inp.closest){var w=inp.closest(".pnw");if(w){w.classList.remove("bad");if(m){void w.offsetWidth;w.classList.add("bad")}}}}
+function gcLbl(x){var t=String(x||"").replace(/\s*×\s*\d+\s*$/,"").replace(/^Carte cadeau\s*/i,"").split(/\s*[·(—]\s*/)[0].trim();return "Code "+(t||"carte cadeau")}
+function gcSlots(it){var h="",n=0;(it||[]).forEach(function(x){if(!/^Carte cadeau/i.test(x))return;var m=/×\s*(\d+)\s*$/.exec(x),q=Math.min(m?+m[1]:1,20-n);for(var i=1;i<=q;i++,n++)h+='<div class="gpw0"><span>'+esc(gcLbl(x))+(q>1?" "+i:"")+' :</span><b>_ _ _ _ _ _ _</b></div>'});return{h:h||'<div class="gpw0"><span>Code carte cadeau :</span><b>_ _ _ _ _ _ _</b></div>',n:n||1}}
 function gpFill(oid){var n=0;GPR={};(RV[oid]||[]).forEach(function(x){if(x.codes&&x.codes.length){GPR[oid+"|"+x.line]=x.codes;n++}});return n}
 function gpShow(oid){if(!gpFill(oid)){toast("Code introuvable. Actualisez la page.","red");return}
  clearTimeout(gpTm);gpTm=setTimeout(function(){GPR={};if(current==="order")renderOrder(true)},60000);
@@ -9390,7 +9396,7 @@ function gpHide(){GPR={};clearTimeout(gpTm);if(current==="order")renderOrder(tru
 /* panneau « Livraison » / « Vos codes cadeaux » dans les détails de commande (historique) */
 function gcMixed(o){var a=(o.it||[]).filter(function(x){return !/^(UID|Paiement)/.test(x)});return a.some(function(x){return /^Carte cadeau/i.test(x)})&&a.some(function(x){return !/^Carte cadeau/i.test(x)})}
 function gpOrderPanel(o,DVL,P){
- if(gcMixed(o)&&stat(o)[0]!==3){var h="",n=0;(o.it||[]).forEach(function(x){if(/^Carte cadeau/i.test(x)){var m=/×(\d+)\s*$/.exec(x);n+=m?+m[1]:1}});n=Math.min(n,20);for(var w=1;w<=n;w++)h+='<div class="gpw0"><span>Code carte cadeau'+(n>1?" "+w:"")+' :</span><b>_ _ _ _ _ _ _</b></div>';
+ if(gcMixed(o)&&stat(o)[0]!==3){var h=gcSlots(o.it).h;
   var q=payState(o);return P("Codes carte cadeau","gift",h+'<p class="gpn">'+GPI.lock+'<span>'+(q==="refused"||q==="expired"?"Commande non validée : aucun code n’est affiché.":"Vos codes s’afficheront dès que toute la commande, recharge comprise, sera livrée.")+'</span></p>')}
  var L=DVL.filter(function(l){return l.state==="done"});if(!L.length)return gpWait(o,P);
  if(L.some(function(l){return l.gift||l.nc>0})){var s0=gpSt();if(s0===null)gpLoad();if(bioSupported()&&BIO.devs===null&&!BIO.err)bioLoad()}
@@ -9399,8 +9405,8 @@ function gpOrderPanel(o,DVL,P){
   if(l.player)h+='<br><small>Compte : '+esc(l.player)+'</small>';
   var rv=GPR[o.id+"|"+l.i],n=rv?rv.length:(l.nc||0);
   for(var k=0;k<n;k++){var c=rv&&rv[k];if(c)shown=true;
-   h+='<div class="gpr"><div class="gpc"><span>Code'+(n>1?' '+(k+1):'')+'</span><b'+(c?' class="on"':'')+'>'+(c?esc(c.code):'••••  ••••  ••••')+'</b>'+(c&&c.serial?'<small>N° de série : '+esc(c.serial)+'</small>':'')+(c&&c.expiry?'<small>Expire le '+esc(c.expiry)+'</small>':'')+'</div>'+
-   (c?'<button type="button" class="cp cpi" data-copy="'+esc(c.code)+'" aria-label="Copier le code" title="Copier">'+CPI+'</button>':'')+
+   h+='<div class="gpr"><div class="gpc"><span>'+esc(l.gift||l.nc>0||c?gcLbl(l.name):'Code')+(n>1?' '+(k+1):'')+'</span><b'+(c?' class="on"':'')+'>'+(c?esc(c.code):'••••  ••••  ••••')+'</b>'+(c&&c.serial?'<small>N° de série : '+esc(c.serial)+'</small>':'')+(c&&c.expiry?'<small>Expire le '+esc(c.expiry)+'</small>':'')+'</div>'+
+   '<button type="button" class="gcc" '+(c?'data-copy="'+esc(c.code)+'"':'data-gv="'+esc(o.id)+'"')+' aria-label="Copier le code">Copier</button>'+
    '<button type="button" class="gpe" '+(c?'data-gh="1" aria-label="Masquer le code"':'data-gv="'+esc(o.id)+'" aria-label="Voir le code"')+'>'+(c?GPI.eyeoff:GPI.eye)+'</button></div>'}
   if(l.gift&&!rv&&(l.nc||0)<(l.qty||1))h+='<p class="gpn"><span>'+((l.qty||1)-(l.nc||0))+' code'+(((l.qty||1)-(l.nc||0))>1?'s':'')+' en cours de préparation : il'+(((l.qty||1)-(l.nc||0))>1?'s':'')+' s’afficher'+(((l.qty||1)-(l.nc||0))>1?'ont':'a')+' ici automatiquement.</span></p>';
   return h+'</li>'}).join("");
@@ -9417,7 +9423,7 @@ var LIB={},GPU={mode:"order",oid:null},GF={step:1,mail:"",last:0};
 window.gcSbGet=function(){return sb};window.gcToast=function(m,k){toast(m,k)};window.gcGo=function(v){go(v)};
 window.gcAcctOn=function(){return acct.classList.contains("on")};window.gcAcRefresh=function(){acRefresh()};
 window.gcLibLock=function(){GPR={}};window.gcLibSync=function(){};
-var PNE={bad_pin:"Code PIN incorrect.",pin_locked:"Trop d’essais. Réessayez dans 15 minutes.",no_pin:"Créez d’abord votre code PIN.",login_required:"Session expirée : reconnectez-vous.",not_authenticated:"Reconnectez-vous puis réessayez.",net:"Connexion impossible. Réessayez.",server:"Erreur. Réessayez.",weak_pin:"Ce code est trop facile à deviner. Choisissez-en un autre.",invalid_pin:"Le code doit contenir exactement 5 chiffres.",reauth_required:"Vérification expirée. Recommencez la procédure."};
+var PNE={bad_pin:"Code PIN incorrect.",pin_locked:"Trop d’essais. Réessayez plus tard.",no_pin:"Créez d’abord votre code PIN.",login_required:"Session expirée : reconnectez-vous.",not_authenticated:"Reconnectez-vous puis réessayez.",net:"Connexion impossible. Réessayez.",server:"Erreur. Réessayez.",weak_pin:"Ce code est trop facile à deviner. Choisissez-en un autre.",invalid_pin:"Le code doit contenir exactement 5 chiffres.",reauth_required:"Vérification expirée. Recommencez la procédure."};
 var KP=null,KPX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 KPB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 10l4 4M16.5 10l-4 4"/></svg>';
 function kpVib(v){try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}}
