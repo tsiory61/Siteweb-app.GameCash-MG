@@ -5358,7 +5358,7 @@ function loadStock(cb){
     if(r.error||!Array.isArray(r.data)){if(r.error){if(!loadStock.rt){loadStock.rt=1;setTimeout(function(){loadStock.rt=0;loadStock(cb)},4000)}else gcErr("loadStock.rpc",r.error)}return}
     var n={};r.data.forEach(function(x){n[x.item_key===""?x.product_id:x.product_id+"-"+x.item_key]=1});
     if(Object.keys(n).sort().join(",")!==Object.keys(OUT).sort().join(",")){OUT=n;stockChanged()}
-    if(cb)cb()
+    if(typeof cb==="function")cb()
   }).catch(function(e){gcErr("loadStock",e)})
 }
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -7323,7 +7323,8 @@ if(sb){
    .on("postgres_changes",{event:"*",schema:"public",table:"stock_pulse"},dbn(loadStock,300))
    .subscribe();
   sb.channel("gc-ord-del").on("postgres_changes",{event:"DELETE",schema:"public",table:"orders"},function(p){var id=p&&p.old&&p.old.id;if(!id)return;var n0=orders.length;orders=orders.filter(function(o){return !(o.id===id&&o.tk)});if(orders.length!==n0)oRefresh()}).subscribe();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){loadSettings();loadCatalog();loadStock();syncSb();syncPay()}})
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){loadSettings();loadCatalog();loadStock();syncSb();syncPay()}});
+  window.addEventListener("online",function(){loadSettings();loadCatalog();loadStock();syncSb();syncPay()})
 }
 
 /* --- suppression du compte (profil, ID, panier ; commandes anonymisées) --- */
