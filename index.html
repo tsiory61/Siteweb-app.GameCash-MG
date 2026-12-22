@@ -53,7 +53,15 @@ function ready(){
  if(a&&a.classList.contains("on"))return !a.classList.contains("ldg")&&!a.querySelector(".axwait");
  return !!(v&&v.classList.contains("on")&&b&&b.firstElementChild&&!b.classList.contains("gwait")&&!b.querySelector(".gcwait"));
 }
-(function w(){if(ready()||Date.now()-t0>6000){h.classList.remove("gcac");return}setTimeout(w,30)})();
+/* apparition douce : fondu + léger glissement vers le haut, une seule fois */
+function show(){
+ h.classList.remove("gcac");
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!d.body.animate)return;
+ var o={duration:380,easing:"cubic-bezier(.2,.8,.2,1)"},a=$("acct"),t=a&&a.classList.contains("on")?a.querySelector(".ac"):$("accBox");
+ d.body.animate([{opacity:0},{opacity:1}],o);
+ if(t)t.animate([{transform:"translateY(10px)"},{transform:"none"}],o);
+}
+(function w(){if(ready()||(d.body&&Date.now()-t0>6000)){show();return}setTimeout(w,30)})();
 /* au premier geste : les animations normales des menus reviennent, sans rejouer celles de la page affichée */
 function back(){
  ev.forEach(function(e){d.removeEventListener(e,back,true)});
