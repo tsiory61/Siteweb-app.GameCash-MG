@@ -7,7 +7,7 @@
 function gcNote(){return'<div class="gcnote" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 3.2-2M10.7 5.1A15 15 0 0 1 22 9M2 9a15 15 0 0 1 3-2.2M12 20h.01"/></svg><div><b>Vous êtes hors ligne</b><span>Vérifiez votre connexion. Les commandes sont indisponibles pour le moment.</span></div><button type="button" data-gcretry>Réessayer</button></div>'}
 function gcDay(t){try{var d=new Date(t),y=Date.now()-d.getTime()>=365*864e5,s=d.toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo",day:"numeric",month:"long",year:y?"numeric":undefined});return s.replace(/(\d+\s)(\p{L})/u,function(m,a,b){return a+b.toUpperCase()})}catch(e){return""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}html.gcow::before{content:"";position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding-top:72px;background:#f5f8ff;color:#0f1f4b;font:600 15px system-ui,sans-serif}html.gcow::after{content:"";position:fixed;z-index:2147483647;left:50%;top:50%;width:38px;height:38px;margin:-30px 0 0 -19px;border-radius:50%;border:4px solid rgba(29,78,216,.18);border-top-color:#1d4ed8;animation:gcow .8s linear infinite}@keyframes gcow{to{transform:rotate(360deg)}}html[data-theme="dark"].gcow::before{background:#0b1020;color:#e8edff}</style>
+<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}</style>
 <script id="gc-oauth-early">/* capture du retour Google (#access_token=…, ou erreur si annulé / refusé) avant tout autre script : sinon le routeur le remplace par #home et la session est perdue. En cas d'annulation, l'adresse est nettoyée AVANT l'initialisation de Supabase (sinon il déconnecterait la session en cours). */
 (function(){try{var h=location.hash||"",q=location.search||"";
 var tok=/(^|[#&?])(access_token|refresh_token)=/.test(h),err=/(^|[#&?])(error|error_code|error_description)=/.test(h)||/[?&](error|error_code|error_description)=/.test(q),code=/[?&]code=/.test(q);
@@ -42,6 +42,8 @@ if(tp>0&&sm&&!/Mobi|Android|iPhone|iPad|iPod/i.test(ua)&&/X11|Linux|Windows NT|M
 <script>try{var __t=JSON.parse(localStorage.getItem("gc_theme"));if(__t==="dark"||__t==="light"){document.documentElement.setAttribute("data-theme",__t);var __m=document.querySelector("meta[name=theme-color]");if(__m)__m.content=__t==="dark"?"#0a1020":"#f5f8ff"}}catch(e){}</script>
 <script>try{var __g=localStorage.getItem("gc_theme");if((!__g||__g==="null")&&JSON.parse(localStorage.getItem("gc_theme_mode"))==="auto"){var __d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",__d?"dark":"light");var __m2=document.querySelector("meta[name=theme-color]");if(__m2)__m2.content=__d?"#0a1020":"#f5f8ff"}}catch(e){}</script>
 <meta name="google" content="notranslate">
+<script>/* sécurité : l'écran de démarrage disparaît toujours, même si un fichier externe tarde */setTimeout(function(){var d=document,s=d.getElementById("gcSplash");d.documentElement.classList.remove("gcb");if(s)s.remove()},3500)</script>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js">
 <style id="gc-splash-css">
 html.gcb,html.gcb body{overflow:hidden!important;height:100%}
 #gcSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f5f8ff;color:#0f172a;transition:opacity .5s ease,visibility .5s;-webkit-tap-highlight-color:transparent}
@@ -6950,7 +6952,7 @@ function authBody(){var up=tab==="up";
 function renderAcc(){
   var u=sess&&curU();
   if(u){LGK=null;return openAcct(u)}
-  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcld" style="min-height:60vh" role="status" aria-live="polite"><span class="gsp" aria-label="Patientez"></span></div>';return}
+  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcld" style="min-height:60vh" role="status" aria-live="polite"></div>';return}
   closeAcct();sess=null;tab=tab==="up"?"up":"in";
   var _b=$("#accBox"),_t=_b&&_b.querySelector(".tabs.t2 button.on");
   if(!gm&&_t&&_t.dataset.mode===tab&&$("#authBody")&&!_b.querySelector(".axwait"))return;
@@ -9058,7 +9060,7 @@ function acBody(u){var v=acView(),D=axData(u),ld=(AP.err?'<div class="axld er"><
 
  if(v==="menu")return h+'<div class="axm"><div class="axcard">'+axHead(u,true)+'</div>'+axAlert(D)+axStats(D)+axComplete(D)+
   axSec("Mon compte",axRow("user","Informations personnelles","Nom, pseudo, téléphone, photo de profil",'data-nv="info"')+axRow("pad","Mes ID de jeu",D.ids.length?D.ids.length+" enregistré"+(D.ids.length>1?"s":""):"Aucun ID enregistré",'data-nv="ids"')+axRow("shield","Sécurité du compte","Mot de passe, e-mail, appareils connectés",'data-nv="sec"')+axRow("lock","Double authentification (2FA)",window.GCMFA?GCMFA.sub(u.id):"",'data-nv="2fa"'))+
-  axSec("Commandes & cartes cadeaux",axRow("clock","Mes commandes",D.all.length?D.all.length+" commande"+(D.all.length>1?"s":"")+" · suivi en temps réel":"Aucune commande pour le moment",'data-nv="orders"')+axRow("pinpad","Sécurité du Code carte cadeau",pinSub(D),D.pin===false?'data-gpmk="1"':'data-nv="gift"'))+
+  axSec("Commandes & cartes cadeaux",axRow("clock","Mes commandes",D.all.length?D.all.length+" commande"+(D.all.length>1?"s":"")+" · suivi en temps réel":"Aucune commande pour le moment",'data-nv="orders"')+axRow("pinpad","Sécurité du Code carte cadeau",pinSub(D),'data-nv="gift"'))+
   axSec("Aide & sécurité",axRow("head","Aide & Support","Assistance IA 24h/7j · WhatsApp · questions fréquentes",'data-nv="help"')+axRow("shield","Vérifier les contacts GameCash MG","Facebook ou WhatsApp : est-ce vraiment officiel ?",'data-nv="vc"')+axRow("alert","Réclamation ou problème",rpSub(),'data-nv="rep"')+axRow("star","Donner mon avis",rvSub(),'data-nv="avis"'))+
   axApp()+axSec("Session",axRow("out","Se déconnecter","Fermer votre session sur cet appareil",'id="lo"',"out"))+'</div>'+
   '<div class="axo">'+axAlert(D)+axStats(D)+axComplete(D)+'<div class="axtwo">'+'<div class="panel axp"><div class="ah"><h3>Accès rapide</h3><p>L’essentiel de votre compte, à portée de main.</p></div>'+axQuick()+'</div><div class="panel axp"><div class="axsafe" style="margin:0;padding:0;border:0"><svg><use href="#i-shield"/></svg><p><b>Paiement et livraison automatiques.</b> Votre commande est traitée dès que le paiement est confirmé. En cas de souci, le Support vous répond sur WhatsApp.</p></div></div></div>'+axRecent(D,3)+'</div>';
@@ -9298,11 +9300,15 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("pnW"))pnWhy(false)});
 var SWL={axSave:"Enregistrement…",axPw:"Mise à jour…",axMail:"Envoi du lien…",axOth:"Déconnexion…"};
 function swr(b,p){if(!b)return;busyOn(b,SWL[b.id]||p||"Veuillez patienter…");return function(){if(b.isConnected)busyOff(b)}}
+window.addEventListener("popstate",function(){var u=curU();if(!u||!acct.classList.contains("on")||atab==="menu"||(history.state&&history.state.gcac))return;if(atab==="gift"){try{window.gcLibLock()}catch(x){}}clearTimeout(axNavT);atab="menu";renderAcctView(u);axSwap("back")});
 document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("button"):null;if(!t)return;
  if(t.id==="dtheme"){var th=$("#theme");if(th)th.click();return}
  if(t.dataset.ax){atab=t.dataset.ax;go("account");return}
  if(!acct.contains(t))return;var u=curU();if(!u)return;
- if(t.dataset.nv){var nv=t.dataset.nv;if(nv===atab&&acView()===nv)return;axRipple(t,e);clearTimeout(axNavT);axNavT=setTimeout(function(){var u2=curU();if(!u2)return;if(atab==="gift"&&nv!=="gift"){try{window.gcLibLock()}catch(x){}}atab=nv;renderAcctView(u2);axSwap()},0);return}
+ if(t.dataset.nv){var nv=t.dataset.nv;if(nv===atab&&acView()===nv)return;
+  /* bouton « retour » du téléphone : revient au menu Mon compte au lieu de quitter la page */
+  try{var hs=history.state;if(nv==="menu"&&hs&&hs.gcac){history.back();return}if(nv!=="menu"&&!(hs&&hs.gcac))history.pushState({gcac:1},"")}catch(x){}
+  axRipple(t,e);clearTimeout(axNavT);axNavT=setTimeout(function(){var u2=curU();if(!u2)return;if(atab==="gift"&&nv!=="gift"){try{window.gcLibLock()}catch(x){}}atab=nv;renderAcctView(u2);axSwap()},0);return}
  if(!sb)return;
  if(t.id==="axSave"){var n=$("#aN").value.trim(),ps=$("#aPs").value.trim(),ph=$("#aPh").value.replace(/[\s.-]/g,""),av="a1";
   if(vchk([["aN",n.length>=2,"Entrez votre nom complet."],["aPs",/^[A-Za-z0-9_. -]{0,24}$/.test(ps),"Lettres, chiffres, _ . - (24 max)."],["aPh",PHRE.test(ph),"Numéro invalide (ex. 034 12 345 67)."]]))return;
@@ -9392,7 +9398,7 @@ function bioLoad(f){if(!sb||!sess||!bioSupported()||BIO.busy||(!f&&Date.now()-BI
   var c=bioCid();if(c&&!BIO.devs.some(function(d){return d.cid===c}))bioSetCid("");
   gpRefresh()}).catch(function(){BIO.busy=false;BIO.err=true;gpRefresh()})}
 function bioK(D){if(!bioSupported())return"na";if(D.pin===false)return"nopin";if(D.pin!==true||BIO.devs===null)return BIO.err?"err":"load";return bioHere()?"on":"off"}
-function pinSub(D){return D.pin===true?'<span class="axst on">Activé</span> · touchez pour le modifier':D.pin===false?'<span class="axst off">Non activé</span> · touchez pour le créer':"Vérification…"}
+function pinSub(D){return D.pin===true?(window.gcLockSub?window.gcLockSub():'<span class="axst on">Activé</span>'):D.pin===false?'<span class="axst off">Non activé</span> · touchez pour choisir':"Vérification…"}
 function bioSub(D){var k=bioK(D);return k==="na"?"Indisponible sur cet appareil":k==="nopin"?"Choisissez d’abord un verrouillage":k==="err"?"Vérification impossible · touchez pour réessayer":k==="load"?"Vérification…":k==="on"?'<span class="axst on">Activé</span> · à la place du code PIN, sur cet appareil':'<span class="axst off">Désactivé</span> · à la place du code PIN, pour les cartes cadeaux'}
 function bioRow(D){var k=bioK(D),on=k==="on";
  return '<div class="axrow axbio'+(k==="na"?" dis":"")+'"><button type="button" class="axbm" data-nv="bio" aria-label="Déverrouillage biométrique : ouvrir les détails"><span class="axi"><svg><use href="#i-fp"/></svg></span><span class="axt"><b>Déverrouillage biométrique</b><small>'+bioSub(D)+'</small></span></button><span class="sw2'+(on?" on":k==="load"?" ld":"")+'" role="switch" tabindex="'+(k==="na"?"-1":"0")+'" aria-label="Activer le déverrouillage biométrique" aria-checked="'+on+'"'+(k==="na"?' aria-disabled="true"':'')+' data-biosw="1"></span></div>'}
@@ -9438,7 +9444,7 @@ async function bioRegRun(){var op=BIO.op;if(!op||op.t!=="reg"||op.busy)return;op
  if(!d||!d.ok){gpClose();toast((BIE[d&&d.error]||BIE.server)+(d&&d.error==="challenge_expired"?" Recommencez l’activation.":""),"red");return}
  BIO.op=null;
  var z=document.getElementById("fpZ"),dlg=document.querySelector("#gpO .gpd");
- if(dlg){dlg.innerHTML='<span class="fpz ok" id="fpZ">'+BI_OK+'</span><h3>Déverrouillage activé</h3><p>Vous pouvez maintenant afficher vos codes cadeaux avec votre empreinte. Votre code PIN reste disponible en secours.</p><button type="button" class="btn" id="gpX"><span>Terminer</span></button>'}else if(z)fpSet("ok","Déverrouillage biométrique activé");
+ if(dlg){dlg.innerHTML='<span class="fpz ok" id="fpZ">'+BI_OK+'</span><h3>Déverrouillage activé</h3><p>Vous pouvez maintenant afficher vos codes cadeaux avec votre empreinte. Votre code reste disponible en secours.</p><button type="button" class="btn" id="gpX"><span>Terminer</span></button>'}else if(z)fpSet("ok","Déverrouillage biométrique activé");
  kpVib([20,50,30]);toast("Déverrouillage biométrique activé")}
 /* --- affichage d'un code cadeau avec l'empreinte --- */
 function bioReveal(oid){gpOid=oid;GPU={mode:"order",oid:oid};
@@ -10905,13 +10911,16 @@ function accLoader(){return ''}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-retry]");if(!t||!sb||!curUid)return;AP.loaded=false;AP.err=false;ORD_OK=false;acRefresh();pullProfile();syncSb()});
 (function(){
 var N={off:["Désactivé","Les codes s’affichent directement"],pin6:["Code à 6 chiffres","Un code réservé à vos cartes cadeaux"],pattern:["Schéma","Un tracé reliant au moins 4 points"],password:["Mot de passe","Lettres et chiffres, 8 caractères au moins"]},L={pin5:"code PIN",pin6:"code à 6 chiffres",pattern:"schéma",password:"mot de passe"};
-var M=null,who=null,old=pinView;
+var M=null,who=null,old=pinView,opening=false;
 var E={bad:"Saisie incorrecte.",locked:"Trop d’essais. Réessayez plus tard.",weak:"Trop simple ou format incorrect.",mfa_required:"Reconnectez-vous avec la double authentification.",code:"Code incorrect ou expiré.",wait:"Patientez avant de demander un autre code.",login_required:"Reconnectez-vous."},ERR="Connexion impossible. Réessayez.";
 async function method(){var r=await sb.rpc("gift_lock_method");if(r.error)throw r.error;who=sess;return M=r.data}
 /* boîte unique : fields = [[type,libellé]] ; ok(valeurs) renvoie un message d'erreur ou rien */
 function box(title,fields,ok,link){var d=gpOverlay('<h3>'+title+'</h3><p id="gls"></p><div class="glp"></div><div id="glf"></div><p class="err" id="gle" role="alert"></p>'+(link?'<button type="button" class="gft" id="glk">'+link[0]+'</button>':'')+'<button type="button" class="gft" id="gpX">Annuler</button>'),f=d.querySelector("#glf"),er=d.querySelector("#gle"),vals=[],i=0,busy=0;
  d.querySelector(".gpd").classList.add("gld");if(link)d.querySelector("#glk").onclick=link[1];
- async function next(v){vals[i]=v;if(++i<fields.length){er.textContent="";return step()}
+ async function next(v){var nw=/^Nouveau/.test(fields[i][1]),t=fields[i][0];
+  if(nw&&t==="pin6"&&(/^(\d)\1{5}$/.test(v)||v==="123456"||v==="654321")){step();er.textContent="Trop facile à deviner. Choisissez un autre code.";return}
+  if(nw&&t==="password"&&!(/[A-Za-z]/.test(v)&&/[0-9]/.test(v))){er.textContent="Ajoutez au moins une lettre et un chiffre.";return}
+  vals[i]=v;if(++i<fields.length){er.textContent="";return step()}
   busy=1;f.classList.add("busy");var m;try{m=await ok(vals.slice())}catch(e){m=ERR}busy=0;if(!d.isConnected)return;f.classList.remove("busy");if(m){i=0;vals=[];step();er.textContent=m}}
  function step(){var t=fields[i][0];d.querySelector("#gls").textContent=fields[i][1];d.querySelector(".glp").innerHTML=fields.length>1?fields.map(function(_,n){return"<i"+(n<=i?' class="on"':"")+"></i>"}).join(""):"";f.innerHTML="";
   if(t==="pattern")pat();else if(t==="password")pass();else pad(t==="pin5"?5:6)}
@@ -10942,12 +10951,18 @@ window.gcCode=async function(o){var m;try{m=await method()}catch(e){toast(ERR,"r
  var d=document.querySelector("#gpO .gpd"),id=gpOid;if(d&&id&&o.sub&&/afficher/.test(o.sub)&&bioReady()){var f=document.createElement("button");f.type="button";f.className="gft glfp";f.textContent="Utiliser mon empreinte";f.onclick=function(){gpClose();bioReveal(id)};d.appendChild(f)}};
 function edit(cur,next){var f=[];if(cur&&cur!=="off")f.push([cur,"Actuel : "+L[cur]]);if(next!=="off")f.push([next,"Nouveau : "+L[next]],[next,"Confirmez"]);
  box(next==="off"?"Désactiver la sécurité":N[next][0],f,async function(v){var o=cur&&cur!=="off"?v.shift():"";if(next!=="off"&&v[0]!==v[1])return"Les deux saisies ne correspondent pas.";
-  var r=await sb.rpc("gift_lock_set",{p_old:o,p_method:next,p_new:v[0]||""});if(r.error)return ERR;if(r.data!=="ok")return E[r.data]||ERR;M=next;gpClose();toast("Sécurité mise à jour");gpLoad(true);gpRefresh()},cur&&cur!=="off"?[L[cur]+" oublié ?",function(){gpForgot()}]:null)}
+  var r=await sb.rpc("gift_lock_set",{p_old:o,p_method:next,p_new:v[0]||""});if(r.error)return ERR;if(r.data!=="ok")return E[r.data]||ERR;M=next;gpClose();toast("Sécurité mise à jour");gpLoad(true);gpRefresh()},cur&&cur!=="off"?[L[cur].charAt(0).toUpperCase()+L[cur].slice(1)+" oublié ?",function(){gpForgot()}]:null)}
 pinView=function(D){if(D.pin===null||D.pin===undefined)return old(D);bioLoad();
  if(who!==sess){M=null;who=sess;method().then(gpRefresh).catch(function(){who=null})}
  var I={off:'<svg viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0"/></svg>',pin6:'<b>123</b>',pattern:'<svg viewBox="0 0 24 24"><path d="M5 6h.01M12 6h.01M19 6h.01M5 12h.01M12 12h.01M19 12h.01M5 18h.01M12 18h.01M19 18h.01"/></svg>',password:'<b>***</b>'};
- return '<div class="axp pnx gls"><h3>Sécurité du Code carte cadeau</h3><h4>Verrouillage des codes</h4><div class="glc" role="radiogroup">'+Object.keys(N).map(function(k){return '<button type="button" class="glr'+(M===k?" on":"")+'" role="radio" aria-checked="'+(M===k)+'" data-gl="'+k+'"><em>'+I[k]+'</em><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+'</div><div class="glc">'+bioSwitch(D)+'</div><p class="pnn">'+(M==="pin5"?"Protection actuelle : code PIN à 5 chiffres. ":"")+'Demandé pour afficher un code carte cadeau. 5 essais maximum, puis blocage temporaire.</p>'+(M&&M!=="off"?'<button type="button" class="gft" id="lbFg">'+L[M].charAt(0).toUpperCase()+L[M].slice(1)+' oublié ?</button>':'')+'</div>'};
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-gl]");if(!t)return;var k=t.dataset.gl;method().then(function(c){if(c!==k)edit(c,k)}).catch(function(){toast(ERR,"red")})});
+ var st=D.pin===false?["pnoff","Non activé"]:M==="off"?["pnoff","Désactivé"]:["pnon","Activé"];
+ return '<div class="axp pnx gls"><span class="'+st[0]+'"><i></i>'+st[1]+'</span><h4>Choisissez un verrouillage</h4><div class="glc" role="radiogroup">'+Object.keys(N).map(function(k){return '<button type="button" class="glr'+(M===k?" on":"")+'" role="radio" aria-checked="'+(M===k)+'" data-gl="'+k+'"><em>'+I[k]+'</em><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+'</div><div class="glc">'+bioSwitch(D)+'</div><p class="pnn">'+(M==="pin5"?"Protection actuelle : code PIN à 5 chiffres. ":"")+'Demandé pour afficher un code carte cadeau. 5 essais maximum, puis blocage temporaire.</p>'+(M&&M!=="off"?'<button type="button" class="gft" id="lbFg">'+L[M].charAt(0).toUpperCase()+L[M].slice(1)+' oublié ?</button>':'')+'</div>'};
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-gl]");if(!t||opening)return;var k=t.dataset.gl;
+ var run=function(c){if(c===k){toast("Ce verrouillage est déjà actif.");return}edit(c,k)};
+ if(who===sess&&sess&&M!==null){run(M);return}
+ opening=true;method().then(function(c){opening=false;run(c)}).catch(function(){opening=false;toast(ERR,"red")})});
+window.gcLockSub=function(){if(who!==sess){M=null;who=sess;method().then(gpRefresh).catch(function(){who=null})}
+ return M==="off"?'<span class="axst off">Désactivé</span> · touchez pour activer':M?'<span class="axst on">Activé</span> · '+L[M]:'<span class="axst on">Activé</span>'};
 async function call(b){var r=await sb.functions.invoke("gift-lock-otp",{body:b});return r.error?{error:"net"}:r.data||{error:"net"}}
 window.gcBio=function(o){method().then(function(m){if(m==="off")toast("La sécurité est désactivée : l’empreinte n’est pas nécessaire.");else window.gcCode(o)}).catch(function(){toast(ERR,"red")})};
 gpNoPinSheet=function(){gpOverlay('<h3>Protégez vos codes cartes cadeaux</h3><p>Choisissez un verrouillage, puis touchez de nouveau votre code.</p>'+["pin6","pattern","password"].map(function(k){return '<button type="button" class="glr" data-gl="'+k+'"><span>'+N[k][0]+'<small>'+N[k][1]+'</small></span><i></i></button>'}).join("")+'<button type="button" class="gft" id="gpX">Annuler</button>')};
@@ -10965,7 +10980,7 @@ var busy=0,sync=syncSb;
 if(typeof sync==="function")syncSb=function(){busy++;var end=function(){busy--},r;try{r=sync.apply(this,arguments)}catch(e){end();throw e}Promise.resolve(r).then(end,end);return r};
 gcHello=function(m,k){var t0=Date.now(),ok=0;(function w(){if(window.GCMFA&&GCMFA.pending())return;
  var ready=sess&&!busy&&!sessWait&&!document.querySelector("#aGo.ld,.axwait,#acct.ldg,.gmo");ok=ready?ok+1:0;
- if(ok>=6||(sess&&Date.now()-t0>25000))return toast(m,k,1);if(Date.now()-t0<30000)setTimeout(w,150)})()};
+ if(ok>=3||(sess&&Date.now()-t0>5000))return toast(m,k,1);if(Date.now()-t0<30000)setTimeout(w,150)})()};
 /* empreinte : le bouton de repli porte le nom du verrouillage choisi */
 var rv=bioReveal,T={pin6:"mon code à 6 chiffres",pattern:"mon schéma",password:"mon mot de passe"};
 if(rv)bioReveal=function(o){rv(o);sb.rpc("gift_lock_method").then(function(r){var b=document.getElementById("fpPin");if(b&&T[r.data])b.lastChild.textContent="Utiliser "+T[r.data]})};
@@ -11702,8 +11717,8 @@ sync();
 (function(){var d=document,h=d.documentElement,sp=d.getElementById("gcSplash"),t0=Date.now(),done=false;
 function rm(){h.classList.remove("gcb");if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)}
 if(!sp){rm();return}
-function hide(){if(done)return;done=true;var w=Math.max(0,1100-(Date.now()-t0));
-setTimeout(function(){sp.classList.add("out");h.classList.remove("gcb");setTimeout(rm,800)},w)}
+function hide(){if(done)return;done=true;var w=Math.max(0,450-(Date.now()-t0));
+setTimeout(function(){sp.classList.add("out");h.classList.remove("gcb");setTimeout(rm,520)},w)}
 function go(){var f=d.fonts&&d.fonts.ready?Promise.race([d.fonts.ready,new Promise(function(r){setTimeout(r,1200)})]):Promise.resolve();f.then(hide,hide)}
 if(d.readyState==="complete")go();else window.addEventListener("load",go);
 setTimeout(hide,4500)})();
@@ -15470,6 +15485,14 @@ html body .gld input.gfc{width:100%;box-sizing:border-box;height:52px;margin-top
 .glv{border:0;background:0;color:var(--pri,#1b5cf0);padding:8px;font:inherit;font-size:.86rem}
 .glgo{display:block;width:100%;height:50px;border:0;border-radius:14px;background:var(--pri,#1b5cf0);color:#fff;font:inherit;font-weight:700}
 html body .gld>.gft{display:block;width:100%;margin:2px 0 0}
+</style>
+<style id="gc-nospin">
+.btn.ld::after,#cvGo.ld::after,.gjb.ld::before,.gmb.ld::before,.gtop .srvb.srvc.ld::after{content:none!important;display:none!important}
+.btn.ld span,#cvGo.ld span,.gjb.ld span{opacity:1!important}
+.btn.ld,#cvGo.ld,.gjb.ld,.gmb.ld,.gft.ld{opacity:.65;pointer-events:none}
+.gsp,.gcAsp,.bsp,.bsp2,.pmsp,.pvsp,.agsp2,.axring,.axln,.axwait .wi{display:none!important}
+.gjb.ld svg,.anrf.sp svg,.o3dl.busy svg,.ho .dlb.busy svg,.os:not(.ok) .oi svg,#adm [data-a="ref"].spin svg,#acct .axavw::before{animation:none!important}
+a,button,[role="button"],[data-nv],[data-go]{touch-action:manipulation}
 </style>
 </body>
 </html>
