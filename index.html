@@ -4884,7 +4884,7 @@ input:not(:-webkit-autofill):focus,input:not(:-webkit-autofill):focus-visible,te
   </section>
 
   <section class="view" id="v-account">
-    <div id="accBox"><div class="gcwait" role="status" aria-label="Ouverture du compte"><i></i><i></i><i></i><i></i></div></div>
+    <div id="accBox"><div class="gcw2" role="status"></div></div>
   </section>
 
   <section class="view" id="v-ann" aria-label="Communauté">
@@ -5079,7 +5079,8 @@ if(window.GCMFA)return;
 var URL0="https://zstfejffovkcqcrjxada.supabase.co",KEY0="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",FN="/functions/v1/mfa-recovery";
 function SB(){return window.sb||null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function toast(m,k){try{if(typeof window.toast==="function")window.toast(m,k)}catch(e){}}
+function gcOk(){if(document.getElementById("gcok"))return;var d=document.createElement("div");d.id="gcok";d.setAttribute("aria-hidden","true");d.innerHTML='<div><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg><b>Connexion réussie</b></div>';document.body.appendChild(d);setTimeout(function(){d.className="out"},1500);setTimeout(function(){d.remove()},1850)}
+function toast(m,k){if(arguments[2]===1&&/^(Connexion réussie|Connecté avec)/i.test(String(m||"")))return gcOk();try{if(typeof window.toast==="function")window.toast(m,k)}catch(e){}}
 function jwt(t){try{var p=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");p+="=".repeat((4-p.length%4)%4);return JSON.parse(decodeURIComponent(escape(atob(p))))}catch(e){return{}}}
 var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>';
 var ST={uid:null,state:"idle",fac:null,left:0,at:0,busy:false,gate:null,pend:false};
@@ -5371,6 +5372,9 @@ function loadStock(cb){
 }
 /* Filet de sécurité si le temps réel est coupé */
 setInterval(function(){if(!document.hidden&&navigator.onLine!==false)loadStock()},60000);
+/* serveurs retirés par Shop2Topup : masqués, réaffichés s'ils reviennent */
+function loadGone(){if(!sb||document.hidden)return;sb.rpc("public_gone_servers").then(function(r){if(r.error||!r.data)return;var m={};r.data.forEach(function(x){m[x.k]=1});if(JSON.stringify(m)===JSON.stringify(window.GCGONE||{}))return;window.GCGONE=m;try{if(current==="game")renderGame(true)}catch(e){}},function(){})}
+setTimeout(loadGone,800);setInterval(loadGone,60000);
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var rcHold=[],cart=store.get("gc_cart",[]),orders=store.get("gc_orders",[]),prof=store.get("gc_prof",{}),code=null,filter="all";
 var theme=store.get("gc_theme",null);if(theme)document.documentElement.setAttribute("data-theme",theme);
@@ -5571,7 +5575,7 @@ function pm(){return PM.filter(function(m){return m[0]===pay})[0]||PM[0]}
 function onl(){var s=[];cart.forEach(function(i){var p=byId[i.id],g=p&&p.g;if(g&&byId[g]&&byId[g].cats&&byId[g].k==="g"&&s.indexOf(g)<0&&!giftOnlyG(g))s.push(g)});return s}
 var SRVC={mena:"ME",europe:"EU",eu:"EU",indonesia:"ID",brazil:"BR",singapore:"SG",sg:"SG",global:"GL",latam:"LATAM",vietnam:"VN",taiwan:"TW",bangladesh:"BD",pakistan:"PK",india:"IN",philippines:"PH",thailand:"TH",malaysia:"MY",cis:"CIS",usa:"US",us:"US",america:"US",russia:"RU",turkey:"TR",japan:"JP",korea:"KR"},RGN={eu:"Europe",me:"MENA",id:"Indonesia",br:"Brazil",sg:"Singapore",us:"USA",ph:"Philippines",th:"Thailand",vn:"Vietnam",tw:"Taiwan",bd:"Bangladesh",pk:"Pakistan",in:"India",ru:"Russia",tr:"Turkey",my:"Malaysia",jp:"Japan",kr:"Korea"};
 function catsOf(g){var s=[];cart.forEach(function(i){var m=/^(.+)-(\d+)-\d+$/.exec(i.id);if(m&&m[1]===g&&s.indexOf(+m[2])<0)s.push(+m[2])});return s}
-function srvOf(g){var p=byId[g],cs=catsOf(g),ns=[],cd=[];cs.forEach(function(ci){var c=gcats(p)[ci];if(!c||isCardCi(p,ci)||!isSrv(c[0]))return;var n=srvLb(c[0]),w=n.toLowerCase().split(/[^a-z]+/),k="";for(var j=0;j<w.length&&!k;j++)if(SRVC[w[j]])k=SRVC[w[j]];ns.push(n);cd.push(k||n.slice(0,3).toUpperCase())});return{cats:cs,name:ns.join(" / "),code:cd.join("/")}}
+function srvOf(g){var p=byId[g],cs=catsOf(g),ns=[],cd=[];cs.forEach(function(ci){if((window.GCGONE||{})[g+"-"+ci])return;var c=gcats(p)[ci];if(!c||isCardCi(p,ci)||!isSrv(c[0]))return;var n=srvLb(c[0]),w=n.toLowerCase().split(/[^a-z]+/),k="";for(var j=0;j<w.length&&!k;j++)if(SRVC[w[j]])k=SRVC[w[j]];ns.push(n);cd.push(k||n.slice(0,3).toUpperCase())});return{cats:cs,name:ns.join(" / "),code:cd.join("/")}}
 function rgLb(r){r=String(r||"").trim();return RGN[r.toLowerCase()]||r||"différent"}
 function rgCode(r){var k=String(r||"").trim(),l=k.toLowerCase();return SRVC[l]||(k.length<=4?k.toUpperCase():k.slice(0,3).toUpperCase())||"?"}
 function mmMsg(g,r){var sv=srvOf(g);return "Pseudo : "+(r.name||"joueur")+" ("+rgCode(r.region)+")."+(sv.code?" Votre produit est pour le serveur ("+sv.code+"). Choisissez le bon serveur ou vérifiez votre ID.":"")}
@@ -6446,7 +6450,7 @@ function sdRow(p,x,i,ci,fl){var o=catOut(p,i),d=(!o&&/\bmena\b/i.test(String(x[0
 var gFresh=false;
 function gReveal(pg){if(pg&&window.gcReveal)gcReveal(pg,".pt:not(.psk)")}
 /* même effet que le changement de catégorie : cartes de chargement avec reflet, puis les produits apparaissent un à un */
-function gSkel(){var b=$("#gBox"),pg=b&&b.querySelector(".pg");if(!b||!pg)return;
+function gSkel(){return;var b=$("#gBox"),pg=b&&b.querySelector(".pg");if(!b||!pg)return;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   /* même chargement que le menu Catégories : cartes de chargement, puis les produits apparaissent en fondu */
   var real=pg.innerHTML,n=Math.max(2,Math.min(6,pg.children.length||4));
@@ -7548,7 +7552,7 @@ function t2list(l){
   var grp={},out="";l.forEach(function(r){var k=dkey(r.created_at);(grp[k]=grp[k]||[]).push(r)});
   Object.keys(grp).sort().reverse().forEach(function(k){out+='<div class="txg">'+dlab(k)+'</div>'+grp[k].map(t2row).join("")});return out}
 VW.s2t=async function(el,quiet){
-  if(!quiet){T2.view="home";T2.f="all";T2.q="";el.innerHTML='<p class="ld">Chargement…</p>'}
+  if(!quiet){T2.view="home";T2.f="all";T2.q="";el.innerHTML='<p class="ld"></p>'}
   await t2load(!quiet);t2draw(el);
   clearInterval(S.t2);S.t2=0};
 function t2rateModal(){
@@ -8002,7 +8006,7 @@ function mkCard(){var rg=MKR.map(function(r){return '<button type="button" class
   return '<div class="xc mkc" id="mkc"><div class="mkh"><h3>Taux réel du marché (ExchangeRate)</h3><span class="mkl" id="mkL"><i></i><span>En direct</span></span></div>'+
    '<div class="mkp"><div class="mkv"><span class="mkq">1 $ =</span><span class="mkn" id="mkV"></span><span class="mkq">Ar</span></div><div class="mkd" id="mkD"></div></div>'+
    '<div class="mkt c3" id="mkB"></div>'+
-   '<div class="mkm" id="mkM"></div><div class="xr mkr">'+rg+'</div><div id="mkG"><p class="ld">Chargement du marché…</p></div><div class="mkt" id="mkT"></div><div class="mks" id="mkS"></div></div>'}
+   '<div class="mkm" id="mkM"></div><div class="xr mkr">'+rg+'</div><div id="mkG"><p class="ld"></p></div><div class="mkt" id="mkT"></div><div class="mks" id="mkS"></div></div>'}
 function mkKpi(sub){return '<div class="xc xk mkk" id="mkK"><small>Taux des produits <span class="mkl s" id="mkKl"><i></i><span>En direct</span></span></small><b class="mkb"><span class="mkq">1 $ =</span> <span class="mkn" id="mkKv"></span></b><small class="mkd s" id="mkKd"></small><small>'+sub+'</small></div>'}
 function mkStats(h){h=h.filter(function(p){return isFinite(mkSv(p))});if(!h.length)return "";var cv=mkCv(),op=mkSv(h[0]),hi=op,lo=op;h.forEach(function(p){var v=mkSv(p);if(v>hi)hi=v;if(v<lo)lo=v});var d=Math.round((cv-op)*100)/100,c=function(l,v,k){return '<div><small>'+l+'</small><b'+(k?' class="'+k+'"':"")+'>'+v+'</b></div>'};
   return c("Ouverture",mkn(op)+" Ar")+c("Plus haut",mkn(hi)+" Ar")+c("Plus bas",mkn(lo)+" Ar")+c("Variation",mkSg(d)+rtf(Math.abs(d),2)+" Ar",d>0?"up":d<0?"dn":"")}
@@ -8209,7 +8213,7 @@ VW.sec=async function(el){
   S.jl=[];S.jlast=0;S.jf=S.jf||"all";
   var at=rq(await sb.from("admin_login_attempts").select("*").order("created_at",{ascending:false}).limit(8)),ad=rq(await sb.from("admins").select("user_id"));
   var ck=["RLS activé sur toutes les tables","Visiteurs (anon) : lecture du catalogue et des réglages uniquement","Chaque écriture admin est vérifiée côté base","Anti force brute : 5 essais / 15 min","Chaque action est enregistrée dans le journal","Le stock se décrémente à la validation d’une commande"];
-  el.innerHTML='<div class="xc" style="margin-bottom:14px"><div class="xr" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">Journal d’activité</h3><span class="rt"><span id="jm">…</span></span></div><div class="xr" id="jfl" style="margin-bottom:8px"></div><div id="jl" class="jlist"><p class="ld">Chargement…</p></div></div>'+
+  el.innerHTML='<div class="xc" style="margin-bottom:14px"><div class="xr" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">Journal d’activité</h3><span class="rt"><span id="jm">…</span></span></div><div class="xr" id="jfl" style="margin-bottom:8px"></div><div id="jl" class="jlist"><p class="ld"></p></div></div>'+
    '<div class="xg2"><div class="xc"><h3>Protections actives</h3>'+ck.map(function(c){return '<div class="xkv"><span>'+c+'</span>'+pill(["Actif","g"])+'</div>'}).join("")+'<div class="xkv"><span>Comptes avec accès admin</span><b>'+ad.length+'</b></div></div><div class="xc"><h3>Tentatives de connexion admin</h3>'+table(["Date","E-mail","Résultat"],at.map(function(a){return '<tr><td>'+fd(a.created_at)+'</td><td>'+esc(a.email||"")+'</td><td>'+pill(a.ok?["Réussie","g"]:["Échec","r"])+'</td></tr>'}))+'</div></div>';
   await jpoll(true);
   clearInterval(S.jt);clearInterval(S.jk);
@@ -8486,8 +8490,17 @@ function dbSales(ser){var W=600,H=210,pl=46,pb=24,pt=10,n=ser.length,mx=Math.max
   if(n<=10||i%Math.ceil(n/6)===0||i===n-1)x_+='<text x="'+(pl+i*bw+bw/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" fill="var(--m)" font-size="10">'+dd[2]+"/"+dd[1]+'</text>'});
  return '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ventes encaissées par jour">'+g_+bars+x_+'</svg>'}
 function dbDonut(seg){var tot=seg.reduce(function(a,x){return a+x[1]},0),off=0;return '<svg viewBox="0 0 42 42" class="dbdn"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--l)" stroke-width="5.5"/>'+(tot?seg.map(function(x){var d=x[1]/tot*100,o='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+x[2]+'" stroke-width="5.5" stroke-dasharray="'+d+' '+(100-d)+'" stroke-dashoffset="'+(25-off)+'"/>';off+=d;return d?o:""}).join(""):"")+'<text x="21" y="21.5" text-anchor="middle" fill="var(--t)" font-size="7.5" font-weight="700">'+tot+'</text><text x="21" y="27" text-anchor="middle" fill="var(--m)" font-size="3.4">commandes</text></svg>'}
-VW.dash=async function(el){var n=S.dd||14,m={},s;
- if(!el.__dbk)el.innerHTML='<div class="xc"><p class="ld" style="margin:0">Chargement du tableau de bord…</p></div>';
+function gcHealth(el){sb.rpc("admin_sync_health").then(function(r){var d=r&&r.data;if(!d)return;var n=0;(function put(){var c=el.querySelector(".xc");if(!c){if(n++<40)setTimeout(put,250);return}
+var o=el.querySelector("#gcHl");if(o)o.remove();
+var t=function(v){return v?new Date(v).toLocaleString("fr-FR"):"jamais"},w=[];
+if(d.reload)w.push("Solde Shop2Topup insuffisant : rechargez le wallet.");
+if(d.mail_error)w.push("E-mail en attente : "+d.mail_error);
+if(d.http_errors)w.push(d.http_errors+" appel(s) en erreur ou trop lent(s) sur 1 h.");
+var b=document.createElement("div");b.className="xc";b.id="gcHl";
+b.innerHTML="<h3>État des connexions</h3>"+(w.length?w.map(function(x){return '<div class="tbw">'+esc(x)+"</div>"}).join(""):"<p>Tout fonctionne.</p>")+'<div class="xkv"><span>E-mails en attente</span><b>'+(+d.mail_pending)+'</b></div><div class="xkv"><span>Dernier e-mail envoyé</span><b>'+esc(t(d.mail_last))+"</b></div>"+(d.jobs||[]).map(function(j){return '<div class="xkv"><span>'+esc(j.n)+"</span><b>"+(j.ok==="failed"?"❌ ":j.ok?"✅ ":"… ")+esc(j.at?t(j.at):"pas encore")+"</b></div>"}).join("");
+c.parentNode.insertBefore(b,c)})()},function(){})}
+VW.dash=async function(el){gcHealth(el);var n=S.dd||14,m={},s;
+ if(!el.__dbk)el.innerHTML='<div class="xc"><p class="ld" style="margin:0"></p></div>';
  try{var r=await Promise.all([sb.rpc("admin_stats",{p_days:Math.min(90,n*2)}).then(rq),sb.from("settings").select("key,value").then(rq),lo()]);s=r[0];r[1].forEach(function(x){m[x.key]=Number(x.value)})}
  catch(e){el.innerHTML='<div class="xc"><p class="ld" style="margin:0">Statistiques indisponibles pour le moment. Touchez le bouton Actualiser en haut.</p></div>';return}
  el.__dbk=1;
@@ -8597,12 +8610,12 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-p],[data-g]
  else if(a==="agth"){gcResume(document.querySelector('#adm .agthb[data-i="'+i+'"]'),"adm")}
  else if(a==="agup"){var bu=g("agBox");if(bu)bu.scrollTo({top:0,behavior:"smooth"})}
  else if(a==="agdn"){var bd=g("agBox");if(bd)bd.scrollTo({top:bd.scrollHeight,behavior:"smooth"})}
- else if(a==="api")act(async function(){var o=g("apO");o.textContent="Chargement…";var d=(await phc({op:"api",method:"GET",path:g("apR").value+"/?limit=5"})).data;o.textContent=JSON.stringify(d,null,2).slice(0,6000)})});
+ else if(a==="api")act(async function(){var o=g("apO");o.textContent="";var d=(await phc({op:"api",method:"GET",path:g("apR").value+"/?limit=5"})).data;o.textContent=JSON.stringify(d,null,2).slice(0,6000)})});
 A.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.p==="pu"){S.phu=t.value;ago(S.v)}});
 A.classList.add("ph-no-capture");
 
 async function ago(v){clearInterval(S.jt);clearInterval(S.jk);S.v=v;A.classList.remove("mo");if(/^ph_/.test(v)){var pg=g("phg");if(pg){pg.parentNode.classList.add("phopen");pg.setAttribute("aria-expanded","true");S.pgo=true}}Array.prototype.forEach.call(A.querySelectorAll(".xn2 button"),function(b){b.classList.toggle("on",b.dataset.v===v)});
-  g("xt").textContent=NAV.concat(PHN).filter(function(n){return n[0]===v})[0][1];var xd=g("xd");if(xd){if(PHD[v]){xd.innerHTML="<i>i</i><span>"+esc(PHD[v])+"</span>";xd.hidden=false}else{xd.hidden=true;xd.innerHTML=""}}var el=g("xv");el.innerHTML='<p class="ld">Chargement…</p>';el.scrollTop=0;
+  g("xt").textContent=NAV.concat(PHN).filter(function(n){return n[0]===v})[0][1];var xd=g("xd");if(xd){if(PHD[v]){xd.innerHTML="<i>i</i><span>"+esc(PHD[v])+"</span>";xd.hidden=false}else{xd.hidden=true;xd.innerHTML=""}}var el=g("xv");el.innerHTML='<p class="ld"></p>';el.scrollTop=0;
   try{await VW[v](el)}catch(e){el.innerHTML='<p class="er">'+esc(e.message||"Erreur")+'</p>'}}
 async function act(f){try{await f()}catch(e){note(e.message||"Erreur",true)}}
 
@@ -8703,7 +8716,7 @@ function rvChart(r){var ser=r.series||[],W=600,H=210,pl=46,pb=28,pt=12,n=Math.ma
   return '<svg class="ch" viewBox="0 0 '+W+' '+H+'">'+grid+bars+'</svg>'}
 function rvKey(){return new Date(clkNow()).toLocaleDateString("en-CA",{timeZone:"Indian/Antananarivo"})}
 VW.rev=async function(el){
-  var per=RVN[S.rp]?S.rp:"month";S.rp=per;var keep=el.querySelector(".rvw"),sc=el.scrollTop;if(!keep)el.innerHTML='<p class="ld">Chargement…</p>';
+  var per=RVN[S.rp]?S.rp:"month";S.rp=per;var keep=el.querySelector(".rvw"),sc=el.scrollTop;if(!keep)el.innerHTML='<p class="ld"></p>';
   var r=rq(await sb.rpc("admin_revenue",{p_period:per})),c=r.cur,K=function(l,v,cl,sub){return '<div class="xc xk '+(cl||"")+'"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':"")+'</div>'},
    seg='<label class="rvp"><span class="rvpt"><small>Période</small><b id="rvpv">'+RVP.filter(function(p){return p[0]===per})[0][1]+'</b></span><i class="rvpa" aria-hidden="true">▼</i><select id="rvp" aria-label="Choisir la période">'+RVP.map(function(p){return '<option value="'+p[0]+'"'+(per===p[0]?" selected":"")+'>'+p[1]+'</option>'}).join("")+'</select></label>',
    w=r.waiting||{n:0,v:0},rf=r.refused_paid||{n:0,v:0};
@@ -10593,7 +10606,7 @@ render(false);
   if(!ST.loaded&&!ST.err)return skel();
   if(ST.err&&!ST.loaded)return'<div class="anem">'+IC.mega+'<h3>Chargement impossible</h3><p>'+esc(ST.err)+'</p><button type="button" data-an="rfr">Réessayer</button></div>';
   var v=vis();if(!v.length){var EM={all:["Aucune annonce pour le moment","Revenez bientôt : nos prochaines offres et nouveautés s’afficheront ici."],evenement:["Aucun événement pour le moment","Les concours, bonus et événements à venir apparaîtront ici."],tuto:["Aucun tuto pour le moment","Les guides pour recharger et bien utiliser le site apparaîtront ici."]}[ST.flt]||["Aucune annonce","Revenez bientôt."];return'<div class="anem">'+IC.mega+'<h3>'+EM[0]+'</h3><p>'+EM[1]+'</p></div>'}
-  return v.map(postHtml).join("")+(ST.more&&ST.flt==="all"?'<button type="button" class="anmr" data-an="more">'+(ST.busy.more?"Chargement…":"Afficher les annonces précédentes")+'</button>':"")}
+  return v.map(postHtml).join("")+(ST.more&&ST.flt==="all"?'<button type="button" class="anmr" data-an="more">'+"Afficher les annonces précédentes"+'</button>':"")}
  function mark(){[].forEach.call(box.querySelectorAll(".anp"),function(n){var a=find(n.dataset.aid);if(a)n.__s=postSig(a)})}
  function drawAll(){if(current!=="ann")return;var y=window.pageYOffset;box.innerHTML='<div class="anw'+(ST.fi?"":" fi")+'">'+head()+'<div id="annList">'+body()+'</div></div>';if(ST.loaded)ST.fi=1;mark();more2(box);box.querySelectorAll("textarea[data-ta]").forEach(fit)}
  function nz(h){return h.replace(/ hidden=""/g,"")}
@@ -10618,7 +10631,7 @@ render(false);
    if(current==="ann")silent?patch():drawAll()}
   catch(e){if(!ST.loaded){ST.err=errMsg(e);if(current==="ann")drawAll()}else if(!silent)toast(errMsg(e),"red")}
   finally{ST.loading=false;var r2=box.querySelector(".anrf");if(r2)r2.classList.remove("sp")}}
- async function more(){if(ST.busy.more)return;var np=ST.items.filter(function(a){return !a.pinned}),last=np[np.length-1];if(!last)return;ST.busy.more=1;var b=box.querySelector(".anmr");if(b)b.textContent="Chargement…";
+ async function more(){if(ST.busy.more)return;var np=ST.items.filter(function(a){return !a.pinned}),last=np[np.length-1];if(!last)return;ST.busy.more=1;var b=box.querySelector(".anmr");if(b)b.classList.add("ld");
   try{var r=await sb.rpc("ann_feed",{p_limit:PAGE,p_before:last.created_at});if(r.error)throw r.error;var d=r.data||[];
    d.forEach(function(a){if(!find(a.id))ST.items.push(a)});ST.more=d.length>=PAGE}catch(e){toast(errMsg(e),"red")}finally{ST.busy.more=0;drawAll()}}
  async function react(id,kind){
@@ -15547,6 +15560,37 @@ html body .gld>.gft{display:block;width:100%;margin:2px 0 0}
 .gsp,.gcAsp,.bsp,.bsp2,.pmsp,.pvsp,.agsp2,.axring,.axln,.axwait .wi{display:none!important}
 .gjb.ld svg,.anrf.sp svg,.o3dl.busy svg,.ho .dlb.busy svg,.os:not(.ok) .oi svg,#adm [data-a="ref"].spin svg,#acct .axavw::before{animation:none!important}
 a,button,[role="button"],[data-nv],[data-go]{touch-action:manipulation}
+</style>
+<style id="gc-fx">
+.gcw2{min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mut);animation:gcUp .25s both}
+.gcw2 span{width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--pri) 18%,transparent);border-top-color:var(--pri);animation:gcSpin .8s linear infinite}
+#gcok{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,16,40,.4);backdrop-filter:blur(4px);pointer-events:none;animation:gcFade .2s both;transition:opacity .3s}
+#gcok.out{opacity:0}
+#gcok div{background:var(--card);border-radius:24px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:gcPop .4s cubic-bezier(.3,1.5,.5,1) both}
+#gcok svg{width:72px;height:72px;fill:none;stroke:#16a34a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#gcok circle{stroke-dasharray:145;stroke-dashoffset:145;animation:gcDraw .5s ease-out forwards}
+#gcok path{stroke-dasharray:36;stroke-dashoffset:36;animation:gcDraw .35s .4s ease-out forwards}
+/* apparition douce à chaque actualisation */
+header,main,.wrap{animation:gcFade .45s ease both}
+nav.bn button{animation:gcUp .4s ease both}
+nav.bn button:nth-child(2){animation-delay:.05s}nav.bn button:nth-child(3){animation-delay:.1s}nav.bn button:nth-child(4){animation-delay:.15s}nav.bn button:nth-child(5){animation-delay:.2s}
+nav.bn button:active svg{transform:scale(.85)}
+@keyframes gcFade{from{opacity:0}to{opacity:1}}
+@keyframes gcUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes gcPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes gcSpin{to{transform:rotate(360deg)}}
+@keyframes gcDraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){header,main,.wrap,nav.bn button{animation:none}#gcok circle,#gcok path{animation:none;stroke-dashoffset:0}}
+</style>
+<style id="gc-noload">
+#gcSplash,.axwait,.gcw2,.gcwait{display:none!important}
+.sk,.psk,.ansk,.gsk0,.rvsk{opacity:0!important;animation:none!important}
+button.ld,.btn.ld,button.busy{opacity:.6;transition:opacity .2s;pointer-events:none}
+button.ld::before,button.ld::after,.btn.ld::before,.btn.ld::after,button.busy::after,.srvb.ld::after{display:none!important}
+.spin svg,.sp svg,.busy svg{animation:none!important}
+p.ld{height:3px;margin:12px auto!important;width:64px;border-radius:3px;background:var(--pri,#1d5bea);font-size:0;animation:gcPulse 1s ease-in-out infinite alternate}
+p.ld::before,p.ld::after{display:none!important}
+@keyframes gcPulse{from{opacity:.15}to{opacity:.7}}
 </style>
 </body>
 </html>
