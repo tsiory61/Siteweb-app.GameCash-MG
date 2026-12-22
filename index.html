@@ -33,7 +33,7 @@ if(tp>0&&sm&&!/Mobi|Android|iPhone|iPad|iPod/i.test(ua)&&/X11|Linux|Windows NT|M
  var m=document.querySelector('meta[name=viewport]');if(m){m.setAttribute("content","width=1280, viewport-fit=cover");document.documentElement.setAttribute("data-dm","1")}}}catch(e){}})();
 </script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://zstfejffovkcqcrjxada.supabase.co wss://zstfejffovkcqcrjxada.supabase.co https://challenges.cloudflare.com https://us.i.posthog.com https://us-assets.i.posthog.com; manifest-src 'self'; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zstfejffovkcqcrjxada.supabase.co wss://zstfejffovkcqcrjxada.supabase.co https://challenges.cloudflare.com https://us.i.posthog.com https://us-assets.i.posthog.com; manifest-src 'self'; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f5f8ff">
@@ -15460,7 +15460,7 @@ function run(){var o=box.querySelector(".o3");if(!o)return;var id=((o.querySelec
   if(!seen[key])seen[key]=now+250+(n++)*450;var d=seen[key]-now;if(d>-600&&!li.classList.contains("gf")){li.style.setProperty("--d",d+"ms");li.classList.add("gf");setTimeout(function(){li.classList.remove("gf")},d+650)}})}
 new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
 </script>
-<script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(typeof acct!=="undefined"&&acct.classList.contains("on")&&typeof acRefresh==="function")acRefresh()}catch(e){}});</script>
+<script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(window.gcAcctOn&&window.gcAcctOn())window.gcAcRefresh()}catch(e){}});</script>
 <style>.glr{display:flex;gap:12px;align-items:center;width:100%;padding:14px 4px;background:0;border:0;color:inherit;text-align:left;font:inherit}.glr i{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #8b95a9;flex:none}.glr.on i{border:6px solid var(--pri,#1b5cf0)}.glr small{display:block;opacity:.65}.glg{display:grid;grid-template-columns:repeat(3,56px);gap:18px;justify-content:center;margin:14px 0;touch-action:none;user-select:none}.glg b{width:56px;height:56px;border-radius:50%;border:2px solid #8b95a9}.glg b.on{background:var(--pri,#1b5cf0);border-color:var(--pri,#1b5cf0)}</style>
 
 <style>
