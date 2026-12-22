@@ -5353,14 +5353,24 @@ function stockChanged(){
   else if(current==="cart"){var nm=sqf()[cs];if(nm==="Panier"||nm==="Paiement")renderCart()}
 }
 function loadStock(cb){
-  if(!sb)return;
-  sb.rpc("public_stock_out").then(function(r){
-    if(r.error||!Array.isArray(r.data)){if(r.error){if(!loadStock.rt){loadStock.rt=1;setTimeout(function(){loadStock.rt=0;loadStock(cb)},4000)}else gcErr("loadStock.rpc",r.error)}return}
-    var n={};r.data.forEach(function(x){n[x.item_key===""?x.product_id:x.product_id+"-"+x.item_key]=1});
-    if(Object.keys(n).sort().join(",")!==Object.keys(OUT).sort().join(",")){OUT=n;stockChanged()}
-    if(typeof cb==="function")cb()
-  }).catch(function(e){gcErr("loadStock",e)})
+  if(!sb||loadStock.busy)return;loadStock.busy=1;
+  var all=[],size=1000;
+  function fail(e){loadStock.busy=0;if(!loadStock.rt){loadStock.rt=1;setTimeout(function(){loadStock.rt=0;loadStock(cb)},4000)}else gcErr("loadStock",e)}
+  function page(from){
+    sb.rpc("public_stock_out").order("product_id").order("item_key").range(from,from+size-1).then(function(r){
+      if(r.error||!Array.isArray(r.data))return fail(r.error);
+      all=all.concat(r.data);
+      if(r.data.length===size)return page(from+size);
+      loadStock.busy=0;
+      var n={};all.forEach(function(x){n[x.item_key===""?x.product_id:x.product_id+"-"+x.item_key]=1});
+      if(Object.keys(n).sort().join(",")!==Object.keys(OUT).sort().join(",")){OUT=n;stockChanged()}
+      if(typeof cb==="function")cb()
+    }).catch(fail)
+  }
+  page(0)
 }
+/* Filet de sécurité si le temps réel est coupé */
+setInterval(function(){if(!document.hidden&&navigator.onLine!==false)loadStock()},60000);
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var rcHold=[],cart=store.get("gc_cart",[]),orders=store.get("gc_orders",[]),prof=store.get("gc_prof",{}),code=null,filter="all";
 var theme=store.get("gc_theme",null);if(theme)document.documentElement.setAttribute("data-theme",theme);
