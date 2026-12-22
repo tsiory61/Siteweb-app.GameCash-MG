@@ -32,6 +32,37 @@ window.gcUsr=function(){if(Date.now()-t>2200)return false;var a=document.activeE
 if(tp>0&&sm&&!/Mobi|Android|iPhone|iPad|iPod/i.test(ua)&&/X11|Linux|Windows NT|Macintosh/i.test(ua)&&!/Macintosh/i.test(ua)){
  var m=document.querySelector('meta[name=viewport]');if(m){m.setAttribute("content","width=1280, viewport-fit=cover");document.documentElement.setAttribute("data-dm","1")}}}catch(e){}})();
 </script>
+<style id="gc-acct-reload-css">
+/* Actualisation dans « Mon compte » : ni écran de démarrage, ni chargement, ni animation */
+html.gcac body{visibility:hidden!important}
+html.gcac body *{visibility:hidden!important}
+html.gcna #gcSplash,html.gcna .gcwait,html.gcna .axwait,html.gcna .axbar{display:none!important}
+html.gcna *,html.gcna *::before,html.gcna *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.gcna #acct.ldg .axside{opacity:1}
+</style>
+<script id="gc-acct-reload">
+(function(){try{
+if(window.__gcOA||location.hash!=="#account")return;
+var d=document,h=d.documentElement,t0=Date.now(),ev=["pointerdown","keydown","wheel"];
+h.classList.add("gcac","gcna");h.classList.remove("gcb");
+function $(i){return d.getElementById(i)}
+function ready(){
+ if(d.readyState==="loading")return false;
+ var a=$("acct"),m=$("adm"),v=$("v-account"),b=$("accBox");
+ if(m&&!m.hidden)return true;
+ if(a&&a.classList.contains("on"))return !a.classList.contains("ldg")&&!a.querySelector(".axwait");
+ return !!(v&&v.classList.contains("on")&&b&&b.firstElementChild&&!b.classList.contains("gwait")&&!b.querySelector(".gcwait"));
+}
+(function w(){if(ready()||Date.now()-t0>6000){h.classList.remove("gcac");return}setTimeout(w,30)})();
+/* au premier geste : les animations normales des menus reviennent, sans rejouer celles de la page affichée */
+function back(){
+ ev.forEach(function(e){d.removeEventListener(e,back,true)});
+ h.classList.remove("gcac","gcna");
+ try{d.getAnimations().forEach(function(x){try{x.finish()}catch(e){}})}catch(e){}
+}
+ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
+}catch(e){document.documentElement.classList.remove("gcac","gcna")}})();
+</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zstfejffovkcqcrjxada.supabase.co wss://zstfejffovkcqcrjxada.supabase.co https://challenges.cloudflare.com https://us.i.posthog.com https://us-assets.i.posthog.com; manifest-src 'self'; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
