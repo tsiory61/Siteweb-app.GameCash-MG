@@ -4845,7 +4845,7 @@ input:not(:-webkit-autofill):focus,input:not(:-webkit-autofill):focus-visible,te
   </section>
 
   <section class="view" id="v-account">
-    <div id="accBox"></div>
+    <div id="accBox"><div class="gcwait" role="status" aria-label="Ouverture du compte"><i></i><i></i><i></i><i></i></div></div>
   </section>
 
   <section class="view" id="v-ann" aria-label="Communauté">
@@ -5105,7 +5105,10 @@ function guard(se){wrapToast();if(!se||!se.user){closeGate();return false}
  ST.pend=true;openGate();return true}
 /* ---------- état et rendu ---------- */
 async function load(force){if(ST.busy||!SB())return;if(!force&&ST.state==="ok"&&Date.now()-ST.at<30000)return;ST.busy=true;
- try{var f=await factor(),left=0;if(f){var s=await api("status");left=s.left||0}ST.fac=f;ST.left=left;ST.state="ok"}catch(e){ST.state="err"}
+ var me=ST.uid,late=function(p){return Promise.race([p,new Promise(function(_,ko){setTimeout(function(){ko(new Error("delai"))},8000)})])};
+ try{if(ST.state!=="ok"){var se=(await late(SB().auth.getSession())).data.session,u=se&&se.user;
+   if(u&&ST.uid===me&&!(u.factors||[]).some(function(x){return x.status==="verified"})){ST.fac=null;ST.left=0;ST.state="ok";emit()}}
+  var f=await late(factor()),left=0;if(f){var s=await late(api("status"));left=s.left||0}if(ST.uid===me){ST.fac=f;ST.left=left;ST.state="ok"}}catch(e){if(ST.uid===me&&ST.state!=="ok")ST.state="err"}
  ST.busy=false;ST.at=Date.now();emit()}
 function ensure(uid){if(ST.uid!==uid)reset(uid);if(ST.state==="idle")load()}
 function sub(uid){ensure(uid);return ST.state==="ok"?(ST.fac?"Activée · code demandé à chaque connexion":"Non activée · protégez votre compte"):ST.state==="err"?"Touchez pour vérifier l’état":"Vérification…"}
@@ -6952,7 +6955,7 @@ function authBody(){var up=tab==="up";
 function renderAcc(){
   var u=sess&&curU();
   if(u){LGK=null;return openAcct(u)}
-  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcld" style="min-height:60vh" role="status" aria-live="polite"></div>';return}
+  if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcwait" role="status" aria-label="Ouverture du compte"><i></i><i></i><i></i><i></i></div>';return}
   closeAcct();sess=null;tab=tab==="up"?"up":"in";
   var _b=$("#accBox"),_t=_b&&_b.querySelector(".tabs.t2 button.on");
   if(!gm&&_t&&_t.dataset.mode===tab&&$("#authBody")&&!_b.querySelector(".axwait"))return;
@@ -15487,6 +15490,7 @@ html body .gld input.gfc{width:100%;box-sizing:border-box;height:52px;margin-top
 html body .gld>.gft{display:block;width:100%;margin:2px 0 0}
 </style>
 <style id="gc-nospin">
+.gcwait{display:grid;gap:12px;padding:16px;max-width:560px;margin:0 auto}.gcwait i{display:block;height:66px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--bd,#e6ebf5)}.gcwait i:first-child{height:150px}
 .btn.ld::after,#cvGo.ld::after,.gjb.ld::before,.gmb.ld::before,.gtop .srvb.srvc.ld::after{content:none!important;display:none!important}
 .btn.ld span,#cvGo.ld span,.gjb.ld span{opacity:1!important}
 .btn.ld,#cvGo.ld,.gjb.ld,.gmb.ld,.gft.ld{opacity:.65;pointer-events:none}
