@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" translate="no">
 <head>
+<script>window.gcStIcon=function(){return ""};/* remplacé par la vraie fonction plus bas */</script>
 <meta charset="utf-8">
 <script>document.documentElement.classList.add("gcb")</script>
 <script>/* date lisible : « 23 Août » ; avec l'année (« 12 Septembre 2025 ») au-delà d'un an */
@@ -6571,6 +6572,8 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSd()});
 var PHRE=/^(?:\+?261|0)3[2-478]\d{7}$/;
 function phFmt(v){var d=String(v||"").replace(/[^\d+]/g,"");if(/^0\d*$/.test(d)){var o=d.slice(0,3);if(d.length>3)o+=" "+d.slice(3,5);if(d.length>5)o+=" "+d.slice(5,8);if(d.length>8)o+=" "+d.slice(8,10);return o}return String(v||"").replace(/[^\d+\s]/g,"")}
+/* petit effet au changement d’onglet de la page jeu (Top up, Abonnement…) */
+function gTabFx(){var x=document.getElementById("gBox");if(!x)return;x.classList.remove("gtfx");void x.offsetWidth;x.classList.add("gtfx");clearTimeout(gTabFx.t);gTabFx.t=setTimeout(function(){x.classList.remove("gtfx")},450)}
 /* events */
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-add],[data-hf],[data-hmore],[data-game],[data-gcat],[data-gtyp],[data-go],[data-filter],[data-chip],[data-q][data-d],[data-amt]");
@@ -6581,7 +6584,7 @@ document.addEventListener("click",function(e){
   else if(t.dataset.hmore){hl+=20;fillHist(false)}
   else if(t.dataset.hf){hf=t.dataset.hf;hl=20;renderHist()}
   else if(t.dataset.game){openGame(t.dataset.game,t.dataset.gc!==undefined?+t.dataset.gc:undefined,t.dataset.gc!==undefined?"card":"")}
-  else if(t.dataset.gcat){var ng=+t.dataset.gcat;closeSd(true);if(ng!==gcat){gcat=ng;rememberSrv();gKeep(function(){renderGame()});gSkel()}}else if(t.dataset.gtyp!==undefined){if(t.dataset.gtyp!==gtyp){gtyp=t.dataset.gtyp;gKeep(function(){renderGame()});gSkel()}}
+  else if(t.dataset.gcat){var ng=+t.dataset.gcat;closeSd(true);if(ng!==gcat){gcat=ng;rememberSrv();gKeep(function(){renderGame()});gSkel();gTabFx()}}else if(t.dataset.gtyp!==undefined){if(t.dataset.gtyp!==gtyp){gtyp=t.dataset.gtyp;gKeep(function(){renderGame()});gSkel();gTabFx()}}
   else if(t.dataset.go){if(t.dataset.go==="cats"&&!t.hasAttribute("data-keep")){filter="all";$("#q").value=""}go(t.dataset.go)}
   else if(t.dataset.filter){filter=t.dataset.filter;$("#q").value="";go("cats")}
   else if(t.dataset.chip){if(t.dataset.chip!==filter){filter=t.dataset.chip;catSwap()}}
@@ -15591,6 +15594,13 @@ button.ld::before,button.ld::after,.btn.ld::before,.btn.ld::after,button.busy::a
 p.ld{height:3px;margin:12px auto!important;width:64px;border-radius:3px;background:var(--pri,#1d5bea);font-size:0;animation:gcPulse 1s ease-in-out infinite alternate}
 p.ld::before,p.ld::after{display:none!important}
 @keyframes gcPulse{from{opacity:.15}to{opacity:.7}}
+</style>
+<style id="gc-tabfx">
+#gBox.gtfx .pg{animation:gtIn .32s cubic-bezier(.2,.8,.2,1) both}
+#gBox.gtfx .gty .pill[aria-selected="true"],#gBox.gtfx .gty .pill.on{animation:gtPop .3s ease-out}
+@keyframes gtIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gtPop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#gBox.gtfx .pg,#gBox.gtfx .gty .pill{animation:none!important}}
 </style>
 </body>
 </html>
