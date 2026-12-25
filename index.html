@@ -5816,6 +5816,7 @@ function submitOrder(btn,cb,onfail){
    if(d&&d.error==="unavailable"){var bad=d.ids||[];cart=cart.filter(function(i){return bad.indexOf(i.id)<0});save();closeCv();renderCart()}
    else if(d&&d.error==="invalid_promo"){code=null;codePct=0;PM={st:"expired",v:""};closeCv();renderCart()}
    else if(d&&(d.error==="login_required"||d.error==="session_expired")){fail(d.message);closeCv();go("account");return}
+   if(d&&d.error==="provider_error"&&/cl[ée] api|unauthorized/i.test(String(d.message||"")))return fail("Le paiement est momentanément indisponible. Aucun montant n’a été débité. Réessayez plus tard ou contactez l’admin.");
    return fail(d&&d.message);
   }
   var o=d.order;gcTrack("order_created",{order_id:o&&o.id,value:total(),pay_method:pay,logged_in:!!sess});o.u=sess||"guest";o.tk=d.token;o.pu=d.paymentUrl;o.px=d.expiresAt||"";
