@@ -4746,6 +4746,75 @@ html body .card .hotb{display:inline-block;position:absolute;top:10px;right:10px
 </style>
 </head>
 <body data-gcv="home">
+<style id="gc-oapre-css">
+/* retour Google : la page « Mon compte » s'affiche immédiatement, sans écran blanc, texte de chargement ni rond */
+#gcpre{--b:#f7f8fa;--c:#fff;--t:#14213d;--m:#6b7280;--l:#e6e9f0;--p:#1558ee;--p2:#eef3ff;position:fixed;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:30;overflow:hidden;background:var(--b);color:var(--t);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 16px 0}
+:root[data-theme="dark"] #gcpre{--b:#0b1020;--c:#121a2e;--t:#eef2ff;--m:#97a3bf;--l:#232d47;--p:#6d9bff;--p2:#1a2644}
+#gcpre>div{max-width:560px;margin:0 auto}
+#gcpre svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#gcpre .gz-h{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+#gcpre .gz-bk{width:42px;height:42px;border-radius:13px;background:var(--p2);display:grid;place-items:center}
+#gcpre h1{margin:0;font-size:22.4px;font-weight:800}
+#gcpre .gz-cd{background:var(--c);border:1px solid var(--l);border-radius:20px;padding:18px}
+#gcpre .gz-tp{display:flex;align-items:center;gap:14px}
+#gcpre .gz-av{position:relative;width:86px;height:86px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#1558ee,#6a3cff);color:#fff;font-size:1.6rem;font-weight:800}
+#gcpre .gz-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gcpre .gz-wh{min-width:0}
+#gcpre .gz-wh b,#gcpre .gz-wh small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gcpre .gz-wh b{font-size:17px;font-weight:800}
+#gcpre .gz-wh small{font-size:13px;color:var(--m);margin:4px 0 8px}
+#gcpre .gz-bd{display:inline-block;font-size:.7rem;font-weight:700;color:var(--p);background:var(--p2);border-radius:99px;padding:5px 10px}
+#gcpre .gz-id{display:flex;align-items:center;gap:10px;margin-top:14px;padding:20px 14px;border:1px solid var(--l);border-radius:16px;background:var(--b);font-size:.68rem;font-weight:700;color:var(--m)}
+#gcpre .gz-id b{font-size:14.5px;color:var(--t)}
+#gcpre h2{margin:22px 6px 10px;font-size:.7rem;font-weight:800;color:var(--m);letter-spacing:.02em}
+#gcpre .gz-rw{display:flex;align-items:center;gap:14px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px 14px;margin-bottom:8px}
+#gcpre .gz-ic{width:44px;height:44px;border-radius:13px;background:var(--p2);color:var(--p);display:grid;place-items:center;flex:none}
+#gcpre .gz-tx{flex:1;min-width:0}
+#gcpre .gz-tx b{display:block;font-size:14.5px}
+#gcpre .gz-tx small{display:block;font-size:12.5px;line-height:1.3;color:var(--m);margin-top:3px}
+#gcpre .gz-rw>svg{color:var(--m);width:17px;height:17px}
+html.gcoa .axwait,html.gcoa .axbar,html.gcoa #accBox .gcwait{display:none!important}
+html.gcpa #acct,html.gcpa #acct *{animation:none!important;transition:none!important}
+#gcpre .gz-av{overflow:visible;border:3px solid var(--c);box-shadow:0 0 0 1px var(--l)}
+#gcpre .gz-av img{border-radius:50%}
+#gcpre .gz-av i,#gcpre .gz-id i{display:grid;place-items:center}
+#gcpre .gz-av i{position:absolute;right:-4px;bottom:-3px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--p);border:3px solid var(--c);color:#fff}
+#gcpre .gz-av i svg{width:14px;height:14px}
+#gcpre .gz-id i{margin-left:auto;width:38px;height:38px;border-radius:11px;background:var(--p2);color:var(--p)}
+#gcpre .gz-id{padding:10px 10px 10px 14px}
+#gcpre .gz-id i svg{width:17px;height:17px}
+</style>
+<script id="gc-oapre">
+(function(){try{
+var oa=window.__gcOA;if(!oa)return;var q=new URLSearchParams(String(oa.h||"").replace(/^#/,"")),t=q.get("access_token");if(!t||!q.get("refresh_token"))return;
+var x=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");x+="=".repeat((4-x.length%4)%4);
+var j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)}))),md=j.user_metadata||{},mail=String(j.email||"");if(!mail)return;
+var name=String(md.name||md.full_name||mail.split("@")[0]),ph=String(md.avatar_url||md.picture||"");
+if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>]+$/i.test(ph))ph="";
+var d=document,h=d.documentElement,el=d.createElement("div");el.id="gcpre";
+var sv=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'},go=sv("M5 12h14M13 6l6 6-6 6");
+var row=function(i,a,b){return '<div class="gz-rw"><span class="gz-ic">'+sv(i)+'</span><span class="gz-tx"><b>'+a+'</b><small>'+b+'</small></span>'+go+'</div>'};
+el.innerHTML='<div><div class="gz-h"><span class="gz-bk">'+sv("M19 12H5M11 6l-6 6 6 6")+'</span><h1>Mon compte</h1></div><div class="gz-cd"><div class="gz-tp"><span class="gz-av"></span><span class="gz-wh"><b></b><small></small><span class="gz-bd">Membre GameCash</span></span></div><div class="gz-id">MATRICULE CLIENT <b>GC-······</b><i>'+sv("M9 9h11v11H9zM5 15V5h10")+'</i></div></div><h2>MON COMPTE</h2>'
+ +row("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0","Informations personnelles","Nom, pseudo, téléphone, photo de profil")
+ +row("M7 7h10a5 5 0 0 1 4 8c-1 3-3 3-5 0H8c-2 3-4 3-5 0a5 5 0 0 1 4-8zM7 11h4M9 9v4M16 11h.01","Mes ID de jeu","Vos identifiants enregistrés")
+ +row("M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.500 7-9V6zM9 12l2 2 4-4","Sécurité du compte","Mot de passe, e-mail, appareils connectés")
+ +row("M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3","Double authentification (2FA)","Protégez votre compte")+'</div>';
+el.querySelector(".gz-wh b").textContent=name;el.querySelector(".gz-wh small").textContent=mail;
+var av=el.querySelector(".gz-av");av.textContent=name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join("").toUpperCase();
+av.insertAdjacentHTML("beforeend",'<i>'+sv("M4 8h3l1.6-2.4h6.8L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z")+'</i>');
+if(ph){var im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=function(){av.appendChild(im)};im.src=ph}
+h.classList.add("gcpa");d.body.appendChild(el);
+var t0=Date.now();
+(function w(){
+ var a=d.getElementById("acct"),m=d.getElementById("adm"),full=d.readyState!=="loading";
+ var ok=a&&a.classList.contains("on")&&!a.classList.contains("ldg")&&!a.querySelector(".axwait");
+ /* on laisse la place : compte prêt, admin, code 2FA demandé, échec de connexion, autre page choisie */
+ if(ok||(m&&!m.hidden)||(window.GCMFA&&GCMFA.pending&&GCMFA.pending())||(full&&!window.__gcOAbusy)||(full&&location.hash!=="#account")||Date.now()-t0>15000){el.remove();return}
+ setTimeout(w,40)})();
+var ev=["pointerdown","keydown","wheel"],back=function(){if(d.getElementById("gcpre"))return;ev.forEach(function(e){d.removeEventListener(e,back,true)});h.classList.remove("gcpa");try{d.getAnimations().forEach(function(a){try{a.finish()}catch(e){}})}catch(e){}};
+ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
+}catch(e){var p=document.getElementById("gcpre");if(p)p.remove()}})();
+</script>
 <div id="gcSplash" role="status" aria-label="Chargement"><div class="sp-c"><span class="sp-l"><img src="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png" alt="" width="92" height="92" fetchpriority="high" decoding="sync"></span><b>GameCash <em>MG</em></b><span class="sp-t">Chargement<u>.</u><u>.</u><u>.</u></span><i></i></div></div>
 
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -5280,7 +5349,7 @@ if(window.__gcOA){(function(oa){var hp=new URLSearchParams(String(oa.h||"").repl
  ec=String(hp.get("error")||qp.get("error")||""),ed=String(hp.get("error_description")||qp.get("error_description")||""),cd=qp.get("code");window.__gcOA=null;
  var fin=function(){try{history.replaceState(null,"","#account")}catch(e){}try{go("account")}catch(e){}
  /* filet : si le compte reste vide ou « en attente » après le retour de Google, on le ré-affiche (jamais d'écran blanc) */
- var wd=function(n){setTimeout(function(){try{var b=document.getElementById("accBox");if(current==="account"&&sess&&b&&(!b.firstElementChild||b.classList.contains("gwait"))){b.classList.remove("gwait");renderAcc()}}catch(e){}if(n<4)wd(n+1)},800)};wd(0)};
+ var wd=function(n){setTimeout(function(){try{var b=document.getElementById("accBox");if(current==="account"&&sess&&b&&!document.querySelector("#acct.on")&&(!b.firstElementChild||b.classList.contains("gwait"))){b.classList.remove("gwait");renderAcc()}}catch(e){}if(n<4)wd(n+1)},800)};wd(0)};
  /* on attend que toute la page (styles compris) soit lue avant d'afficher le compte */
  var ready=function(f){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(f,0)});else setTimeout(f,0)};
  var end=function(msg,col,wait){ready(function(){fin();var n=0,done=function(){try{window.__gcOAend&&window.__gcOAend()}catch(e){}if(msg)try{toast(msg,col)}catch(e){}};
@@ -15765,7 +15834,6 @@ p.ld:not(:empty){height:auto;width:auto;background:none;font-size:14px;animation
 #adm p.ld:empty{height:auto;width:100%!important;text-align:center!important;background:none;animation:none;opacity:1;font-size:14px;font-weight:600;text-align:center;padding:28px 4px;color:var(--m)}
 #adm p.ld:empty::after{content:"Chargement...";display:block!important}
 #adm .xc:has(>p.ld:empty){background:none;border:0;box-shadow:none}
-html.gcow::after{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:#1d5bea;border-radius:3px;z-index:2147483000;animation:gcBar 1.1s ease-in-out infinite alternate}
 @keyframes gcBar{from{transform:translateX(0)}to{transform:translateX(150%)}}
 </style>
 <script>window.gcTopOk=function(){var n=Date.now();if(n-(window.gcTopOk.t||0)<3500)return;window.gcTopOk.t=n;window.gcToast&&window.gcToast("Connexion réussie",undefined,1)};</script>
