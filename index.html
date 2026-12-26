@@ -6361,22 +6361,18 @@ function s2tTile(m){
   var W=m.naturalWidth,H=m.naturalHeight,r=W/H;if(!W||!H||r<1.84||r>1.96)return null;
   var w=600,h=Math.round(w/r),a=document.createElement("canvas");a.width=w;a.height=h;
   var x=a.getContext("2d");x.drawImage(m,0,0,w,h);
-  var d=x.getImageData(0,0,w,h).data,i,px,py,teal=0;
-  for(py=Math.round(h*.05);py<h*.2;py++)for(px=Math.round(w*.03);px<w*.32;px++){i=(py*w+px)*4;if(d[i]<110&&d[i+1]>130&&d[i+2]>130)teal++}
+  var d=x.getImageData(0,0,w,h).data,at=function(px,py){return (py*w+px)*4},i,px,py,teal=0;
+  for(py=Math.round(h*.05);py<h*.2;py++)for(px=Math.round(w*.04);px<w*.32;px++){i=at(px,py);if(d[i]<110&&d[i+1]>130&&d[i+2]>130)teal++}
   if(teal<60)return null;
-  /* fond sombre (bleu nuit avec halo turquoise) : mesuré à gauche et à droite de la vignette */
-  if([[.6,.3],[.95,.5],[.8,.9]].filter(function(q){var j=(Math.round(h*q[1])*w+Math.round(w*q[0]))*4;return d[j]<70&&Math.max(d[j+1],d[j+2])<135}).length<2)return null;
-  /* vignette du logo : position fixe dans le visuel */
-  var sx=W*.664,sy=H*.286,sw=W*.226,sh=H*.43,n=280,t=document.createElement("canvas");t.width=t.height=n;
-  var g=t.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(m,sx,sy,sw,sh,0,0,n,n);
-  var e=g.getImageData(0,0,n,n).data,at=function(X,Y){var j=(Y*n+X)*4;return[e[j],e[j+1],e[j+2]]},diff=function(p,q){return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])};
-  var bg=at(3,3),uni=[at(n-4,3),at(3,n-4),at(n-4,n-4)].every(function(c){return diff(c,bg)<30});
-  var x0=n,y0=n,x1=-1,y1=-1;
-  if(uni)for(py=0;py<n;py++)for(px=0;px<n;px++)if(diff(at(px,py),bg)>40){if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
-  var o=document.createElement("canvas");o.width=o.height=512;
-  var c=o.getContext("2d");c.imageSmoothingQuality="high";c.fillStyle=uni?"rgb("+bg.join()+")":"#fff";c.fillRect(0,0,512,512);
-  if(uni&&x1-x0>8&&y1-y0>8){var cw=x1-x0+1,ch=y1-y0+1,k=Math.min(390/cw,290/ch),dw=cw*k,dh=ch*k;c.drawImage(t,x0,y0,cw,ch,(512-dw)/2,(512-dh)/2,dw,dh)}
-  else c.drawImage(t,76,76,360,360);
+  i=at(Math.round(w*.93),Math.round(h*.35));var R=d[i],G=d[i+1],B=d[i+2];if(Math.max(R,G,B)>70)return null;
+  var x0=w,y0=h,x1=-1,y1=-1;
+  for(py=Math.round(h*.335);py<h*.555;py++)for(px=Math.round(w*.615);px<w*.935;px++){i=at(px,py);
+    if(Math.abs(d[i]-R)+Math.abs(d[i+1]-G)+Math.abs(d[i+2]-B)>70){if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+  if(x1-x0<10||y1-y0<6)return null;
+  var cw=x1-x0+1,ch=y1-y0+1,o=document.createElement("canvas");o.width=640;o.height=384;
+  var c=o.getContext("2d");c.fillStyle="rgb("+R+","+G+","+B+")";c.fillRect(0,0,640,384);
+  var k=Math.min(470/cw,230/ch),dw=cw*k,dh=ch*k,f=W/w;
+  c.imageSmoothingQuality="high";c.drawImage(m,x0*f,y0*f,cw*f,ch*f,(640-dw)/2,(384-dh)/2,dw,dh);
   var u=o.toDataURL("image/png");S2T[u]=1;return u
 }
 function s2tApply(im,u){
@@ -6388,11 +6384,9 @@ document.addEventListener("load",function(e){
   var u=im.getAttribute("src")||"";
   if(S2T[u]){s2tApply(im,u);return}
   if(u.indexOf("/storage/v1/object/public/products/")<0)return;
-  if(!S2TC[u])S2TC[u]=new Promise(function(res){var go=function(src,again){var m=new Image();m.crossOrigin="anonymous";m.referrerPolicy="no-referrer";
-    m.onload=function(){try{res(s2tTile(m))}catch(x){res(null)}};m.onerror=function(){if(again)go(u+"?s2t=1");else res(null)};m.src=src};go(u,true)});
-  /* masqué le temps de préparer le logo : le grand visuel ne s’affiche jamais */
-  im.style.visibility="hidden";
-  S2TC[u].then(function(t){if(im.getAttribute("src")===u&&t)s2tApply(im,t);im.style.visibility=""})
+  if(!S2TC[u])S2TC[u]=new Promise(function(res){var m=new Image();m.crossOrigin="anonymous";m.referrerPolicy="no-referrer";
+    m.onload=function(){try{res(s2tTile(m))}catch(x){res(null)}};m.onerror=function(){res(null)};m.src=u});
+  S2TC[u].then(function(t){if(t&&im.getAttribute("src")===u)s2tApply(im,t)})
 },true);
 function gcCutRun(url){
   if(CUTC[url])return CUTC[url];
@@ -15647,7 +15641,7 @@ p.ld::before,p.ld::after{display:none!important}
 <style id="gc-s2t">
 html body .pim img.s2t,html body #gBox .pg .pt .pim img.s2t{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:cover;padding:0;border-radius:14px;filter:none;background:none}
 html body #gBox .gxbn.s2tb{min-height:250px}
-html body #gBox .gxbn .gxbi.s2t{inset:14px 14px auto auto;width:88px;height:88px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html body #gBox .gxbn .gxbi.s2t{inset:16px 16px auto auto;width:150px;height:90px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.35)}
 </style>
 </body>
 </html>
