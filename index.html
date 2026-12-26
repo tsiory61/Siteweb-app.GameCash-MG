@@ -5500,7 +5500,13 @@ function giftIdx(p){var cs=gcats(p);for(var i=0;i<cs.length;i++){if(isCardCi(p,i
 /* Ordre de popularité des cartes cadeaux les plus demandées */
 var CARDTOP=["s2063","ps","st","s2008","s1040","xb","nt","s2092","s2007","s2074","mc","s2062","epic","bz","ea","s2066","s2060","dc","tg","tw","s1997","s2390","s2412","s2000","s2076","s1999","s2003","s2083","s2110","s2002","ub","ab","s2399","s2398","s2057","s2388","s2041","s1874","s2069","s2068","s2070","s2064","s1495","ff","pb","ml","hk"];
 /* toute carte cadeau active (y compris les nouveautés Shop2Topup) est affichée ; les plus demandées restent en tête. Un jeu sans recharge directe va dans « Cartes cadeaux ». */
-function cardOk(p){if(prodGone(p))return false;return p.k==="c"||CARDTOP.indexOf(p.id)>-1||(p.k==="g"&&!gDirect(p))}
+/* Cartes cadeaux retenues : les plus connues et utiles. Un produit ajouté à la main par l'admin reste affiché. */
+var CARDKEEP="ps st s2063 s2008 s1040 xb nt s2092 s2007 s2074 mc s2062 epic bz ea s2066 dc tg tw s2390 s2000 s2076 s1997 s2060 s2398 s2064".split(" ");
+var GAMEKEEP="ff pb ml cdm rb bs hk gi lol s1045 s194 s195 s193 s269 s261 fcm aov bp8 abo s1044 s239 s1956 s1951 s1940 s296 s305 s293 s278 s280 ud s320 s237 s1953 s1939 yl as9 s1492 aoe s267 s283 s285".split(" ");
+function gameKeep(p){return GAMEKEEP.indexOf(p.id)>-1||!/^(s\d+|ace|afk|aom|pg3|ym)$/.test(p.id)}
+function gShow(p){return gameKeep(p)&&gDirect(p)}
+function cardKeep(p){return CARDKEEP.indexOf(p.id)>-1||!/^(s\d+|ne|ab|ub)$/.test(p.id)}
+function cardOk(p){if(prodGone(p))return false;if(p.k==="c")return cardKeep(p);return p.k==="g"&&gameKeep(p)&&(CARDTOP.indexOf(p.id)>-1||!gDirect(p))}
 function giftGames(){return P.filter(function(p){return p.k==="g"&&p.cats&&cardOk(p)&&giftIdx(p)>-1}).map(function(p){return {vg:1,p:p,gi:giftIdx(p)}})}
 function vcard(p,gi){return gcard(p,1,gi).replace('data-game="'+p.id+'"','data-game="'+p.id+'" data-gc="'+gi+'"').replace('<h4>'+esc(p.n)+'</h4>','<h4>Carte cadeau '+esc(p.n)+'</h4>')}
 function skel(n){var h="";for(var i=0;i<n;i++)h+='<div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div>';return h}
@@ -5518,14 +5524,14 @@ function gcPatch(el,html){var sig=gcSig(html);if(el._h===sig&&el._f&&el.firstEle
   var out=[].map.call(t.content.children,function(n){var k=gcKey(n),o=k&&old[k],s=gcSig(n.outerHTML);if(o){delete old[k];if(o._s===s)return o}n._s=s;if(o)gcKeepImg(o,n);return n});
   el.replaceChildren.apply(el,out);el._h=sig;el._f=el.firstElementChild}
 function fill(sel,list){var el=$(sel);if(catLoading){if(el.querySelector(".card:not(.sk)"))return;el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats"&&SORT==="pop"&&filter!=="c");gcPatch(el,list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>')}
-function popList(){var l=P.filter(function(p){return p.k==="g"&&gDirect(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
+function popList(){var l=P.filter(function(p){return p.k==="g"&&gShow(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
 function alpha(a,b){var x=nkey(a),y=nkey(b),dx=/^[^a-z\u00e0-\u00ff]/.test(x),dy=/^[^a-z\u00e0-\u00ff]/.test(y);if(dx!==dy)return dx?1:-1;return x.localeCompare(y,"fr",{sensitivity:"base",numeric:true})}
-function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():sortList(l,"pop")).filter(function(p){return !prodOut(p)}).slice(0,12));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
+function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gShow(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():sortList(l,"pop")).filter(function(p){return !prodOut(p)}).slice(0,12));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
 
 var names={all:"Tous les produits",g:"Direct top up",c:"Cartes cadeaux"};
 var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile Legends, Roblox…","#0b63f6","#6a3cff"],["c","Cartes cadeaux","gift","Steam, PlayStation, Xbox, Nintendo…","#7b3cff","#d946ef"]];
-function cntK(k){return P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))}).length+(k==="c"?giftGames().length:0)}
+function cntK(k){return P.filter(function(p){return p.k===k&&(k==="g"?gShow(p):cardOk(p))}).length+(k==="c"?giftGames().length:0)}
 /* ===== Trier par ===== */
 var SORT="all";
 function isPop(x){var r=sRank(x),p=sObj(x);return p.k==="c"||x.vg?r<10:r<999}
@@ -5553,7 +5559,7 @@ function renderCats(){
   var raw=$("#q").value.trim(),q=raw.toLowerCase(),C=$("#chips");
   if(!q&&filter==="all")filter="g";
   $("#catT").textContent=q?"Résultats pour “"+raw+"”":names[filter];
-  var list=P.filter(function(p){return (filter==="all"||p.k===filter)&&(p.k==="g"?gDirect(p):cardOk(p))&&(!q||(p.n+" "+p.pl).toLowerCase().indexOf(q)>-1)});
+  var list=P.filter(function(p){return (filter==="all"||p.k===filter)&&(p.k==="g"?gShow(p):cardOk(p))&&(!q||(p.n+" "+p.pl).toLowerCase().indexOf(q)>-1)});
   if(filter==="c"||filter==="all"||q)list=list.concat(giftGames().filter(function(x){return filter==="all"&&!q?false:(!q||("carte cadeau "+x.p.n).toLowerCase().indexOf(q)>-1)}));
   if(q){C.className="chips";C.innerHTML=""}
   else{C.className="chips ct";C.innerHTML=[].concat(CATM.map(function(c){return [c[0],c[1],c[2],cntK(c[0])]})).map(function(c){return '<button data-chip="'+c[0]+'" class="'+(c[0]===filter?"on":"")+'"><svg><use href="#i-'+c[2]+'"/></svg>'+c[1]+'<em>'+c[3]+'</em></button>'}).join("")}
