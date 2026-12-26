@@ -15858,5 +15858,29 @@ p.ld:not(:empty){height:auto;width:auto;background:none;font-size:14px;animation
 @keyframes gcBar{from{transform:translateX(0)}to{transform:translateX(150%)}}
 </style>
 <script>window.gcTopOk=function(){var n=Date.now();if(n-(window.gcTopOk.t||0)<3500)return;window.gcTopOk.t=n;window.gcToast&&window.gcToast("Connexion réussie",undefined,1)};</script>
+<style id="gc-pop">
+html body .gcw{opacity:0!important}
+</style>
+<script>
+/* Apparition progressive des produits (Cartes cadeaux et Direct top up), une seule fois par produit */
+(function(){
+if(!("IntersectionObserver" in window)||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+var SEL="#g-cats .card:not(.sk),#gBox .pg .pt:not(.psk)",seen=new Set(),done=new WeakSet(),n=0,t;
+function key(c){return (c.closest("#gBox")?"p|":"c|")+(c.getAttribute("data-game")||"")+"|"+(c.getAttribute("data-gc")||"")+"|"+c.textContent.slice(0,60)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(!e.isIntersecting)return;var c=e.target;io.unobserve(c);
+  clearTimeout(t);t=setTimeout(function(){n=0},120);
+  c.classList.remove("gcw","rv","in");
+  c.animate([{opacity:0,transform:"translateY(14px) scale(.98)"},{opacity:1,transform:"none"}],{duration:420,delay:Math.min(n++,7)*60,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
+})},{threshold:.08});
+function scan(){[].forEach.call(document.querySelectorAll(SEL),function(c){
+  if(done.has(c))return;done.add(c);var k=key(c);
+  if(seen.has(k)){c.classList.remove("rv");return}
+  seen.add(k);c.classList.add("gcw");io.observe(c)})}
+/* nouvelle catégorie ou nouveau jeu : l'effet rejoue */
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-chip],[data-game],[data-nav]")){seen.clear();done=new WeakSet()}},true);
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
