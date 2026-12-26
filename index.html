@@ -5402,19 +5402,17 @@ var IC={ff:"bolt",ym:"sword",ud:"target",lol:"sword",bs:"target",hk:"sword",ne:"
 function ic(p){return '<svg><use href="#i-'+(IC[p.id]||IC[p.g]||(p.k==="c"?"gift":"pad"))+'"/></svg>'}
 var LGOK=window.__lgOk=window.__lgOk||{};
 function cov(p,small){
-  var lg=p.l?'<span class="lg'+(LGOK[p.l]?' ok':'')+'"><img referrerpolicy="no-referrer" src="'+esc(p.l)+'" alt="Logo '+esc(p.n)+'" loading="eager" decoding="async" onload="this.parentNode.classList.add(\'ok\');window.__lgOk[this.dataset.src0]=1" data-src0="'+esc(p.l)+'" onerror="gcImgErr(this)"></span>':"";
+  var lg=p.l?'<span class="lg'+(LGOK[p.l]?' ok':'')+'"><img referrerpolicy="no-referrer" src="'+esc(p.l)+'" alt="Logo '+esc(p.n)+'" loading="eager" decoding="sync" onload="this.parentNode.classList.add(\'ok\');window.__lgOk[this.dataset.src0]=1" data-src0="'+esc(p.l)+'" onerror="gcImgErr(this)"></span>':"";
   return '<div class="cov '+(p.k==="c"?"gc":"")+(p.l?" hl":"")+(p.k==="t"?" pkt":"")+'" style="background:linear-gradient(145deg,'+p.c[0]+','+p.c[1]+')">'+lg+'<i>'+ic(p)+'</i><b>'+p.t+'</b></div>';
 }
 var HOTON=false;
 function gcard(p,gift,gi){
-  var d=p.o?'<span class="disc">-'+Math.round(100-p.p/p.o*100)+'%</span>':"",so=gi!=null?catOut(p,gi):prodOut(p);
-  if(so)d='<span class="disc ou">Épuisé</span>';
-  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(gift||p.k==="c"?'<span class="kd kdg"><svg><use href="#i-gift"/></svg>Carte cadeau</span>':"")+d+(HOTON&&!gift&&(p.hot||p.pop>0)&&p.k==="g"&&!so?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
+  var so=gi!=null?catOut(p,gi):prodOut(p);
+  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(HOTON&&!gift&&(p.hot||p.pop>0)&&p.k==="g"&&!so?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
 }
 function card(p){if(p.k==="g"||p.cats)return gcard(p);
-  var d=p.o?'<span class="disc">-'+Math.round(100-p.p/p.o*100)+'%</span>':"";
   var pr=p.k==="c"?'<small>à partir de '+eur(10)+'</small>':'<div class="pr"><b>'+eur(p.p)+'</b>'+(p.o?'<s>'+eur(p.o)+'</s>':'')+'</div>';
-  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+(p.k==="c"?'<span class="kd kdg"><svg><use href="#i-gift"/></svg>Carte cadeau</span>':"")+d+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
+  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
 }
 function isCardCat(n){n=String(n);return /\bcards?\b|\bvouchers?\b|\bgift\b|carte\s*cadeau/i.test(n)&&!/direct\s*top\s*-?up/i.test(n)}
 /* catégorie « carte / code » : nom reconnu OU catégorie sans champ joueur chez le fournisseur (reqs vide) => aucun ID, livraison d'un code */
@@ -5427,15 +5425,15 @@ function giftIdx(p){var cs=gcats(p);for(var i=0;i<cs.length;i++){if(isCardCi(p,i
 var CARDTOP=["s2063","ps","st","s2008","s1040","xb","nt","s2092","s2007","s2074","mc","s2062","epic","bz","ea","s2066","s2060","dc","tg","tw","s1997","s2390","s2412","s2000","s2076","s1999","s2003","s2083","s2110","s2002","ub","ab","s2399","s2398","s2057","s2388","s2041","s1874","s2069","s2068","s2070","s2064","s1495","ff","pb","ml","hk"];
 function cardOk(p){return CARDTOP.indexOf(p.id)>-1}
 function giftGames(){return P.filter(function(p){return p.k==="g"&&p.cats&&cardOk(p)&&giftIdx(p)>-1}).map(function(p){return {vg:1,p:p,gi:giftIdx(p)}})}
-function vcard(p,gi){return gcard(p,1,gi).replace('data-game="'+p.id+'"','data-game="'+p.id+'" data-gc="'+gi+'"').replace('<h4>'+esc(p.n)+'</h4>','<h4>Carte '+esc(p.n)+'</h4>')}
+function vcard(p,gi){return gcard(p,1,gi).replace('data-game="'+p.id+'"','data-game="'+p.id+'" data-gc="'+gi+'"').replace('<h4>'+esc(p.n)+'</h4>','<h4>Carte cadeau '+esc(p.n)+'</h4>')}
 function skel(n){var h="";for(var i=0;i<n;i++)h+='<div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div>';return h}
 /* squelette d'une carte PRODUIT : même structure et mêmes dimensions que la vraie carte (image, titre, prix, bouton) */
 function pskel(n){var h="";for(var i=0;i<n;i++)h+='<div class="pt psk" aria-hidden="true"><i class="pim2"></i><div class="pst"><i></i><i></i></div><i class="psp"></i><i class="psb"></i></div>';return h}
-function fill(sel,list){var el=$(sel);if(catLoading){el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats"||sel==="#r-g");el.innerHTML=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>'}
+function fill(sel,list){var el=$(sel);if(catLoading){el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats"&&SORT==="pop"&&filter!=="c");el.innerHTML=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>'}
 function popList(){var l=P.filter(function(p){return p.k==="g"&&gDirect(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
 function alpha(a,b){var x=nkey(a),y=nkey(b),dx=/^[^a-z\u00e0-\u00ff]/.test(x),dy=/^[^a-z\u00e0-\u00ff]/.test(y);if(dx!==dy)return dx?1:-1;return x.localeCompare(y,"fr",{sensitivity:"base",numeric:true})}
-function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():k==="c"?sortList(l,"pop"):l).slice(0,8));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
+function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():sortList(l,"pop")).filter(function(p){return !prodOut(p)}).slice(0,12));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
 
 var names={all:"Tous les produits",g:"Direct top up",c:"Cartes cadeaux"};
 var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile Legends, Roblox…","#0b63f6","#6a3cff"],["c","Cartes cadeaux","gift","Steam, PlayStation, Xbox, Nintendo…","#7b3cff","#d946ef"]];
@@ -5451,7 +5449,18 @@ function sortList(l,mode){return l.slice().sort(function(a,b){
   var o=sOut(a)-sOut(b);if(o)return o; /* épuisés toujours à la fin */
   var d=mode==="pop"||mode==="all"?sRank(a)-sRank(b):mode==="pa"?sPrice(a)-sPrice(b):mode==="pd"?sPrice(b)-sPrice(a):mode==="za"?alpha(b,a):0;
   return d||alpha(a,b)})}
-document.addEventListener("change",function(e){if(e.target&&e.target.id==="sortSel"){SORT=e.target.value;renderCats.force=true;renderCats()}});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="sortSel"){var old=sortSnap();SORT=e.target.value;renderCats.noAnim=true;renderCats();renderCats.noAnim=false;sortPlay(old)}});
+function sortKey(c){return (c.getAttribute("data-game")||c.getAttribute("data-add")||c.textContent)+"|"+(c.getAttribute("data-gc")||"")}
+function inScreen(r){return r.bottom>0&&r.top<innerHeight}
+/* positions des cartes visibles AVANT le tri */
+function sortSnap(){var m={};$$("#g-cats .card:not(.sk)").forEach(function(c){var r=c.getBoundingClientRect();if(inScreen(r))m[sortKey(c)]={x:r.left,y:r.top}});return m}
+/* APRÈS le tri : une carte déjà visible glisse à sa nouvelle place, une nouvelle apparaît en douceur */
+function sortPlay(old){var G=document.getElementById("g-cats");if(!G||!G.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
+  if(G.__rvo){G.__rvo.disconnect();G.__rvo=null}
+  var n=0;$$("#g-cats .card:not(.sk)").forEach(function(c){c.classList.remove("rv","in");var r=c.getBoundingClientRect();if(!inScreen(r))return;
+    var o=old[sortKey(c)],d=Math.min(n++,11)*28,opt={duration:520,delay:d,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"};
+    if(o)c.animate([{transform:"translate("+(o.x-r.left)+"px,"+(o.y-r.top)+"px)"},{transform:"none"}],opt);
+    else c.animate([{opacity:0,transform:"translateY(14px) scale(.95)"},{opacity:1,transform:"none"}],opt)})}
 function renderCats(){
   var raw=$("#q").value.trim(),q=raw.toLowerCase(),C=$("#chips");
   if(!q&&filter==="all")filter="g";
@@ -5467,7 +5476,7 @@ function renderCats(){
   HOTON=(filter==="g"||!!q);
   var sig=filter+"|"+SORT+"|"+list.length+"|"+(list[0]?(list[0].id||(list[0].p&&list[0].p.id)||""):""),anim=!q&&!catLoading&&(renderCats.force||renderCats.sig!==sig);
   if(!catLoading)renderCats.sig=sig;renderCats.force=false;
-  fill("#g-cats",list);HOTON=false;if(anim)gridIn();
+  fill("#g-cats",list);HOTON=false;if(anim&&!renderCats.noAnim)gridIn();
 }
 function revealCards(){var gc=document.getElementById("g-cats");if(!gc||!("IntersectionObserver" in window))return;if(revealCards.o)revealCards.o.disconnect();var n=0,o=revealCards.o=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var c=e.target;o.unobserve(c);c.style.setProperty("--d",(n++%4)*.07+"s");c.classList.add("in");setTimeout(function(){c.classList.remove("rv","in");c.style.removeProperty("--d")},950)})},{threshold:.1,rootMargin:"0px 0px -5% 0px"});[].forEach.call(gc.querySelectorAll(".card:not(.sk)"),function(c){c.classList.add("rv");o.observe(c)})}
 /* apparition de la grille : un seul fondu doux, sans trou vide ni décalage */
@@ -15676,6 +15685,68 @@ p.ld::before,p.ld::after{display:none!important}
 html body .pim img.s2t,html body #gBox .pg .pt .pim img.s2t{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:cover;padding:0;border-radius:14px;filter:none;background:none}
 html body #gBox .gxbn.s2tb{min-height:250px}
 html body #gBox .gxbn .gxbi.s2t{inset:16px 16px auto auto;width:150px;height:90px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+</style>
+<style id="gc-home-slide">
+/* ===== Accueil : rangées qui glissent ===== */
+@media(min-width:960px){
+ html body #v-home .row{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-top:10px;margin-top:-4px}
+ html body #v-home .row .card{flex:0 0 calc((100% - 66px)/4);min-width:0}
+ html body #v-home .row>.card:nth-child(n+5){display:flex}
+}
+</style>
+<script id="gc-home-auto">/* Accueil : « Direct top up » glisse toutes les 30 s, « Cartes cadeaux » 15 s après, puis toutes les 30 s.
+   Rien ne bouge à l'arrivée : le compteur repart de zéro à chaque retour sur l'Accueil. */
+(function(){
+  var PERIOD=30,OFFSET=15,DUR=1200,t=0,touched={},busy={};
+  function reduce(){return window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches}
+  function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+  /* déplace les n premières cartes à la fin : boucle sans fin, sans retour en arrière */
+  function rotate(row,n){for(var i=0;i<n;i++)row.appendChild(row.firstElementChild)}
+  function slide(id){
+    var row=document.getElementById(id);
+    if(!row||busy[id]||Date.now()-(touched[id]||0)<3000)return;
+    var cards=row.querySelectorAll(".card:not(.sk)");if(cards.length<2)return;
+    var step=cards[1].offsetLeft-cards[0].offsetLeft;if(step<=0)return;
+    var gap=step-cards[0].offsetWidth,page=Math.max(1,Math.floor((row.clientWidth+gap)/step+.1));
+    if(cards.length<=page)return;
+    if(row.__rvo){row.__rvo.disconnect();row.__rvo=null}
+    [].forEach.call(cards,function(c){c.classList.remove("rv","in")});
+    busy[id]=true;row.style.scrollSnapType="none";
+    var cur=Math.round(row.scrollLeft/step)%cards.length;
+    if(cur>0){rotate(row,cur);row.scrollLeft=0}
+    var from=row.scrollLeft,to=page*step,t0=null,stop=false;
+    function end(){rotate(row,page);row.scrollLeft=0;row.style.scrollSnapType="";busy[id]=false}
+    if(reduce()){end();if(row.animate)row.animate([{opacity:.3},{opacity:1}],{duration:500});return}
+    /* les cartes qui arrivent grandissent légèrement, l'une après l'autre */
+    [].slice.call(row.children,page,page*2).forEach(function(c,i){if(c.animate)c.animate([{opacity:.35,transform:"scale(.93)"},{opacity:1,transform:"none"}],{duration:750,delay:350+i*90,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"})});
+    function abort(){stop=true}
+    row.addEventListener("pointerdown",abort,{once:true});
+    function frame(now){
+      if(t0===null)t0=now;
+      if(stop||!row.offsetParent){row.style.scrollSnapType="";busy[id]=false;return}
+      var k=Math.min(1,(now-t0)/DUR);row.scrollLeft=from+(to-from)*ease(k);
+      if(k<1)requestAnimationFrame(frame);else{row.removeEventListener("pointerdown",abort);end()}
+    }
+    requestAnimationFrame(frame);
+  }
+  ["pointerdown","pointerup","touchend","wheel"].forEach(function(ev){document.addEventListener(ev,function(e){var r=e.target&&e.target.closest&&e.target.closest("#v-home .row");if(r)touched[r.id]=Date.now()},{passive:true,capture:true})});
+  setInterval(function(){
+    var home=document.getElementById("v-home");
+    if(!home||!home.classList.contains("on")){t=0;return}
+    if(document.hidden||!home.querySelector("#r-g .card:not(.sk)"))return;
+    t++;
+    if(t%PERIOD===0)slide("r-g");
+    else if(t>PERIOD&&t%PERIOD===OFFSET)slide("r-c");
+  },1000);
+})();
+</script>
+<style>/* cartes : uniquement le logo du produit, affiché directement (aucun logo d'attente) */
+html body .cov.hl::before,html body .cov.hl:has(.lg:not(.ok))::before,html body .cov.hl.nl::before{content:none!important}
+html body .cov.hl>i,html body .cov.hl>b{display:none!important}
+html body .cov.hl:has(.lg:not(.ok)),html body .cov.hl.nl{background:transparent!important}
+html body .cov.hl .lg img{transition:none!important;animation:none!important}
+html body .cov.hl .lg.ok img{opacity:1!important}
+html body .cov.hl .lg:not(.ok) img{opacity:0!important}
 </style>
 </body>
 </html>
