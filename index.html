@@ -4735,11 +4735,13 @@ input:not(:-webkit-autofill):focus,input:not(:-webkit-autofill):focus-visible,te
 <style>
 .cbar{flex-wrap:wrap}
 .tbar{display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.tbar .vt{margin:0;flex:none}
-.srt{display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0;font-weight:700;font-size:.88rem;color:var(--mut)}
+html body .tbar .vt{margin:0;flex:none}
+.srt{display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0;height:44px;padding:0 6px 0 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);font-size:.86rem;color:var(--mut)}
+.srt:focus-within{border-color:#0b63f6}
 .srt span{white-space:nowrap}
-.srt select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:0 10px;height:44px;min-width:0;max-width:11em;cursor:pointer}
-.srt select:focus-visible{outline:2px solid #0b63f6;outline-offset:2px}
+.srt select{font:inherit;font-weight:700;color:var(--tx);background:transparent;border:0;outline:0;height:100%;min-width:0;max-width:11em;cursor:pointer}
+.srt option{color:var(--tx);background:var(--card)}
+html body .card .hotb{display:inline-block;position:absolute;top:10px;right:10px;left:auto;z-index:4}
 @media (max-width:360px){.srt span{display:none}}
 </style>
 </head>
@@ -4835,7 +4837,7 @@ input:not(:-webkit-autofill):focus,input:not(:-webkit-autofill):focus-visible,te
         <button type="button" data-view="l" aria-label="Affichage en liste" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h.01M4 12h.01M4 17.5h.01M9 6.5h11M9 12h11M9 17.5h11"/></svg></button>
       </div>
       <label class="srt"><span>Trier par :</span><select id="sortSel">
-        <option value="pop">Populaire</option><option value="az">Nom A → Z</option><option value="za">Nom Z → A</option><option value="pa">Prix croissant</option><option value="pd">Prix décroissant</option>
+        <option value="all">Tous</option><option value="pop">Populaire</option><option value="az">Nom A → Z</option><option value="za">Nom Z → A</option><option value="pa">Prix croissant</option><option value="pd">Prix décroissant</option>
       </select></label>
       </div>
     </div>
@@ -5407,7 +5409,7 @@ var HOTON=false;
 function gcard(p,gift,gi){
   var d=p.o?'<span class="disc">-'+Math.round(100-p.p/p.o*100)+'%</span>':"",so=gi!=null?catOut(p,gi):prodOut(p);
   if(so)d='<span class="disc ou">Épuisé</span>';
-  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(gift||p.k==="c"?'<span class="kd kdg"><svg><use href="#i-gift"/></svg>Carte cadeau</span>':"")+d+(HOTON&&!gift&&p.hot&&p.k==="g"&&!so?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
+  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(gift||p.k==="c"?'<span class="kd kdg"><svg><use href="#i-gift"/></svg>Carte cadeau</span>':"")+d+(HOTON&&!gift&&(p.hot||p.pop>0)&&p.k==="g"&&!so?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
 }
 function card(p){if(p.k==="g"||p.cats)return gcard(p);
   var d=p.o?'<span class="disc">-'+Math.round(100-p.p/p.o*100)+'%</span>':"";
@@ -5422,31 +5424,32 @@ function giftOnlyG(g){var p=byId[g],cs=catsOf(g);return !!p&&cs.length>0&&cs.eve
 function gDirect(p){return p.k!=="g"||!p.cats||gcats(p).some(function(c,i){return !isCardCi(p,i)})}
 function giftIdx(p){var cs=gcats(p);for(var i=0;i<cs.length;i++){if(isCardCi(p,i))return i}return -1}
 /* Cartes cadeaux affichées : les plus demandées, dans l'ordre de popularité (rien n'est supprimé de Supabase) */
-var CARDTOP=["ff","pb","s2008","ps","st","s1040","ml","s2074","xb","nt","s2063","s2092","s2007","mc","s2062","epic","bz","ea","s2060","dc","tg","tw","hk","s1495"];
+var CARDTOP=["s2063","ps","st","s2008","s1040","xb","nt","s2092","s2007","s2074","mc","s2062","epic","bz","ea","s2066","s2060","dc","tg","tw","s1997","s2390","s2412","s2000","s2076","s1999","s2003","s2083","s2110","s2002","ub","ab","s2399","s2398","s2057","s2388","s2041","s1874","s2069","s2068","s2070","s2064","s1495","ff","pb","ml","hk"];
 function cardOk(p){return CARDTOP.indexOf(p.id)>-1}
 function giftGames(){return P.filter(function(p){return p.k==="g"&&p.cats&&cardOk(p)&&giftIdx(p)>-1}).map(function(p){return {vg:1,p:p,gi:giftIdx(p)}})}
 function vcard(p,gi){return gcard(p,1,gi).replace('data-game="'+p.id+'"','data-game="'+p.id+'" data-gc="'+gi+'"').replace('<h4>'+esc(p.n)+'</h4>','<h4>Carte '+esc(p.n)+'</h4>')}
 function skel(n){var h="";for(var i=0;i<n;i++)h+='<div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div>';return h}
 /* squelette d'une carte PRODUIT : même structure et mêmes dimensions que la vraie carte (image, titre, prix, bouton) */
 function pskel(n){var h="";for(var i=0;i<n;i++)h+='<div class="pt psk" aria-hidden="true"><i class="pim2"></i><div class="pst"><i></i><i></i></div><i class="psp"></i><i class="psb"></i></div>';return h}
-function fill(sel,list){var el=$(sel);if(catLoading){el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats");el.innerHTML=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>'}
+function fill(sel,list){var el=$(sel);if(catLoading){el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";HOTON=(sel==="#g-cats"||sel==="#r-g");el.innerHTML=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>'}
 function popList(){var l=P.filter(function(p){return p.k==="g"&&gDirect(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
 function alpha(a,b){var x=nkey(a),y=nkey(b),dx=/^[^a-z\u00e0-\u00ff]/.test(x),dy=/^[^a-z\u00e0-\u00ff]/.test(y);if(dx!==dy)return dx?1:-1;return x.localeCompare(y,"fr",{sensitivity:"base",numeric:true})}
-function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():k==="c"?sortList(l.concat(giftGames()),"pop"):l).slice(0,8));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
+function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():k==="c"?sortList(l,"pop"):l).slice(0,8));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
 
 var names={all:"Tous les produits",g:"Direct top up",c:"Cartes cadeaux"};
 var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile Legends, Roblox…","#0b63f6","#6a3cff"],["c","Cartes cadeaux","gift","Steam, PlayStation, Xbox, Nintendo…","#7b3cff","#d946ef"]];
 function cntK(k){return P.filter(function(p){return p.k===k&&(k==="g"?gDirect(p):cardOk(p))}).length+(k==="c"?giftGames().length:0)}
 /* ===== Trier par ===== */
-var SORT="pop";
+var SORT="all";
+function isPop(x){var r=sRank(x),p=sObj(x);return p.k==="c"||x.vg?r<10:r<999}
 function sObj(x){return x&&x.vg?x.p:x}
 function sOut(x){return x.vg?catOut(x.p,x.gi):prodOut(x)}
 function sPrice(x){var p=sObj(x);if(!x.vg)return p.cats||p.k==="g"?gmin(p):p.p;var m=1e9;gcats(p)[x.gi][1].forEach(function(i){if(i[1]<m)m=i[1]});return m}
 function sRank(x){var p=sObj(x);if(p.k==="c"||x.vg){var i=CARDTOP.indexOf(p.id);return i<0?999:i}return p.pop>0?+p.pop:p.hot?500:999}
 function sortList(l,mode){return l.slice().sort(function(a,b){
   var o=sOut(a)-sOut(b);if(o)return o; /* épuisés toujours à la fin */
-  var d=mode==="pop"?sRank(a)-sRank(b):mode==="pa"?sPrice(a)-sPrice(b):mode==="pd"?sPrice(b)-sPrice(a):mode==="za"?alpha(b,a):0;
+  var d=mode==="pop"||mode==="all"?sRank(a)-sRank(b):mode==="pa"?sPrice(a)-sPrice(b):mode==="pd"?sPrice(b)-sPrice(a):mode==="za"?alpha(b,a):0;
   return d||alpha(a,b)})}
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="sortSel"){SORT=e.target.value;renderCats.force=true;renderCats()}});
 function renderCats(){
@@ -5457,10 +5460,11 @@ function renderCats(){
   if(filter==="c"||filter==="all"||q)list=list.concat(giftGames().filter(function(x){return filter==="all"&&!q?false:(!q||("carte cadeau "+x.p.n).toLowerCase().indexOf(q)>-1)}));
   if(q){C.className="chips";C.innerHTML=""}
   else{C.className="chips ct";C.innerHTML=[].concat(CATM.map(function(c){return [c[0],c[1],c[2],cntK(c[0])]})).map(function(c){return '<button data-chip="'+c[0]+'" class="'+(c[0]===filter?"on":"")+'"><svg><use href="#i-'+c[2]+'"/></svg>'+c[1]+'<em>'+c[3]+'</em></button>'}).join("")}
+  if(!q&&SORT==="pop")list=list.filter(isPop);
   list=sortList(list,SORT);
-  if(!q&&filter==="g"&&SORT==="pop"){var hh=list.filter(function(p){return sRank(p)<999&&!prodOut(p)}),rr=list.filter(function(p){return hh.indexOf(p)<0});list=hh.length&&rr.length?hh.concat([{sep:1}],rr):list}
+  if(!q&&filter==="g"&&SORT==="all"){var hh=list.filter(function(p){return sRank(p)<999&&!prodOut(p)}),rr=list.filter(function(p){return hh.indexOf(p)<0});list=hh.length&&rr.length?hh.concat([{sep:1}],rr):list}
   var sel=$("#sortSel");if(sel)sel.value=SORT;
-  HOTON=(!q&&filter==="g");
+  HOTON=(filter==="g"||!!q);
   var sig=filter+"|"+SORT+"|"+list.length+"|"+(list[0]?(list[0].id||(list[0].p&&list[0].p.id)||""):""),anim=!q&&!catLoading&&(renderCats.force||renderCats.sig!==sig);
   if(!catLoading)renderCats.sig=sig;renderCats.force=false;
   fill("#g-cats",list);HOTON=false;if(anim)gridIn();
