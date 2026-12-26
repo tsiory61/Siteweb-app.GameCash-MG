@@ -15865,8 +15865,8 @@ html body .gcw{opacity:0!important}
 /* Apparition progressive des produits (Cartes cadeaux et Direct top up), une seule fois par produit */
 (function(){
 if(!("IntersectionObserver" in window)||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-var SEL="#g-cats .card:not(.sk),#gBox .pg .pt:not(.psk)",seen=new Set(),done=new WeakSet(),n=0,t;
-function key(c){return (c.closest("#gBox")?"p|":"c|")+(c.getAttribute("data-game")||"")+"|"+(c.getAttribute("data-gc")||"")+"|"+c.textContent.slice(0,60)}
+var SEL="#v-home .row .card:not(.sk),#g-cats .card:not(.sk),#gBox .pg .pt:not(.psk)",seen=new Set(),done=new WeakSet(),n=0,t;
+function key(c){var h=c.closest("#v-home .row");return (h?"h"+h.id+"|":c.closest("#gBox")?"p|":"c|")+(c.getAttribute("data-game")||"")+"|"+(c.getAttribute("data-gc")||"")+"|"+c.textContent.slice(0,60)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){
   if(!e.isIntersecting)return;var c=e.target;io.unobserve(c);
   clearTimeout(t);t=setTimeout(function(){n=0},120);
@@ -15879,6 +15879,18 @@ function scan(){[].forEach.call(document.querySelectorAll(SEL),function(c){
   seen.add(k);c.classList.add("gcw");io.observe(c)})}
 /* nouvelle catégorie ou nouveau jeu : l'effet rejoue */
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-chip],[data-game],[data-nav]")){seen.clear();done=new WeakSet()}},true);
+/* Accueil : petit effet quand la personne fait glisser une rangée de produits */
+var rows=new WeakMap(),touch=0,dir=1,lx=new WeakMap();
+["touchmove","wheel","pointerdown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest("#v-home .row"))touch=Date.now()},{passive:true,capture:true})});
+document.addEventListener("scroll",function(e){var r=e.target;if(!r.matches||!r.matches("#v-home .row"))return;var x=r.scrollLeft,o=lx.get(r)||0;if(x!==o)dir=x>o?1:-1;lx.set(r,x)},{passive:true,capture:true});
+function swipe(c){var r=c.closest("#v-home .row");if(!r)return;var o=rows.get(r);
+  if(!o){o=new IntersectionObserver(function(es){es.forEach(function(e){var k=e.target;
+    if(e.intersectionRatio<.25){k.gcOut=1;return}
+    if(!k.gcOut)return;k.gcOut=0;
+    if(Date.now()-touch<2500&&!k.classList.contains("gcw"))k.animate([{opacity:.4,transform:"translateX("+(14*dir)+"px) scale(.95)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,.8,.24,1)"})})},{root:r,threshold:[0,.25]});rows.set(r,o)}
+  o.observe(c)}
+function home(){[].forEach.call(document.querySelectorAll("#v-home .row .card:not(.sk)"),swipe)}
+new MutationObserver(home).observe(document.body,{childList:true,subtree:true});home();
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
