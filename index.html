@@ -82,7 +82,11 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
 <script>try{var __t=JSON.parse(localStorage.getItem("gc_theme"));if(__t==="dark"||__t==="light"){document.documentElement.setAttribute("data-theme",__t);var __m=document.querySelector("meta[name=theme-color]");if(__m)__m.content=__t==="dark"?"#0a1020":"#f5f8ff"}}catch(e){}</script>
 <script>try{var __g=localStorage.getItem("gc_theme");if((!__g||__g==="null")&&JSON.parse(localStorage.getItem("gc_theme_mode"))==="auto"){var __d=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.setAttribute("data-theme",__d?"dark":"light");var __m2=document.querySelector("meta[name=theme-color]");if(__m2)__m2.content=__d?"#0a1020":"#f5f8ff"}}catch(e){}</script>
 <meta name="google" content="notranslate">
-<script>/* sécurité : l'écran de démarrage disparaît toujours, même si un fichier externe tarde */setTimeout(function(){var d=document,s=d.getElementById("gcSplash");d.documentElement.classList.remove("gcb");if(s)s.remove()},3500)</script>
+<script>/* sécurité : l'écran de démarrage disparaît toujours, même si un fichier externe tarde */setTimeout(function(){var d=document,s=d.getElementById("gcSplash");if(window.__gcHide)return window.__gcHide();d.documentElement.classList.remove("gcb");if(s)s.remove()},3500)</script>
+<script id="gc-reload">/* ouverture et actualisation : effet léger dès le premier affichage (sans clignotement) ; logos de l'accueil préchargés */(function(){try{document.documentElement.classList.add("gcrl");(JSON.parse(localStorage.getItem("gc_hi"))||[]).slice(0,4).forEach(function(u){if(!/^https:\/\//.test(u))return;var l=document.createElement("link");l.rel="preload";l.as="image";l.referrerPolicy="no-referrer";l.href=u;document.head.appendChild(l)})}catch(e){}})()</script>
+<style>html.gcrl #gcSplash{display:none!important}
+@keyframes gcRl{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){html.gcrl header{animation:gcRl .4s ease backwards}html.gcrl .view{animation:gcRl .45s .06s ease backwards}html.gcrl .bn{animation:gcRl .4s .1s ease backwards}}</style>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js">
 <style id="gc-splash-css">
 html.gcb,html.gcb body{overflow:hidden!important;height:100%}
@@ -5527,7 +5531,8 @@ function fill(sel,list){var el=$(sel);if(catLoading){if(el.querySelector(".card:
 function popList(){var l=P.filter(function(p){return p.k==="g"&&gShow(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
 function alpha(a,b){var x=nkey(a),y=nkey(b),dx=/^[^a-z\u00e0-\u00ff]/.test(x),dy=/^[^a-z\u00e0-\u00ff]/.test(y);if(dx!==dy)return dx?1:-1;return x.localeCompare(y,"fr",{sensitivity:"base",numeric:true})}
-function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gShow(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():sortList(l,"pop")).filter(function(p){return !prodOut(p)}).slice(0,12));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")})}
+function renderHome(){["g","c"].forEach(function(k){var l=P.filter(function(p){return p.k===k&&(k==="g"?gShow(p):cardOk(p))});fill("#r-"+k,(k==="g"?popList():sortList(l,"pop")).filter(function(p){return !prodOut(p)}).slice(0,12));var rw=document.getElementById("r-"+k);if(rw&&!catLoading&&!rw.classList.contains("na")&&window.gcReveal)gcReveal(rw,".card:not(.sk)")});
+  if(!catLoading)try{localStorage.setItem("gc_hi",JSON.stringify($$("#r-g .cov .lg img").slice(0,4).map(function(i){return i.getAttribute("src")})))}catch(e){}}
 
 var names={all:"Tous les produits",g:"Direct top up",c:"Cartes cadeaux"};
 var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile Legends, Roblox…","#0b63f6","#6a3cff"],["c","Cartes cadeaux","gift","Steam, PlayStation, Xbox, Nintendo…","#7b3cff","#d946ef"]];
@@ -7344,14 +7349,14 @@ function tsMount(){
   tsTry=0;
   try{
     tsEl=el;tsTok="";tsTh=tsNow();
-    tsId=window.turnstile.render(el,{sitekey:TS_KEY,action:tab==="up"?"signup":"login",appearance:"interaction-only",theme:tsTh,size:"flexible",language:"fr","refresh-expired":"auto",retry:"auto",
+    tsId=window.turnstile.render(el,{sitekey:TS_KEY,action:tab==="up"?"signup":"login",appearance:"always",theme:tsTh,size:"flexible",language:"fr","refresh-expired":"auto",retry:"auto",
       callback:function(t){tsTok=t;tsInter=0;tsMsg("");tsReveal(el);tsFlush()},
       "before-interactive-callback":function(){tsInter=1;tsReveal(el);if(tsQ){tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b){b.classList.remove("ld");b.disabled=false}tsMsg("Cochez la case « Je suis un humain » pour continuer.")}},
       "expired-callback":function(){tsTok=""},
       "timeout-callback":function(){tsTok=""},
       "unsupported-callback":function(){tsReveal(el);tsMsg("Navigateur non supporté pour la vérification.");return true},
       "error-callback":function(c){tsTok="";tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b){b.classList.remove("ld");b.disabled=false}tsReveal(el);tsMsg(String(c||"").indexOf("1102")===0?"Domaine non autorisé pour la vérification de sécurité ("+location.hostname+").":"Vérification impossible. Réessayez ou rechargez la page.");return true}});
-    tsWatch(el)
+    tsWatch(el);setTimeout(function(){if(tsEl===el)tsReveal(el)},900)
   }catch(e){tsEl=null;tsId=null;tsReveal(el);console.warn(e)}
 }
 /* changement de thème : si la case n'est pas encore validée, le widget reprend les bonnes couleurs */
@@ -11962,12 +11967,32 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 sync();
 })();
 </script>
+<style id="gc-splash-soft">
+/* sortie en deux temps : le logo s'efface d'abord, puis le fond en fondu sur la page */
+#gcSplash{transition:opacity .55s ease .25s,visibility 0s linear .8s!important}
+#gcSplash.out{transform:none;pointer-events:none}
+#gcSplash .sp-c{transition:opacity .35s ease,transform .35s ease!important}
+#gcSplash.out .sp-c{opacity:0;transform:translateY(-4%) scale(.94)}
+</style>
 <script id="gc-splash-js">
 (function(){var d=document,h=d.documentElement,sp=d.getElementById("gcSplash"),t0=Date.now(),done=false;
 function rm(){h.classList.remove("gcb");if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)}
-if(!sp){rm();return}
-function hide(){if(done)return;done=true;var w=Math.max(0,450-(Date.now()-t0));
-setTimeout(function(){sp.classList.add("out");h.classList.remove("gcb");setTimeout(rm,520)},w)}
+if(!sp||h.classList.contains("gcrl")){rm();return}
+function hide(){if(done)return;done=true;var w=Math.max(0,900-(Date.now()-t0));
+setTimeout(function(){var ok=false;
+ function start(){if(ok)return;ok=true;sp.classList.add("out");h.classList.remove("gcb");reveal();setTimeout(rm,900)}
+ /* on attend que la page soit dessinée pour que l'effet ne saute pas ; le délai de secours couvre un onglet en arrière-plan */
+ requestAnimationFrame(function(){requestAnimationFrame(start)});setTimeout(start,250)},w)}
+window.__gcHide=hide;
+/* entrée douce de l'Accueil et des Catégories quand l'écran de démarrage s'efface */
+function reveal(){try{
+ var v=location.hash.slice(1)||"home";if(v!=="home"&&v!=="cats")return;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!d.body.animate)return;
+ function a(el,y,delay){if(el)el.animate([{opacity:0,translate:"0 "+y+"px"},{opacity:1,translate:"0 0"}],{duration:600,delay:delay,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}
+ a(d.querySelector("header"),-8,300);
+ a(d.getElementById("v-"+v),16,360);
+ a(d.querySelector(".bn"),12,420);
+}catch(e){}}
 function go(){var f=d.fonts&&d.fonts.ready?Promise.race([d.fonts.ready,new Promise(function(r){setTimeout(r,1200)})]):Promise.resolve();f.then(hide,hide)}
 if(d.readyState==="complete")go();else window.addEventListener("load",go);
 setTimeout(hide,4500)})();
