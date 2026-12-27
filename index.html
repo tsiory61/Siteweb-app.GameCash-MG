@@ -42,7 +42,7 @@ html.gcna *,html.gcna *::before,html.gcna *::after{animation:none!important;tran
 html.gcna #acct.ldg .axside{opacity:1}
 </style>
 <script id="gc-nav-early">/* actualisation : l'Accueil n'apparaît pas avant le menu demandé */(function(){var h=location.hash.slice(1),d=document.documentElement;if(/^(cats|cart|history|order|game|account|ann|faq)$/.test(h)){d.setAttribute("data-gcr",h);setTimeout(function(){d.removeAttribute("data-gcr")},6000)}})()</script>
-<style>html[data-gcr] #v-home{display:none!important}</style>
+<style>html[data-gcr] #v-home{display:none!important}html[data-gcr="cats"] #v-cats{display:block!important}html[data-gcr] footer{display:none!important}html,body{overscroll-behavior-y:contain}</style>
 <script id="gc-acct-reload">
 (function(){try{
 if(window.__gcOA||location.hash!=="#account")return;
@@ -4917,7 +4917,7 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
       </select></label>
       </div>
     </div>
-    <div class="grid" id="g-cats"></div>
+    <div class="grid" id="g-cats"><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div></div>
   </section>
 
   <section class="view" id="v-game"><div id="gBox"></div></section>
@@ -12020,7 +12020,8 @@ setTimeout(function(){var ok=false;
  requestAnimationFrame(function(){requestAnimationFrame(start)});setTimeout(start,250)},w)}
 window.__gcHide=hide;
 /* entrée douce de l'Accueil et des Catégories quand l'écran de démarrage s'efface */
-function reveal(){try{
+function reveal(){return; /* un seul effet d'entrée (CSS gcrl) : pas de second fondu */
+ try{
  var v=location.hash.slice(1)||"home";if(v!=="home"&&v!=="cats")return;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!d.body.animate)return;
  function a(el,y,delay){if(el)el.animate([{opacity:0,translate:"0 "+y+"px"},{opacity:1,translate:"0 0"}],{duration:600,delay:delay,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})}
