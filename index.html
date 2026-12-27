@@ -41,6 +41,8 @@ html.gcna #gcSplash,html.gcna .gcwait,html.gcna .axwait,html.gcna .axbar{display
 html.gcna *,html.gcna *::before,html.gcna *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.gcna #acct.ldg .axside{opacity:1}
 </style>
+<script id="gc-nav-early">/* actualisation : l'Accueil n'apparaît pas avant le menu demandé */(function(){var h=location.hash.slice(1),d=document.documentElement;if(/^(cats|cart|history|order|game|account|ann|faq)$/.test(h)){d.setAttribute("data-gcr",h);setTimeout(function(){d.removeAttribute("data-gcr")},6000)}})()</script>
+<style>html[data-gcr] #v-home{display:none!important}</style>
 <script id="gc-acct-reload">
 (function(){try{
 if(window.__gcOA||location.hash!=="#account")return;
@@ -7164,8 +7166,40 @@ function swapAt(a){var u=curU();if(!u)return;atab=a;renderAcctView(u)}
 acct.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.id==="acBack"){var u=curU();if(u&&acView()!=="menu"){setTimeout(function(){var u3=curU();if(!u3)return;atab="menu";renderAcctView(u3);axSwap("back")},0)}else{closeAcct();go("home")}}});
 P.forEach(function(p){if(p.l){var im=new Image();im.onload=function(){LGOK[p.l]=1};im.src=p.l}});
 renderHome();save();
-var h=location.hash.slice(1),H0=h;go(["home","cats","cart","ann"].indexOf(h)>-1?h:"home",true);
-window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(["home","cats","cart","account","ann"].indexOf(h)>-1&&h!==current)go(h)});
+/* ===== Actualisation : on reste exactement là où on était ===== */
+var h=location.hash.slice(1),H0=h;
+(function(){
+  var st=null;try{st=JSON.parse(sessionStorage.getItem("gc_nav"))}catch(e){}
+  if(!st||st.v!==h)st=null;
+  if(st){
+    if(["all","g","c"].indexOf(st.f)>-1)filter=st.f;
+    if(typeof st.s==="string")SORT=st.s;
+    if(typeof st.hf==="string")hf=st.hf;
+    if(st.tab==="up"||st.tab==="in")tab=st.tab;
+    if(st.q)$("#q").value=st.q;
+    if(st.oid)oid=st.oid;
+    if(st.gid){gid=st.gid;gcat=+st.gcat||0;gtyp=st.gtyp||"";gmode=st.gmode||""}
+  }
+  if(h==="account"){ /* la page Compte est dessinée plus bas : on garde seulement le bon menu à l'écran */
+    current="account";document.body.setAttribute("data-gcv","account");
+    $$(".view").forEach(function(x){x.classList.toggle("on",x.id==="v-account")});
+    $$(".bn button").forEach(function(b){b.classList.toggle("on",b.dataset.n==="account")});
+  }else{
+    var ok=["home","cats","cart","ann","history","faq"].indexOf(h)>-1||(h==="game"&&st&&st.gid)||(h==="order"&&st&&st.oid);
+    go(ok?h:h==="game"?"cats":h==="order"?"history":"home",true);
+  }
+  document.documentElement.removeAttribute("data-gcr");
+  function keep(){try{sessionStorage.setItem("gc_nav",JSON.stringify({v:current,f:filter,s:SORT,hf:hf,tab:tab,q:$("#q").value,oid:oid,gid:gid,gcat:gcat,gtyp:gtyp,gmode:gmode,y:Math.round(window.pageYOffset||0)}))}catch(e){}}
+  window.addEventListener("pagehide",keep);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")keep()});
+  if(st&&st.y>0){
+    try{history.scrollRestoration="manual"}catch(e){}
+    var n=0,stop=false,ev=["touchstart","wheel","keydown","pointerdown"],quit=function(){stop=true};
+    ev.forEach(function(e){window.addEventListener(e,quit,{once:true,passive:true})});
+    (function sc(){if(stop||current!==st.v)return;window.scrollTo(0,st.y);if(Math.abs(window.pageYOffset-st.y)>2&&++n<40)setTimeout(sc,150)})();
+  }
+})();
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(["home","cats","cart","account","ann","history","faq"].indexOf(h)>-1&&h!==current)go(h)});
 /* ===== Compte : nouveau design (override) ===== */
 var gm=false;
 var GI={ph:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',ml:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.500 7 8.500 6 8.500-6"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',lk:'<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'};
