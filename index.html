@@ -8489,6 +8489,15 @@ html body .view .card{opacity:1;transition:none!important}
 html body .view .card .lg img{transition:none!important}
 html body .card.sk .cov::after,html body .card.sk>i::after{animation:none!important;display:none}
 </style>
+<style id="gc-sk-retour">
+/* Chargement des produits : cartes fantômes avec reflet, comme avant ; il reste jusqu'à l'affichage de l'image */
+@keyframes gcSkRef{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+html body #v-home .row .card.sk,html body #g-cats .card.sk,html body #gBox .pg .pt.psk,html body .gsk0{opacity:1!important}
+html body #v-home .row .card.sk>.cov,html body #v-home .row .card.sk>i,html body #g-cats .card.sk>.cov,html body #g-cats .card.sk>i{position:relative;overflow:hidden;background-color:color-mix(in srgb,var(--pri) 9%,var(--card))!important}
+html body .card.sk>.cov::after,html body .card.sk>i::after,html body .cov.hl:has(.lg:not(.ok):not(.ko))::after{content:""!important;display:block!important;position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 15%,color-mix(in srgb,var(--card) 80%,transparent) 50%,transparent 85%)!important;animation:gcSkRef 1.3s ease-in-out infinite!important}
+html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidden;background:color-mix(in srgb,var(--pri) 9%,var(--card))!important}
+@media(prefers-reduced-motion:reduce){html body .card.sk>.cov::after,html body .card.sk>i::after,html body .cov.hl::after{animation:none!important}}
+</style>
 </head>
 <body data-gcv="home">
 
