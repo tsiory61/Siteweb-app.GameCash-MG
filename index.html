@@ -16083,5 +16083,21 @@ document.addEventListener("touchmove",function(e){
  for(var n=e.target;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){if(n.scrollTop>0)return}
  e.preventDefault()},{passive:false})})();
 </script>
+<style id="gc-nav-fx">html body #g-cats .card:nth-child(n+9) .cov.hl::after{animation:none!important;content:none!important}</style>
+<script id="gc-nav-fx-js">
+/* Même petit effet (fondu + légère montée) pour Accueil, Catégories, Panier et Historique quand on touche le menu ; Mon compte garde le sien */
+(function(){
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-go]");if(!b)return;
+    var v=b.getAttribute("data-go");if(!/^(home|cats|cart|history)$/.test(v))return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    requestAnimationFrame(function(){
+      var el=document.getElementById("v-"+v);if(!el||!el.classList.contains("on")||!el.animate)return;
+      if(el._fx)el._fx.cancel();
+      el._fx=el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,.8,.24,1)"});
+    });
+  },true);
+})();
+</script>
 </body>
 </html>
