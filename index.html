@@ -4750,6 +4750,7 @@ html body .tbar .vt{margin:0;flex:none}
 html body .card .hotb{display:inline-block;position:absolute;top:10px;right:10px;left:auto;z-index:4}
 @media (max-width:360px){.srt span{display:none}}
 </style>
+<style id="gc-fix">[data-cnt][hidden]{display:none!important}</style>
 </head>
 <body data-gcv="home">
 <style id="gc-oapre-css">
@@ -4882,7 +4883,7 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
   <div class="top">
     <button class="ib" id="menuBtn" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
     <button class="logo" data-go="home" aria-label="Accueil"><img src="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png" alt="GameCash MG - logo" width="44" height="44" fetchpriority="high" loading="eager" style="width:44px;height:44px;object-fit:contain;flex:none" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:''}))"><span><b>GameCash <em>MG</em></b></span></button>
-    <nav class="dn" aria-label="Navigation principale"><button data-go="home">Accueil</button><button data-go="cats">Catégories</button><button data-go="history">Historique</button><button data-go="cart">Panier<span class="badge" data-cnt>0</span></button><button data-go="account">Compte</button></nav>
+    <nav class="dn" aria-label="Navigation principale"><button data-go="home">Accueil</button><button data-go="cats">Catégories</button><button data-go="history">Historique</button><button data-go="cart">Panier<span class="badge" data-cnt hidden>0</span></button><button data-go="account">Compte</button></nav>
     <button class="ib plain" id="notifBtn" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><svg><use href="#i-bell"/></svg><span class="badge" id="notifCnt" hidden>0</span></button>
     <button class="ib plain" id="annBtn" type="button" data-go="ann" aria-label="Communauté"><svg><use href="#i-mega"/></svg><span class="badge" id="annCnt" hidden>0</span></button>
   </div>
@@ -4898,9 +4899,9 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
       <div class="hxd"></div>
     </div>
     <div class="sh"><h3>Direct top up</h3><button class="va" data-filter="g">Voir tout <svg><use href="#i-arrow"/></svg></button></div>
-    <div class="row" id="r-g"></div>
+    <div class="row" id="r-g"><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div></div>
     <div class="sh"><h3>Cartes cadeaux</h3><button class="va" data-filter="c">Voir tout <svg><use href="#i-arrow"/></svg></button></div>
-    <div class="row" id="r-c"></div>
+    <div class="row" id="r-c"><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div><div class="card sk" aria-hidden="true"><div class="cov"></div><i></i><i></i></div></div>
   </section>
 
   <section class="view" id="v-cats">
@@ -5007,7 +5008,7 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
 <nav class="bn"><div>
   <button data-go="home" data-n="home"><svg><use href="#i-home"/></svg><span>Accueil</span></button>
   <button data-go="cats" data-n="cats"><svg><use href="#i-grid"/></svg><span>Catégories</span></button>
-  <button data-go="cart" data-n="cart" id="cartNav"><svg><use href="#i-cart"/></svg><span>Panier</span><span class="badge" data-cnt>0</span></button>
+  <button data-go="cart" data-n="cart" id="cartNav"><svg><use href="#i-cart"/></svg><span>Panier</span><span class="badge" data-cnt hidden>0</span></button>
   <button data-go="history" data-n="history"><svg><use href="#i-clock"/></svg><span>Historique</span></button>
   <button data-go="account" data-n="account"><svg><use href="#i-user"/></svg><span>Mon compte</span></button>
 </div></nav>
@@ -5150,7 +5151,7 @@ window.gcImgErr=function(im){
     function(){im.referrerPolicy="no-referrer";im.src=u+(u.indexOf("?")<0?"?":"&")+"v=3"}
   ];
   if(n<tries.length){setTimeout(tries[n],600*(n+1));return}
-  window.__gcImg=window.__gcImg||{};if(!__gcImg[u]){__gcImg[u]=1;gcTrack("img_failed",{src:String(u||"").slice(0,140)})}var c=im.closest(".cov");if(c)c.classList.add("nl");im.remove()
+  window.__gcImg=window.__gcImg||{};if(!__gcImg[u]){__gcImg[u]=1;gcTrack("img_failed",{src:String(u||"").slice(0,140)})}var c=im.closest(".cov");if(c){c.classList.add("nl");c.classList.remove("hl");c.style.background="linear-gradient(145deg,#1a56d6,#0d2f7a)"}var w=im.parentNode;im.remove();if(w&&w.classList.contains("lg"))w.remove()
 };
 </script>
 <script id="gc-reveal">/* Apparition douce des cartes au défilement (page Catégories + page d'un jeu) : chaque carte se dévoile quand elle entre à l'écran */
