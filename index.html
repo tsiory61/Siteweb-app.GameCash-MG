@@ -9236,13 +9236,15 @@ function gcKeepImg(o,n){var a=o.querySelector(".cov .lg img"),b=n.querySelector(
   b.parentNode.classList.add("ok");a.alt=b.alt;b.parentNode.replaceChild(a,b);
   if(a.getAttribute("data-src0")===b.getAttribute("data-src0"))return;
   var im=new Image();im.referrerPolicy="no-referrer";im.onload=function(){var go=function(){a.setAttribute("data-src0",u);a.src=u};if(im.decode)im.decode().then(go,go);else go()};im.src=u}
-function gcPatch(el,html){var sig=gcSig(html);if(el._h===sig&&el._f&&el.firstElementChild===el._f)return;
+function gcPatch(el,html){var sig=gcSig(html);if(el._h===sig&&el._f&&el._f.parentNode===el&&el.children.length===el._n)return;
+  var first=el.firstElementChild?gcKey(el.firstElementChild):"";
   var t=document.createElement("template");t.innerHTML=html;var old={};[].forEach.call(el.children,function(c){var k=gcKey(c);if(k)old[k]=c});
   var out=[].map.call(t.content.children,function(n){var k=gcKey(n),o=k&&old[k],s=gcSig(n.outerHTML);if(o){delete old[k];if(o._s===s)return o}n._s=s;if(o)gcKeepImg(o,n);return n});
-  el.replaceChildren.apply(el,out);el._h=sig;el._f=el.firstElementChild}
+  el.replaceChildren.apply(el,out);el._h=sig;el._f=el.firstElementChild;el._n=el.children.length;
+  if(first&&el.classList.contains("row"))for(var i=0;i<out.length;i++)if(gcKey(out[i])===first){for(var j=0;j<i;j++)el.appendChild(out[j]);break}}
 /* Porte d'affichage : cartes fantômes jusqu'à la réponse du serveur (catalogue + stock) et aux images, puis tout apparaît d'un seul coup */
 var GATE={done:false,n:0,seen:{},t:0};
-function gateOpen(){if(GATE.done)return;GATE.done=true;clearTimeout(GATE.t);rerender();window.__gcReady=1;var v=document.querySelector(".view.on");if(v&&/^v-(home|cats)$/.test(v.id))gcFx(v)}
+function gateOpen(){if(GATE.done)return;GATE.done=true;clearTimeout(GATE.t);rerender();window.__gcReady=1;}
 function gateCheck(){if(!GATE.done&&!catLoading&&!GATE.n&&window.__stkOk&&window.__goneOk)gateOpen()}
 function gateAdd(html){var t=document.createElement("template");t.innerHTML=html;
   [].slice.call(t.content.querySelectorAll("img[src]"),0,8).forEach(function(i){var u=i.getAttribute("src");if(GATE.seen[u])return;GATE.seen[u]=1;GATE.n++;
@@ -9250,7 +9252,7 @@ function gateAdd(html){var t=document.createElement("template");t.innerHTML=html
   if(!GATE.t)GATE.t=setTimeout(gateOpen,3000);setTimeout(gateCheck,0)}
 function fill(sel,list){var el=$(sel);if(catLoading){if(el.querySelector(".card:not(.sk)"))return;el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}HOTON=(sel==="#g-cats"&&SORT==="pop"&&filter!=="c");var html=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>';
   if(!GATE.done){if(!el.querySelector(".card.sk"))el.innerHTML=skel(8);el.setAttribute("aria-busy","true");gateAdd(html);return}
-  el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";gcPatch(el,html);
+  var wasSk=!!el.querySelector(".card.sk");el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";gcPatch(el,html);if(wasSk&&el.closest(".view.on"))gcCards(el);
   [].forEach.call(el.querySelectorAll(".lg img"),function(i){if(i.complete&&i.naturalWidth>0)i.parentNode.classList.add("ok")})}
 function popList(){var l=P.filter(function(p){return p.k==="g"&&gShow(p)}),pp=l.filter(function(p){return p.pop>0}).sort(function(a,b){return a.pop-b.pop});return pp.length?pp:l.slice(0,14)}
 function nkey(x){var n=String(x&&x.vg?x.p.n:(x&&x.n)||"").replace(/^Carte cadeau\s*/i,"").trim().toLowerCase();return n}
@@ -9308,7 +9310,7 @@ function catSwap(){
   var C=$("#chips");if(!C)return;
   $$("button",C).forEach(function(b){b.classList.toggle("on",b.dataset.chip===filter)});
   var t=$("#catT");if(t)t.textContent=names[filter]||"Catégories";
-  renderCats.force=true;renderCats();go.fxk="cats"+filter;gcFx($("#g-cats"))}
+  renderCats.force=true;renderCats();go.fxk="cats"+filter;gcCards($("#g-cats"))}
 function renderCatsOld(){
   var q=$("#q").value.trim().toLowerCase();
   $("#catT").textContent=q?"Résultats pour “"+$("#q").value.trim()+"”":names[filter];
@@ -9338,6 +9340,23 @@ function gcFx(el){
   if(!el||!el.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
   if(el._fx)el._fx.cancel();
   el._fx=el.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.22,.8,.24,1)"});
+}
+/* produits : chaque cadre monte en fondu, son logo grandit légèrement ; joué une fois, images prêtes (350 ms au plus) */
+function gcCards(box){
+  if(!box||!box.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
+  (box._an||[]).forEach(function(a){a.cancel()});var an=box._an=[],imgs=[],n=0;
+  if(box.querySelector(".card.sk"))return;
+  [].forEach.call(box.querySelectorAll(".card"),function(c){
+    var r=c.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return;
+    var d=Math.min(n++,9)*40,o={duration:300,delay:d,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"},cv=c.querySelector(".cov"),im=c.querySelector(".cov .lg img");
+    an.push(c.animate([{offset:0,opacity:0,transform:"translateY(12px) scale(.97)"}],o));
+    if(cv)an.push(cv.animate([{offset:0,opacity:0,transform:"scale(.9)"}],o));
+    if(im){im.loading="eager";if(!im.complete)imgs.push(im)}
+  });
+  if(!imgs.length)return;
+  an.forEach(function(a){a.pause()});
+  var left=imgs.length,done=false,go=function(){if(done)return;done=true;clearTimeout(t);an.forEach(function(a){if(a.playState==="paused")a.play()})},t=setTimeout(go,350),one=function(){if(--left<1)go()};
+  imgs.forEach(function(i){i.addEventListener("load",one,{once:true});i.addEventListener("error",one,{once:true})});
 }
 var current="home";
 var prevV="home";
@@ -9372,7 +9391,7 @@ function go(v,noScroll){
   closeDr();syncDn(v);
   if(!noScroll)window.scrollTo({top:0,behavior:"instant"});
   var fxk=v==="cats"?v+filter:v;
-  if(fxk!==go.fxk&&go.fxk!==undefined&&/^(home|cats|cart|history)$/.test(v))gcFx(document.getElementById("v-"+v));
+  if(fxk!==go.fxk&&go.fxk!==undefined){if(v==="cats")gcCards($("#g-cats"));else if(/^(home|cart|history)$/.test(v))gcFx(document.getElementById("v-"+v))}
   go.fxk=fxk;
   try{history.replaceState(null,"","#"+v)}catch(e){}
 }
