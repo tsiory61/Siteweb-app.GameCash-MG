@@ -15955,5 +15955,23 @@ new MutationObserver(home).observe(document.body,{childList:true,subtree:true});
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<style id="gc-stable">
+html,body{overscroll-behavior-y:none!important}
+/* aucune animation d'entrée : plus de clignotement à l'actualisation ni au changement de menu */
+html body header,html body main,html body .wrap,html body .view,html body .bn,html body .bn button,html body .view .card,html body .view .row,html body .view .grid{animation:none!important}
+html body .view .card{opacity:1;transition:none!important}
+html body .view .card .lg img{transition:none!important}
+html body .card.sk .cov::after,html body .card.sk>i::after{animation:none!important;display:none}
+</style>
+<script id="gc-noptr">/* bloque le « tirer pour actualiser », sans gêner le défilement normal */
+(function(){var x=0,y=0;
+document.addEventListener("touchstart",function(e){var t=e.touches[0];x=t.clientX;y=t.clientY},{passive:true,capture:true});
+document.addEventListener("touchmove",function(e){
+ if(!e.cancelable||e.touches.length!==1)return;var t=e.touches[0],dx=t.clientX-x,dy=t.clientY-y;
+ if(dy<=0||Math.abs(dx)>dy)return;
+ if((window.pageYOffset||document.documentElement.scrollTop)>0)return;
+ for(var n=e.target;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){if(n.scrollTop>0)return}
+ e.preventDefault()},{passive:false})})();
+</script>
 </body>
 </html>
