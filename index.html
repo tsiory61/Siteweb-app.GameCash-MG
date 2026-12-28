@@ -9763,7 +9763,7 @@ function balPanel(onlyLow){
  if(!balNeeded())return"";
  var s=BAL.key===balKey()?BAL.st:"check";
  if(onlyLow&&s!=="low")return"";
- if(s==="check")return '<div class="panel kc bav"><span class="bai bs"><i class="bsp2"></i></span><div class="bat"><b>Vérification de la disponibilité…</b><small>Nous vérifions que la livraison automatique de votre commande est possible.</small></div></div>';
+ if(s==="check")return '<div class="panel kc bav"><span class="bai bs"><i class="bsp2"></i></span><div class="bat"><b>Vérification de la disponibilité…</b><small>Contrôle automatique de la disponibilité de votre commande.</small></div></div>';
  if(s==="low")return '<div class="panel kc bav blow" role="alert"><span class="bai"><svg><use href="#i-clock"/></svg></span><div class="bat"><b>Paiement momentanément indisponible</b><small>'+esc(BAL_BODY)+'</small><div class="bac"><button type="button" class="btn sec" data-balre="1"><span>Vérifier à nouveau</span></button><a class="btn sec" href="'+supUrl("Bonjour, je ne peux pas payer ma commande pour le moment (paiement indisponible). Pouvez-vous m’aider ?")+'" target="_blank" rel="noopener"><span>Contacter l’admin</span></a></div></div></div>';
  return '<div class="panel kc bav bok"><span class="bai"><svg><use href="#i-check"/></svg></span><div class="bat"><b>Livraison automatique disponible</b><small>Votre recharge sera envoyée dès réception du paiement.</small></div></div>'}
 function payBtn(){var d=gpBlock();return '<button class="btn kcta'+(d?' gpd2':'')+'" id="order"'+(d?' disabled aria-disabled="true"':'')+'><svg><use href="#i-lock"/></svg><span>Payer · '+ar(calc().t)+"</span></button>"}
@@ -10135,7 +10135,7 @@ var oid=null,oTick=null;
 var DLY_MIN=5,oHelp=false;
 function dvSafe(n){return n&&!/solde|balance|wallet|shop2|fournisseur|supplier|insuffis|cr[ée]dit/i.test(n)?n:""}
 function dvLate(o){var k=o.st||"pending";if(k!=="accepted")return false;var d=o.dv&&o.dv.state;if(d==="delivered"||d==="manual")return false;var t=o.va||o.ts||0;return !!t&&Date.now()-t>=DLY_MIN*60000}
-function dlyBox(o){if(!dvLate(o))return"";return '<div class="pwb dly"><span class="pwi"><svg><use href="#i-clock"/></svg></span><div><b>Votre recharge prend plus de '+DLY_MIN+' minutes</b><small>Contactez l’admin avec votre numéro de commande : il vérifie et finalise votre recharge.</small></div></div><a class="btn full dlyb" href="'+supUrl("Bonjour, ma commande "+o.id+" prend plus de "+DLY_MIN+" minutes. Pouvez-vous vérifier ma recharge ?")+'" target="_blank" rel="noopener"><span>Contacter l’admin</span></a>'}
+function dlyBox(o){if(!dvLate(o))return"";return '<div class="pwb dly"><span class="pwi"><svg><use href="#i-clock"/></svg></span><div><b>Votre recharge prend plus de '+DLY_MIN+' minutes</b><small>Contactez l’admin avec votre numéro de commande : il contrôlera le problème.</small></div></div><a class="btn full dlyb" href="'+supUrl("Bonjour, ma commande "+o.id+" prend plus de "+DLY_MIN+" minutes. Pouvez-vous vérifier ma recharge ?")+'" target="_blank" rel="noopener"><span>Contacter l’admin</span></a>'}
 function helpBox(){return '<div class="hlp"><b>Pourquoi ma recharge n’est pas encore arrivée ?</b><ul><li>Après le paiement, la recharge est envoyée automatiquement. Cela prend en général quelques instants.</li><li>Votre commande reste en cours de livraison : elle n’est <u>jamais refusée</u> pour un retard.</li><li>Si votre recharge prend plus de '+DLY_MIN+' minutes, contactez l’admin avec votre numéro de commande.</li></ul><a class="hlw" href="'+supUrl("Bonjour, j’ai une question sur ma commande "+(oid||"")+".")+'" target="_blank" rel="noopener">Contacter l’admin</a></div>'}
 document.addEventListener("click",function(e){var q=e.target.closest&&e.target.closest("[data-hq]");if(!q)return;oHelp=!oHelp;if(current==="order")renderOrder(true)});
 
@@ -10143,7 +10143,7 @@ function pad2(n){return n<10?"0"+n:""+n}
 function hm(t){var d=new Date(t);return pad2(d.getHours())+":"+pad2(d.getMinutes())}
 function openOrder(id){oid=id;go("order")}
 /* ===== Détails de commande : aide dans le « ? », bouton d’action seul ===== */
-function o3Help(o,msg,late){return '<div class="o3h" role="note"><b class="o3ht">Où en est ma commande ?</b><p>'+esc(msg)+'</p><ol class="o3hs"><li><b>Commande passée</b><span>Nous avons bien reçu votre demande.</span></li><li><b>Paiement envoyé</b><span>Votre paiement mobile a bien été reçu.</span></li><li><b>Vérification</b><span>Nous confirmons le paiement : la commande est acceptée ou refusée, en général en quelques instants.</span></li><li><b>Livrée</b><span>Vous êtes prévenu dans vos notifications.</span></li></ol><small class="o3hn">Un simple retard n’annule jamais une commande payée.'+(late?' Votre recharge dépasse '+DLY_MIN+' minutes : contactez l’admin avec votre numéro de commande, il la vérifie et la finalise.':'')+'</small><a class="o3w" href="'+supUrl("Bonjour, j’ai une question sur ma commande "+o.id+".")+'" target="_blank" rel="noopener">Contacter l’admin</a></div>'}
+function o3Help(o,msg,late){return '<div class="o3h" role="note"><b class="o3ht">Où en est ma commande ?</b><p>'+esc(msg)+'</p><ol class="o3hs"><li><b>Commande passée</b><span>Votre commande est enregistrée.</span></li><li><b>Paiement envoyé</b><span>Votre paiement mobile est détecté automatiquement.</span></li><li><b>Vérification</b><span>Le paiement est contrôlé automatiquement : la commande est aussitôt acceptée ou refusée.</span></li><li><b>Livrée</b><span>La recharge part automatiquement et une notification vous prévient.</span></li></ol><small class="o3hn">Tout est automatique. L’admin n’intervient qu’en cas d’erreur ou de retard anormal.'+(late?' Votre recharge dépasse '+DLY_MIN+' minutes : contactez l’admin avec votre numéro de commande, il contrôlera le problème.':'')+'</small><a class="o3w" href="'+supUrl("Bonjour, j’ai une question sur ma commande "+o.id+".")+'" target="_blank" rel="noopener">Contacter l’admin</a></div>'}
 function o3Act(o,q){
  if(q==="unpaid"&&(o.st||"pending")==="pending"&&o.pu&&!isExp(o))return '<a class="btn full o3b" href="'+esc(o.pu)+'"><span>Payer maintenant</span></a>';
  if(q==="expired")return '<button type="button" class="btn full o3b" data-go="cats"><span>Commander à nouveau</span></button>';
@@ -10187,7 +10187,7 @@ function renderOrder(quiet){
     if(st[0]>=2)L.push(["Vérification","ok",fdt(o.va||o.pa),"Paiement vérifié."]);
     else if(rejV)L.push(["Refusée","rj",fdt(o.ua),"Commande refusée."]);
     else if(sent&&PQ==="check")L.push(["Vérification","on","À vérifier","Le montant reçu diffère de votre commande. Contactez le Support avec votre numéro de commande."]);
-    else if(sent)L.push(["Vérification","on","En cours","Nous vérifions votre paiement, en général en quelques instants."]);
+    else if(sent)L.push(["Vérification","on","En cours","Contrôle automatique du paiement en cours."]);
     else L.push(["Vérification","off","","Démarre dès que le paiement est envoyé."]);
     /* 4 · Livrée : reste grise tant que la commande n’est pas validée, jamais rouge */
     if(done){var dn=DVL.filter(function(l){return l.state==="done"}).length;L.push(["Livrée","ok",fdt(o.dl),(DVL.length>1&&dn?dn+"/"+DVL.length+" articles livrés. ":"")+(hasId?"Recharge livrée sur votre ID joueur.":"Votre commande a été livrée.")])}
@@ -11177,7 +11177,7 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
 /* ===== Supabase : catalogue, réglages, profil synchronisé, temps réel ===== */
 function payNow(o){if((o.st||"pending")!=="pending"||!o.pu||isExp(o))return"";return '<a class="btn full" href="'+esc(o.pu)+'" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:12px 0"><span>Payer maintenant</span></a>'}
 /* ===== v5 : états de paiement (plus jamais de « vérification » quand rien n’a été payé) ===== */
-function pwText(q){var T={unpaid:["En attente de paiement","Finalisez votre paiement pour que votre commande soit traitée automatiquement. Si vous venez de payer, patientez quelques secondes."],expired:["Paiement expiré","Le délai de 15 minutes est dépassé et aucun paiement n’a été reçu. La livraison a donc été refusée : vous pouvez repasser commande."],verify:["Vérification du paiement","Nous vérifions votre paiement. Cela peut prendre quelques minutes."],check:["Paiement à vérifier","Le montant reçu ne correspond pas à votre commande. Contactez le Support avec votre numéro de commande."]};return T[q]||T.unpaid}
+function pwText(q){var T={unpaid:["En attente de paiement","Finalisez votre paiement pour que votre commande soit traitée automatiquement. Si vous venez de payer, patientez quelques secondes."],expired:["Paiement expiré","Le délai de 15 minutes est dépassé et aucun paiement n’a été reçu. La livraison a donc été refusée : vous pouvez repasser commande."],verify:["Vérification du paiement","Contrôle automatique en cours. Cela peut prendre quelques minutes."],check:["Paiement à vérifier","Le montant reçu ne correspond pas à votre commande. Contactez le Support avec votre numéro de commande."]};return T[q]||T.unpaid}
 function payChip(q){var m={paid:["ok","Payé"],refused:["rj","Refusé"],expired:["rj","Expiré"],verify:["wt","Vérification"],check:["wt","À vérifier"],unpaid:["wt","En attente"]}[q]||["wt","En attente"];return '<span class="chip '+m[0]+'">'+m[1]+'</span>'}
 function supUrl(txt){return "https://wa.me/261385795039?text="+encodeURIComponent(txt)}
 function payBox(o,q){var T=pwText(q),ic=function(n){return '<span class="pwi"><svg><use href="#i-'+n+'"/></svg></span>'};
@@ -14135,7 +14135,7 @@ function ordHtml(m,i){var o=m.order;if(!o||typeof o!=="object"||!Array.isArray(o
  o.lines.forEach(function(l){h+='<div class="aior"><span>'+esc(l.name)+' ×'+(+l.qty||1)+'</span><b>'+aar(l.total)+'</b></div>'});
  if(o.discount>0)h+='<div class="aior"><span>Remise'+(o.promo?' ('+esc(o.promo)+')':'')+'</span><b>−'+aar(o.discount)+'</b></div>';
  h+='<div class="aior"><span>Frais de paiement</span><b>'+aar(o.fee)+'</b></div><div class="aior tot"><span>Total à payer</span><b>'+aar(o.chg||o.total)+'</b></div>';
- if(o.manual&&live)h+='<p class="aion">Ce pack est livré par notre équipe après le paiement (un peu plus long).</p>';
+ if(o.manual&&live)h+='<p class="aion">La livraison de ce pack prend un peu plus de temps après le paiement.</p>';
  if(live){if(o.promo&&o.discount>0)h+='<div class="aios ok">✓ Code '+esc(o.promo)+' appliqué</div>';else if(o.pnote)h+='<div class="aios er">'+esc(o.pnote)+'</div>';
   if(!o.promo||!(o.discount>0)){h+=o.pop?'<div class="aipr"><input type="text" class="aiprI" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code promo" value="'+esc(o.pv||"")+'" aria-label="Code promo"><button type="button" data-oa="promoGo">Appliquer</button></div>':'<button type="button" class="aiprb" data-oa="promo">J’ai un code promo</button>'}
   h+='<div class="aioa"><button type="button" data-oa="no">Annuler</button><button type="button" class="go" data-oa="ok">Confirmer et payer</button></div><p class="aion">Paiement sécurisé Five One Pay (MVola, Orange Money, Airtel Money). Vérifiez le pseudo et le total avant de confirmer.</p>'}
@@ -14422,7 +14422,7 @@ render(false);
   var p=payState(o);return p==="verify"?"verify":p==="check"?"check":p==="expired"?"expired":"unpaid"}
  var TX={
   unpaid:["wa","Paiement en attente","Finalisez le paiement pour lancer votre commande.","#i-card"],
-  verify:["in","Paiement reçu","Nous vérifions votre paiement. Cela prend quelques instants.","#i-shield"],
+  verify:["in","Paiement reçu","Contrôle automatique en cours. Cela prend quelques instants.","#i-shield"],
   check:["wa","Paiement à vérifier","Un point reste à contrôler. Contactez le Support avec votre numéro de commande.","#i-help"],
   expired:["er","Commande expirée","Paiement non reçu en 15 minutes : la livraison est refusée. Vous pouvez recommander.","#i-clock"],
   accepted:["in","Commande acceptée","Votre commande est confirmée et en cours de traitement.","#i-check"],
@@ -16078,12 +16078,12 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){
   if(!e.isIntersecting)return;var c=e.target;io.unobserve(c);
   clearTimeout(t);t=setTimeout(function(){n=0},120);
   c.classList.remove("gcw","rv","in");
-  c.animate([{opacity:0,transform:"translateY(14px) scale(.98)"},{opacity:1,transform:"none"}],{duration:420,delay:Math.min(n++,7)*60,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
+  c.animate([{opacity:0,transform:"translateY(26px) scale(.95)"},{opacity:1,transform:"none"}],{duration:460,delay:Math.min(n++,7)*60,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
 })},{threshold:.08});
 var navAt=-1e9;
 function scan(){[].forEach.call(document.querySelectorAll(SEL),function(c){
   if(done.has(c))return;done.add(c);var k=key(c);
-  if(!c.closest("#gBox")||seen.has(k)||performance.now()-navAt>1500){seen.add(k);c.classList.remove("rv");return}
+  if(!c.closest("#gBox")||seen.has(k)){seen.add(k);c.classList.remove("rv");return}
   seen.add(k);c.classList.add("gcw");io.observe(c)})}
 /* nouvelle catégorie ou nouveau jeu : l'effet rejoue */
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-game]")){navAt=performance.now();seen.clear();done=new WeakSet()}},true);
@@ -16112,24 +16112,26 @@ html body #v-home .row>.card .cb .go,html body #v-home .row>.card .gt2 .go{width
 html body #v-home .row>.card.sk>.cov,html body #g-cats>.card.sk>.cov{border-radius:12px}
 </style>
 <script id="gc-home-swipe">
-/* Accueil : un produit qui revient à l'écran (glissement ou défilement) apparaît doucement */
+/* Accueil : à chaque arrivée, les produits apparaissent une seule fois, l'un après l'autre */
 (function(){
-if(!("IntersectionObserver" in window)||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-var out=new WeakSet(),quiet=0,home=document.getElementById("v-home"),was=home.classList.contains("on");
-new MutationObserver(function(){var on=home.classList.contains("on");if(on&&!was)quiet=performance.now()+600;was=on}).observe(home,{attributes:true,attributeFilter:["class"]});
-var io=new IntersectionObserver(function(es){es.forEach(function(e){
-  var c=e.target;
-  if(!e.isIntersecting){if(c.offsetParent)out.add(c);return}
-  if(!out.has(c)||e.intersectionRatio<.06)return;
-  out.delete(c);
-  if(performance.now()<quiet)return;
-  c.animate([{opacity:.4,transform:"translateY(10px) scale(.96)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.22,.8,.24,1)"});
-})},{threshold:[0,.08]});
-["r-g","r-c"].forEach(function(id){
-  var row=document.getElementById(id);if(!row)return;
-  function scan(){[].forEach.call(row.querySelectorAll(".card:not(.sk)"),function(c){io.observe(c)})}
-  new MutationObserver(scan).observe(row,{childList:true});scan();
-});
+var home=document.getElementById("v-home");
+if(!home||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+var was=false,done=new Set();
+function key(c){return c.parentNode.id+"|"+c.textContent.slice(0,60)}
+function run(){
+  var on=home.classList.contains("on");
+  if(on&&!was)done.clear();
+  was=on;if(!on)return;
+  var n=0;
+  ["r-g","r-c"].forEach(function(id){
+    [].forEach.call(document.querySelectorAll("#"+id+" .card:not(.sk)"),function(c){
+      var k=key(c);if(done.has(k))return;done.add(k);
+      c.animate([{opacity:0,transform:"translateY(14px) scale(.97)"},{opacity:1,transform:"none"}],{duration:380,delay:Math.min(n++,6)*50,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
+    });
+  });
+}
+new MutationObserver(run).observe(home,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});
+run();
 })();
 </script>
 <style id="gc-usd">html body #gBox .pg.gxg .pt.gxt>.gxu{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}</style>
