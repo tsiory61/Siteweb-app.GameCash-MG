@@ -9200,11 +9200,11 @@ function cov(p,small){
 var HOTON=false;
 function gcard(p,gift,gi){
   var so=gi!=null?catOut(p,gi):prodOut(p);
-  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(HOTON&&!gift&&(p.hot||p.pop>0)&&p.k==="g"&&!so?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
+  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(HOTON&&!so&&isPop(gi!=null?{vg:1,p:p,gi:gi}:p)?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
 }
 function card(p){if(p.k==="g"||p.cats)return gcard(p);
   var pr=p.k==="c"?'<small>à partir de '+eur(10)+'</small>':'<div class="pr"><b>'+eur(p.p)+'</b>'+(p.o?'<s>'+eur(p.o)+'</s>':'')+'</div>';
-  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
+  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+(HOTON&&!prodOut(p)&&isPop(p)?'<span class="hotb">Populaire</span>':"")+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
 }
 function isCardCat(n){n=String(n);return /\bcards?\b|\bvouchers?\b|\bgift\b|carte\s*cadeau/i.test(n)&&!/direct\s*top\s*-?up/i.test(n)}
 /* catégorie « carte / code » : nom reconnu OU catégorie sans champ joueur chez le fournisseur (reqs vide) => aucun ID, livraison d'un code */
@@ -9254,7 +9254,7 @@ function gateAdd(html){var t=document.createElement("template");t.innerHTML=html
   [].slice.call(t.content.querySelectorAll("img[src]"),0,8).forEach(function(i){var u=i.getAttribute("src");if(GATE.seen[u])return;GATE.seen[u]=1;GATE.n++;
     var im=new Image(),end=function(){if(!end.x){end.x=1;GATE.n--;gateCheck()}};im.referrerPolicy="no-referrer";im.onload=im.onerror=end;im.src=u});
   if(!GATE.t)GATE.t=setTimeout(gateOpen,8000);setTimeout(gateCheck,0)}
-function fill(sel,list){var el=$(sel);if(catLoading){if(el.querySelector(".card:not(.sk)"))return;el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}HOTON=(sel==="#g-cats"&&SORT==="pop"&&filter!=="c");var html=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>';
+function fill(sel,list){var el=$(sel);if(catLoading){if(el.querySelector(".card:not(.sk)"))return;el.setAttribute("aria-busy","true");el.innerHTML=skel(8);return}HOTON=(sel==="#g-cats"&&SORT==="pop");var html=list.length?list.map(function(x){return x&&x.sep?'<div class="hotsep" aria-hidden="true"></div>':x&&x.vg?vcard(x.p,x.gi):card(x)}).join(""):'<div class="empty" style="grid-column:1/-1"><big><svg><use href="#i-search"/></svg></big>Aucun produit ne correspond à votre recherche. Essayez un autre mot-clé.</div>';
   if(!GATE.done){if(!el.querySelector(".card.sk"))el.innerHTML=skel(8);el.setAttribute("aria-busy","true");gateAdd(html);return}
   var wasSk=!!el.querySelector(".card.sk");el.removeAttribute("aria-busy");el.classList.toggle("na",el.dataset.f==="1");el.dataset.f="1";gcPatch(el,html);if(wasSk&&el.closest(".view.on"))gcCards(el);
   [].forEach.call(el.querySelectorAll(".lg img"),function(i){if(i.complete&&i.naturalWidth>0)i.parentNode.classList.add("ok")})}
@@ -9272,7 +9272,7 @@ var SORT="all";
 function isPop(x){var r=sRank(x),p=sObj(x);return p.k==="c"||x.vg?r<20:r<999}
 function sObj(x){return x&&x.vg?x.p:x}
 function sOut(x){return x.vg?catOut(x.p,x.gi):prodOut(x)}
-function sPrice(x){var p=sObj(x);if(!x.vg)return p.cats||p.k==="g"?gmin(p):p.p;var m=1e9;gcats(p)[x.gi][1].forEach(function(i){if(i[1]<m)m=i[1]});return m}
+function sPrice(x){var p=sObj(x);if(!x.vg&&!p.cats&&p.k!=="g")return p.p;var m=1e9;gcats(p).forEach(function(c,ci){if(x.vg?ci!==x.gi:(p.k==="g"&&isCardCi(p,ci)))return;c[1].forEach(function(it,ii){if(!goneIt(p.id,ci,ii)&&!OUT[p.id+"-"+ci+"-"+ii]&&it[1]<m)m=it[1]})});return m}
 function sRank(x){var p=sObj(x);if(p.k==="c"||x.vg){var i=CARDTOP.indexOf(p.id);return i<0?999:i}if(p.pop>0)return +p.pop;var j=GAMETOP.indexOf(p.id);return j>-1?20+j:p.hot?500:999}
 function sortList(l,mode){return l.slice().sort(function(a,b){
   var o=sOut(a)-sOut(b);if(o)return o; /* épuisés toujours à la fin */
@@ -9298,7 +9298,6 @@ function renderCats(){
   if(filter==="c"||filter==="all"||q)list=list.concat(giftGames().filter(function(x){return filter==="all"&&!q?false:(!q||("carte cadeau "+x.p.n).toLowerCase().indexOf(q)>-1)}));
   if(q){C.className="chips";C.innerHTML=""}
   else{C.className="chips ct";C.innerHTML=[].concat(CATM.map(function(c){return [c[0],c[1],c[2],cntK(c[0])]})).map(function(c){return '<button data-chip="'+c[0]+'" class="'+(c[0]===filter?"on":"")+'"><svg><use href="#i-'+c[2]+'"/></svg>'+c[1]+'<em>'+c[3]+'</em></button>'}).join("")}
-  if(!q&&SORT==="pop")list=list.filter(isPop);
   list=sortList(list,SORT);
   if(!q&&filter==="g"&&SORT==="all"){var hh=list.filter(function(p){return sRank(p)<999&&!prodOut(p)}),rr=list.filter(function(p){return hh.indexOf(p)<0});list=hh.length&&rr.length?hh.concat([{sep:1}],rr):list}
   var sel=$("#sortSel");if(sel)sel.value=SORT;
