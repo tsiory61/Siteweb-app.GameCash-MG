@@ -9218,7 +9218,12 @@ var CARDTOP=["s2063","ps","st","s2008","s1040","xb","nt","s2092","s2007","s2074"
 /* toute carte cadeau active (y compris les nouveautés Shop2Topup) est affichée ; les plus demandées restent en tête. Un jeu sans recharge directe va dans « Cartes cadeaux ». */
 /* Cartes cadeaux retenues : les plus connues et utiles. Un produit ajouté à la main par l'admin reste affiché. */
 var CARDKEEP="ps st s2063 s2008 s1040 xb nt s2092 s2007 s2074 mc s2062 epic bz ea s2066 dc tg tw s2390 s2000 s2076 s1997 s2060 s2398 s2064".split(" ");
+/* ajout : autres cartes connues */
+CARDKEEP=CARDKEEP.concat("s2399 s2057 s2388 s2041 s1874 s1495 s2069 s2068 s2110 s2002 s1999 s2083 s2003 ub ab s2100 s2154 s2281 s2402 s2059 s2397 s2406 s2404 s2403 s2391".split(" "));
 var GAMEKEEP="ff pb ml cdm rb bs hk gi lol s1045 s194 s195 s193 s269 s261 fcm aov bp8 abo s1044 s239 s1956 s1951 s1940 s296 s305 s293 s278 s280 ud s320 s237 s1953 s1939 yl as9 s1492 aoe s267 s283 s285".split(" ");
+GAMEKEEP=GAMEKEEP.concat("s271 s270 s274 s273 s284 s301 s307 s325 s327 s1043 s1938 s1948 s1954 s1955 s1957 s1958 s1967 s309 s262 s288 s299".split(" "));
+/* jeux très connus, pour le tri « Populaire » (le rang donné par l'admin passe avant) */
+var GAMETOP="ff pb ml cdm rb gi s261 bs hk lol s1045 s269 s1043 fcm s193 s194 s195 s293 s239 s1956 s1951 bp8".split(" ");
 function gameKeep(p){return GAMEKEEP.indexOf(p.id)>-1||!/^(s\d+|ace|afk|aom|pg3|ym)$/.test(p.id)}
 function gShow(p){return gameKeep(p)&&gDirect(p)}
 function cardKeep(p){return CARDKEEP.indexOf(p.id)>-1||!/^(s\d+|ne|ab|ub)$/.test(p.id)}
@@ -9264,11 +9269,11 @@ var CATM=[["g","Direct top up","pad","Recharge directe : Free Fire, PUBG, Mobile
 function cntK(k){return P.filter(function(p){return p.k===k&&(k==="g"?gShow(p):cardOk(p))}).length+(k==="c"?giftGames().length:0)}
 /* ===== Trier par ===== */
 var SORT="all";
-function isPop(x){var r=sRank(x),p=sObj(x);return p.k==="c"||x.vg?r<10:r<999}
+function isPop(x){var r=sRank(x),p=sObj(x);return p.k==="c"||x.vg?r<20:r<999}
 function sObj(x){return x&&x.vg?x.p:x}
 function sOut(x){return x.vg?catOut(x.p,x.gi):prodOut(x)}
 function sPrice(x){var p=sObj(x);if(!x.vg)return p.cats||p.k==="g"?gmin(p):p.p;var m=1e9;gcats(p)[x.gi][1].forEach(function(i){if(i[1]<m)m=i[1]});return m}
-function sRank(x){var p=sObj(x);if(p.k==="c"||x.vg){var i=CARDTOP.indexOf(p.id);return i<0?999:i}return p.pop>0?+p.pop:p.hot?500:999}
+function sRank(x){var p=sObj(x);if(p.k==="c"||x.vg){var i=CARDTOP.indexOf(p.id);return i<0?999:i}if(p.pop>0)return +p.pop;var j=GAMETOP.indexOf(p.id);return j>-1?20+j:p.hot?500:999}
 function sortList(l,mode){return l.slice().sort(function(a,b){
   var o=sOut(a)-sOut(b);if(o)return o; /* épuisés toujours à la fin */
   var d=mode==="pop"||mode==="all"?sRank(a)-sRank(b):mode==="pa"?sPrice(a)-sPrice(b):mode==="pd"?sPrice(b)-sPrice(a):mode==="za"?alpha(b,a):0;
@@ -10466,7 +10471,7 @@ function gcTitle(it,eur,isCard){
   return '<h4>'+esc(it[0]===eur(it[1])?"Carte "+it[1]+" €":it[0])+'</h4>'
 }
 /* prix en dollars : uniquement pour Direct top up (jamais pour les cartes cadeaux) */
-function gxUsd(v){var s=usdp(v);if(!s)return "";return '<div class="gxu"><span>$'+esc(s.replace("$",""))+'</span></div>'}
+function gxUsd(v){var s=usdp(v);if(!s)return "";return '<div class="gxu"><span>≈'+esc(s)+'</span></div>'}
 function renderGame(keep){
   if(!SVC_ON){var sb0=$("#gBox");if(sb0)sb0.innerHTML=svcHtml();return}
   if(catLoading){var gb0=$("#gBox");if(gb0)gb0.innerHTML='<div class="gsk0" aria-hidden="true"><i class="gsk0b"></i><i class="gsk0t"></i></div><div class="pg" aria-busy="true" aria-label="Chargement">'+pskel(6)+'</div>';return}
@@ -11309,6 +11314,7 @@ if(sb){
    .subscribe();
   sb.channel("gc-ord-del").on("postgres_changes",{event:"DELETE",schema:"public",table:"orders"},function(p){var id=p&&p.old&&p.old.id;if(!id)return;var n0=orders.length;orders=orders.filter(function(o){return !(o.id===id&&o.tk)});if(orders.length!==n0)oRefresh()}).subscribe();
   document.addEventListener("visibilitychange",function(){if(!document.hidden){loadSettings();loadCatalog();loadStock();syncSb();syncPay()}});
+  setInterval(function(){if(!document.hidden)loadSettings()},60000);
   window.addEventListener("online",function(){loadSettings();loadCatalog();loadStock();syncSb();syncPay()})
 }
 
@@ -16127,5 +16133,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){
 });
 })();
 </script>
+<style id="gc-usd">html body #gBox .pg.gxg .pt.gxt>.gxu{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}</style>
 </body>
 </html>
