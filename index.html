@@ -4936,7 +4936,7 @@ html.gcpa #acct,html.gcpa #acct *{animation:none!important;transition:none!impor
 
 
 /* ===== Cloudflare Turnstile ===== */
-.tswb{margin:16px 0 4px}.tsw{position:relative;min-height:65px;display:flex;justify-content:center;align-items:center;border-radius:12px;overflow:hidden}.tsw::before{content:"Vérification de sécurité…";position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--mut);font-size:.8rem;font-weight:600;transition:opacity .25s ease;pointer-events:none}.tsw.rd::before{opacity:0}.tsw iframe{max-width:100%;border-radius:12px;opacity:0;transition:opacity .25s ease}.tsw.rd iframe{opacity:1}
+.tswb{margin:16px 0 4px}.tsw{position:relative;min-height:65px;display:flex;justify-content:center;align-items:center;border-radius:12px;overflow:hidden}.tsw::before{content:"Analyse de sécurité, veuillez patienter...";padding:0 12px 0 46px;text-align:center;position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--mut);font-size:.8rem;font-weight:600;transition:opacity .25s ease;pointer-events:none}.tsw.rd::before{opacity:0}.tsw iframe{max-width:100%;border-radius:12px;opacity:0;transition:opacity .25s ease}.tsw.rd iframe{opacity:1}
 .tse{display:block;min-height:0;margin-top:6px;color:#ff3b5c;font-size:.76rem;font-weight:600;text-align:center}
 .aerr{display:block;margin:8px 0;color:#ff3b5c;font-size:.8rem;font-weight:600;text-align:center}.aerr:empty{display:none}:root[data-theme="dark"] .aerr{color:#ff7a92}.tse:empty{display:none}
 @keyframes tsin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -5081,7 +5081,7 @@ button:active,.btn:active,.bn button:active,.ib:active{transform:scale(.96)}
 @media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,50,120,.14)}}
 .wrap{animation:gcFade .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes gcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-img{content-visibility:auto}
+img{content-visibility:visible}
 .row,.grid{contain:layout style}
 /* Chat : petit cadre, bien placé */
 .scw{left:auto!important;right:12px!important;width:min(318px,calc(100vw - 24px))!important;height:min(430px,calc(100dvh - 190px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)))!important;border-radius:20px;box-shadow:0 18px 48px rgba(15,23,42,.28);animation:gcPop .32s cubic-bezier(.2,.9,.3,1.05) both!important}
@@ -8805,42 +8805,6 @@ window.gcIdent=function(u){try{if(!window.posthog)return;if(u&&u.id){posthog.ide
 window.gcAdminFlag=function(ok){try{if(window.posthog){posthog.register({is_admin:!!ok});if(ok&&posthog.stopSessionRecording)posthog.stopSessionRecording()}}catch(e){}};
 </script>
 <script id="gc-pwa">
-/* Bannière « Installer GameCash MG » : Android/Chrome = vraie fenêtre d'installation du navigateur (comme « Raccourci / Installer »), iPhone = guide « Sur l'écran d'accueil ». */
-(function(){try{
- var LOGO="https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png",KEY="gc_install_hide",bar=null,tm=null,shown=false,busy=false,guide=null;
- var standalone=function(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}};
- var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
- var iosSafari=ios&&!/crios|fxios|edgios|opios|instagram|fban|fbav|line\//i.test(navigator.userAgent);
- var hidden=function(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t<3*864e5}catch(e){return false}};
- var remember=function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}};
- var say=function(m,k){try{if(typeof toast==="function")toast(m,k)}catch(e){}};
- function hide(rem){clearTimeout(tm);if(rem)remember();if(!bar)return;var x=bar;bar=null;x.classList.remove("on");setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x)},300)}
- function closeGuide(){if(!guide)return;var g=guide;guide=null;g.classList.remove("on");setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g)},260)}
- function openGuide(){closeGuide();var g=document.createElement("div");g.className="gcig";g.setAttribute("role","dialog");g.setAttribute("aria-label","Installer GameCash MG");
-  g.innerHTML='<div class="gcig-b"></div><div class="gcig-s"><button type="button" class="gcig-x" aria-label="Fermer">\u00d7</button><img src="'+LOGO+'" alt="" width="56" height="56"><h3>Installer GameCash MG</h3><ol><li><span>1</span>Touchez le bouton <b>Partager</b> de Safari <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></li><li><span>2</span>Choisissez <b>« Sur l\u2019\u00e9cran d\u2019accueil »</b></li><li><span>3</span>Touchez <b>Ajouter</b></li></ol>'+(iosSafari?'':'<p>Ouvrez d\u2019abord ce site dans <b>Safari</b> pour pouvoir l\u2019installer.</p>')+'</div>';
-  document.body.appendChild(g);guide=g;requestAnimationFrame(function(){requestAnimationFrame(function(){if(guide)guide.classList.add("on")})});
-  g.addEventListener("click",function(e){if(e.target.classList.contains("gcig-b")||e.target.closest(".gcig-x"))closeGuide()})}
- function canShow(){return !shown&&!bar&&!standalone()&&!hidden()&&(!!window.__gcDef||ios)}
- function show(){if(!canShow())return;shown=true;
-  bar=document.createElement("div");bar.className="gcib";bar.setAttribute("role","dialog");bar.setAttribute("aria-label","Installer GameCash MG");
-  bar.innerHTML='<img src="'+LOGO+'" alt="" width="52" height="52" decoding="async"><div class="gcib-t"><b>Installer GameCash MG</b><small>'+location.host+'</small></div><button type="button" class="gcib-b">Installer</button>';
-  document.body.appendChild(bar);requestAnimationFrame(function(){requestAnimationFrame(function(){if(bar)bar.classList.add("on")})});
-  var y0=null,x0=null,dy=0,dx=0,mv=false;
-  bar.addEventListener("touchstart",function(e){var t=e.touches[0];y0=t.clientY;x0=t.clientX;dy=0;dx=0;mv=false},{passive:true});
-  bar.addEventListener("touchmove",function(e){if(y0===null||!bar)return;var t=e.touches[0];dy=t.clientY-y0;dx=t.clientX-x0;if(!mv&&Math.abs(dy)<6&&Math.abs(dx)<6)return;mv=true;bar.classList.add("drag");bar.style.transform="translate3d("+(Math.abs(dx)>Math.abs(dy)?dx:0)+"px,"+Math.min(0,dy)+"px,0)";bar.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx)/260,-dy/120)))},{passive:true});
-  bar.addEventListener("touchend",function(){if(y0===null||!bar)return;y0=null;var b=bar;b.classList.remove("drag");if(dy<-28||Math.abs(dx)>80){b.style.transform="";b.style.opacity="";hide(true)}else{b.style.transform="";b.style.opacity=""}},{passive:true});
-  bar.addEventListener("touchcancel",function(){y0=null;if(bar){bar.classList.remove("drag");bar.style.transform="";bar.style.opacity=""}},{passive:true});
-  bar.querySelector(".gcib-b").addEventListener("click",function(){
-   if(busy)return;var d=window.__gcDef;
-   if(d){busy=true;window.__gcDef=null;hide(false);
-    try{d.prompt();Promise.resolve(d.userChoice).then(function(c){busy=false;if(c&&c.outcome==="accepted"){remember();try{if(window.gcTrack)gcTrack("pwa_install",{})}catch(e){}}else remember()}).catch(function(){busy=false})}catch(e){busy=false;remember()}}
-   else if(ios){hide(false);openGuide()}
-   else{hide(false)}});
-  tm=setTimeout(function(){hide(false)},20000)}
- window.addEventListener("gc-installable",function(){setTimeout(show,2000)});
- window.addEventListener("gc-installed",function(){hide(true);closeGuide();say("GameCash MG est install\u00e9 sur votre \u00e9cran d\u2019accueil")});
- window.addEventListener("load",function(){setTimeout(show,window.__gcDef?1500:3500)});
-}catch(e){}})();
 if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -9194,17 +9158,17 @@ var IC={ff:"bolt",ym:"sword",ud:"target",lol:"sword",bs:"target",hk:"sword",ne:"
 function ic(p){return '<svg><use href="#i-'+(IC[p.id]||IC[p.g]||(p.k==="c"?"gift":"pad"))+'"/></svg>'}
 var LGOK=window.__lgOk=window.__lgOk||{};
 function cov(p,small){
-  var lg=p.l?'<span class="lg'+(LGOK[p.l]?' ok':'')+'"><img referrerpolicy="no-referrer" src="'+esc(p.l)+'" alt="Logo '+esc(p.n)+'" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'ok\');window.__lgOk[this.dataset.src0]=1" data-src0="'+esc(p.l)+'" onerror="gcImgErr(this)"></span>':"";
+  var lg=p.l?'<span class="lg'+(LGOK[p.l]?' ok':'')+'"><img referrerpolicy="no-referrer" src="'+esc(p.l)+'" alt="Logo '+esc(p.n)+'" loading="eager" decoding="async" onload="this.parentNode.classList.add(\'ok\');window.__lgOk[this.dataset.src0]=1" data-src0="'+esc(p.l)+'" onerror="gcImgErr(this)"></span>':"";
   return '<div class="cov '+(p.k==="c"?"gc":"")+(p.l?" hl":"")+(p.k==="t"?" pkt":"")+'" style="background:'+(p.l?'var(--bd)':'linear-gradient(145deg,'+p.c[0]+','+p.c[1]+')')+'">'+lg+'<i>'+ic(p)+'</i><b>'+p.t+'</b></div>';
 }
 var HOTON=false;
 function gcard(p,gift,gi){
   var so=gi!=null?catOut(p,gi):prodOut(p);
-  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+(HOTON&&!so&&isPop(gi!=null?{vg:1,p:p,gi:gi}:p)?'<span class="hotb">Populaire</span>':"")+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
+  return '<article class="card gm'+(so?" so":"")+'"'+(so?' aria-disabled="true"':' data-game="'+p.id+'" tabindex="0" role="button" aria-label="Ouvrir '+esc(p.n)+'"')+'>'+((window.gcNewB&&gcNewB(p.id))||(HOTON&&!so&&isPop(gi!=null?{vg:1,p:p,gi:gi}:p)?'<span class="hotb">Populaire</span>':""))+cov(p)+'<div class="cb"><div class="ct2"><h4>'+esc(p.n)+'</h4></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></article>';
 }
 function card(p){if(p.k==="g"||p.cats)return gcard(p);
   var pr=p.k==="c"?'<small>à partir de '+eur(10)+'</small>':'<div class="pr"><b>'+eur(p.p)+'</b>'+(p.o?'<s>'+eur(p.o)+'</s>':'')+'</div>';
-  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+(HOTON&&!prodOut(p)&&isPop(p)?'<span class="hotb">Populaire</span>':"")+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
+  return '<article class="card"'+(p.k==="c"?' data-add="'+p.id+'" style="cursor:pointer"':'')+'>'+((window.gcNewB&&gcNewB(p.id))||(HOTON&&!prodOut(p)&&isPop(p)?'<span class="hotb">Populaire</span>':""))+cov(p)+'<h4>'+esc(p.n)+'</h4>'+pr+'<div class="bt"><span class="chip">'+p.pl+'</span><button class="add" data-add="'+p.id+'" aria-label="Ajouter '+esc(p.n)+' au panier"><svg><use href="#i-plus"/></svg></button></div></article>';
 }
 function isCardCat(n){n=String(n);return /\bcards?\b|\bvouchers?\b|\bgift\b|carte\s*cadeau/i.test(n)&&!/direct\s*top\s*-?up/i.test(n)}
 /* catégorie « carte / code » : nom reconnu OU catégorie sans champ joueur chez le fournisseur (reqs vide) => aucun ID, livraison d'un code */
@@ -9298,6 +9262,7 @@ function renderCats(){
   if(filter==="c"||filter==="all"||q)list=list.concat(giftGames().filter(function(x){return filter==="all"&&!q?false:(!q||("carte cadeau "+x.p.n).toLowerCase().indexOf(q)>-1)}));
   if(q){C.className="chips";C.innerHTML=""}
   else{C.className="chips ct";C.innerHTML=[].concat(CATM.map(function(c){return [c[0],c[1],c[2],cntK(c[0])]})).map(function(c){return '<button data-chip="'+c[0]+'" class="'+(c[0]===filter?"on":"")+'"><svg><use href="#i-'+c[2]+'"/></svg>'+c[1]+'<em>'+c[3]+'</em></button>'}).join("")}
+  if(SORT==="pop")list=list.filter(function(x){return (x.vg||!prodOut(x))&&isPop(x)});
   list=sortList(list,SORT);
   if(!q&&filter==="g"&&SORT==="all"){var hh=list.filter(function(p){return sRank(p)<999&&!prodOut(p)}),rr=list.filter(function(p){return hh.indexOf(p)<0});list=hh.length&&rr.length?hh.concat([{sep:1}],rr):list}
   var sel=$("#sortSel");if(sel)sel.value=SORT;
@@ -9345,7 +9310,7 @@ function gcFx(el){
   el._fx=el.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.22,.8,.24,1)"});
 }
 /* produits : chaque cadre monte en fondu, son logo grandit légèrement ; joué une fois, images prêtes (350 ms au plus) */
-function gcCards(box){
+function gcCards(box){return;
   if(!box||!box.animate||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))return;
   (box._an||[]).forEach(function(a){a.cancel()});var an=box._an=[],imgs=[],n=0;
   if(box.querySelector(".card.sk"))return;
@@ -9999,7 +9964,7 @@ function oCard(o,ix){var L=oLabels(o),its=o.it||[],art=its.filter(function(x){re
   return '<article class="ho hy hc hv k'+L.k+((HFL[o.id]&&Date.now()-HFL[o.id]<2500)?" hfl":"")+'" data-oid="'+esc(o.id)+'" tabindex="0" role="button" aria-label="Voir la commande '+esc(o.id)+'"><div class="hv1"><div class="ot">'+th+'</div>'+
   '<div class="hvm"><b>'+esc(s0.g)+(more>0?'<em>+'+more+'</em>':'')+'</b>'+((s0.p||qt>1)?'<small>'+esc(s0.p)+(s0.p&&qt>1?' · ':'')+(qt>1?'×'+qt:'')+'</small>':'')+'</div><strong>'+ar(otm(o))+'</strong></div>'+
   '<div class="hv2"><div><small>Paiement</small><span class="hvs k'+L.ps[1]+'">'+esc(L.ps[0])+'</span></div><div><small>Livraison</small><span class="hvs k'+L.ds[1]+'">'+esc(L.ds[0])+'</span></div></div>'+
-  '<div class="hv3"><span>'+esc(dLbl(o))+'</span><span>'+esc(o.id)+'</span>'+(o.ai?'<em>Assistance IA</em>':'')+'<svg class="hcg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></article>'}
+  '<div class="hv3"><span>'+esc(dLbl(o))+'</span><span>'+esc(o.id)+'</span>'+(o.ai?'<em>Assistance IA</em>':'')+'<svg class="hcg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>'+(window.gcCd?gcCd(o):'')+'</article>'}
 gcLive("gc-ord",["orders"],function(){syncOrders();if(current==="order")renderOrder(true);if(current==="history"&&!(document.activeElement&&document.activeElement.id==="hQ"))renderHist(false)});
 /* ===== Reçu de commande en image (PNG) + QR code du site ===== */
 var GC_SITE="https://gamecash-mg.vercel.app/";
@@ -10137,7 +10102,7 @@ function dvSafe(n){return n&&!/solde|balance|wallet|shop2|fournisseur|supplier|i
 function dvLate(o){var k=o.st||"pending";if(k!=="accepted")return false;var d=o.dv&&o.dv.state;if(d==="delivered"||d==="manual")return false;var t=o.va||o.ts||0;return !!t&&Date.now()-t>=DLY_MIN*60000}
 function dlyBox(o){if(!dvLate(o))return"";return '<div class="pwb dly"><span class="pwi"><svg><use href="#i-clock"/></svg></span><div><b>Votre recharge prend plus de '+DLY_MIN+' minutes</b><small>Contactez l’admin avec votre numéro de commande : il contrôlera le problème.</small></div></div><a class="btn full dlyb" href="'+supUrl("Bonjour, ma commande "+o.id+" prend plus de "+DLY_MIN+" minutes. Pouvez-vous vérifier ma recharge ?")+'" target="_blank" rel="noopener"><span>Contacter l’admin</span></a>'}
 function helpBox(){return '<div class="hlp"><b>Pourquoi ma recharge n’est pas encore arrivée ?</b><ul><li>Après le paiement, la recharge est envoyée automatiquement. Cela prend en général quelques instants.</li><li>Votre commande reste en cours de livraison : elle n’est <u>jamais refusée</u> pour un retard.</li><li>Si votre recharge prend plus de '+DLY_MIN+' minutes, contactez l’admin avec votre numéro de commande.</li></ul><a class="hlw" href="'+supUrl("Bonjour, j’ai une question sur ma commande "+(oid||"")+".")+'" target="_blank" rel="noopener">Contacter l’admin</a></div>'}
-document.addEventListener("click",function(e){var q=e.target.closest&&e.target.closest("[data-hq]");if(!q)return;oHelp=!oHelp;if(current==="order")renderOrder(true)});
+document.addEventListener("click",function(e){var q=e.target.closest&&e.target.closest("[data-hq]");if(!q)return;gcHelp()});
 
 function pad2(n){return n<10?"0"+n:""+n}
 function hm(t){var d=new Date(t);return pad2(d.getHours())+":"+pad2(d.getMinutes())}
@@ -10145,10 +10110,11 @@ function openOrder(id){oid=id;go("order")}
 /* ===== Détails de commande : aide dans le « ? », bouton d’action seul ===== */
 function o3Help(o,msg,late){return '<div class="o3h" role="note"><b class="o3ht">Où en est ma commande ?</b><p>'+esc(msg)+'</p><ol class="o3hs"><li><b>Commande passée</b><span>Votre commande est enregistrée.</span></li><li><b>Paiement envoyé</b><span>Votre paiement mobile est détecté automatiquement.</span></li><li><b>Vérification</b><span>Le paiement est contrôlé automatiquement : la commande est aussitôt acceptée ou refusée.</span></li><li><b>Livrée</b><span>La recharge part automatiquement et une notification vous prévient.</span></li></ol><small class="o3hn">Tout est automatique. L’admin n’intervient qu’en cas d’erreur ou de retard anormal.'+(late?' Votre recharge dépasse '+DLY_MIN+' minutes : contactez l’admin avec votre numéro de commande, il contrôlera le problème.':'')+'</small><a class="o3w" href="'+supUrl("Bonjour, j’ai une question sur ma commande "+o.id+".")+'" target="_blank" rel="noopener">Contacter l’admin</a></div>'}
 function o3Act(o,q){
- if(q==="unpaid"&&(o.st||"pending")==="pending"&&o.pu&&!isExp(o))return '<a class="btn full o3b" href="'+esc(o.pu)+'"><span>Payer maintenant</span></a>';
+ var cd=q==="unpaid"&&window.gcCd?gcCd(o):"";
+ if(q==="unpaid"&&(o.st||"pending")==="pending"&&o.pu&&!isExp(o))return cd+'<a class="btn full o3b" href="'+esc(o.pu)+'"><span>Payer maintenant</span></a>';
  if(q==="expired")return '<button type="button" class="btn full o3b" data-go="cats"><span>Commander à nouveau</span></button>';
  if(q==="check")return '<a class="btn sec full o3b" href="'+supUrl("Bonjour, ma commande "+o.id+" est à vérifier (paiement).")+'" target="_blank" rel="noopener"><span>Contacter le Support</span></a>';
- return ""}
+ return cd}
 function renderOrder(quiet){
   var b=$("#oBox"),o=orders.filter(function(x){return x.id===oid})[0];
   clearInterval(oTick);
@@ -10202,7 +10168,7 @@ function renderOrder(quiet){
   var h='<div class="rt"><button data-go="history" aria-label="Retour"><svg><use href="#i-back"/></svg></button><b>Détails de la commande</b></div>'+
   '<div class="o3'+(quiet?" na":"")+'">'+
   '<section class="o3c o3st '+stc+'"><div class="o3sh"><span class="o3i"><svg><use href="#i-'+o3ic+'"/></svg></span><div class="o3tt"><h3>'+esc(o3t)+'</h3><p>'+esc(o.id)+' · '+esc(dLbl(o))+'</p></div></div>'+(o.ai?'<div class="aibw">'+AIB+'</div>':'')+o3Act(o,PQ)+'</section>'+
-  '<section class="o3c"><div class="o3sr"><h4>Suivi</h4><button type="button" class="o3q'+(oHelp?" on":"")+(o3late&&!oHelp?" late":"")+'" data-hq="1" aria-label="Comprendre le suivi" aria-expanded="'+(oHelp?"true":"false")+'"><svg><use href="#i-help"/></svg></button></div>'+(oHelp?o3Help(o,msg,o3late):"")+'<ol class="stl">'+steps+'</ol></section>'+
+  '<section class="o3c"><div class="o3sr"><h4>Suivi</h4><button type="button" class="o3q'+(oHelp?" on":"")+(o3late&&!oHelp?" late":"")+'" data-hq="1" aria-label="Comprendre le suivi" aria-expanded="'+(oHelp?"true":"false")+'"><svg><use href="#i-help"/></svg></button></div>'+(window.gcHq=o3Help(o,msg,o3late),"")+'<ol class="stl">'+steps+'</ol></section>'+
   '<section class="o3c"><h4>Articles</h4><ul class="o3a">'+arts+'</ul><div class="o3x"><div><span>Sous-total</span><b>'+eurI(sb)+'</b></div>'+(rd?'<div><span>Réduction'+(o.cd?' ('+esc(o.cd)+')':'')+'</span><b>−'+eur(rd)+'</b></div>':'')+'<div><span>Frais de paiement ('+feeLbl()+')</span><b>'+(o.fr?ar(o.fr):"—")+'</b></div><div class="tot"><span>'+(payOk?"Total payé":"Total à payer")+'</span><b>'+ar(otm(o))+'</b></div></div></section>'+
   gpOrderPanel(o,DVL,P)+
   '<section class="o3c"><h4>Informations</h4><div class="o3k">'+rows+'</div><button type="button" class="btn sec full o3dl" data-dlo="'+esc(o.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Télécharger le reçu (image)</span></button></section>'+
@@ -10498,7 +10464,7 @@ function renderGame(keep){
   '<section class="gxh gxbn'+(S2T[S2TU[p.l]]?' s2tb':'')+'" data-pid="'+esc(p.id)+'"><span class="gxbg">'+(p.l?'<img class="gxbi'+(S2T[S2TU[p.l]]?' s2t':'')+'" referrerpolicy="no-referrer" decoding="sync" fetchpriority="high" src="'+esc(S2TU[p.l]||p.l)+'" alt="" onerror="this.remove()">':'')+'</span>'+'<div class="gxm"><span class="gxo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>'+(cl?"Carte cadeau officielle":"Recharge officielle")+'</span><h1>'+esc(gxn)+'</h1><p>'+(cl?"Code livré instantanément, 24h/7j.":"Livraison instantanée. Via l’ID du joueur.")+'</p></div></section>'+
   cm+''+gcNote()+'<div class="gxcn"><span>'+list.length+' offre'+(list.length>1?"s":"")+'</span></div>'+
   '<div class="pg gxg'+(cl?' gxc':'')+'">'+
-  list.map(function(r){var it=r[0],ii=r[1],id=p.id+"-"+ci+"-"+ii,o=OUT[id],bd=(!o&&it[5])?'<span class="gxb'+(/invitation/i.test(it[5])?' inv':'')+'">'+esc(it[5])+'</span>':'';
+  list.map(function(r){var it=r[0],ii=r[1],id=p.id+"-"+ci+"-"+ii,o=OUT[id],bd=(!o&&it[5])?'<span class="gxb'+(/invitation/i.test(it[5])?' inv':'')+'">'+esc(it[5])+'</span>':'';if(!o&&window.gcNew&&gcNew(p.id,it[0]))bd='<span class="hotb" data-end="'+gcNew(p.id,it[0])+'">Nouveau</span>';
     return '<div class="pt gxt'+(o?' out':'')+'">'+pim(p,it)+bd+'<div class="gxi">'+gcTitle(it,eur,cl||/card/i.test(c[0]))+'<div class="gxr"><div class="gxp"><b>'+eur(it[1])+'</b>'+(it[2]?'<s>'+eur(it[2])+'</s>':'')+'</div><button type="button" class="btn add" '+(o?'disabled aria-disabled="true" aria-label="Indisponible"':'data-add="'+id+'" aria-label="Ajouter '+esc(String(it[0]))+' au panier"')+'><span>'+PLUS+'</span></button></div></div>'+(cl?"":gxUsd(it[1]))+'</div>'}).join("")+'</div>';
 if(kb&&kb.dataset.pid===String(p.id)){var nb0=box.querySelector(".gxbn");if(nb0)nb0.replaceWith(kb);window.scrollTo(0,ksy)}
 var ap=box.querySelector(".pill.on");if(ap&&ap.parentNode)ap.parentNode.scrollLeft=Math.max(0,ap.offsetLeft-ap.parentNode.offsetLeft-12);
@@ -11115,8 +11081,8 @@ function tsFlush(){if(!tsQ)return;tsQ=0;clearTimeout(tsQT);var b=$("#aGo");if(b)
 function tsNeed(){return tsId===null?"Vérification en cours de chargement… patientez un instant.":"Cochez la case « Je suis un humain » pour continuer."}
 function tsNow(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light"}
 function tsDrop(){clearTimeout(tsPoll);tsInter=0;if(tsId!==null&&window.turnstile){try{window.turnstile.remove(tsId)}catch(_){}}if(tsEl)tsEl.classList.remove("rd");tsId=null;tsEl=null;tsTok=""}
-function tsReveal(el){if(el&&el.isConnected)el.classList.add("rd")}
-function tsWatch(el){var n=0;clearTimeout(tsPoll);(function p(){if(tsEl!==el)return;var f=el.querySelector("iframe");if(f&&!f.__l){f.__l=1;f.addEventListener("load",function(){tsReveal(el)})}if(++n>=60){tsReveal(el);return}tsPoll=setTimeout(p,50)})()}
+function tsReveal(el){if(!el)return;setTimeout(function(){if(el.isConnected)el.classList.add("rd")},Math.max(0,1200-(Date.now()-(el.__t||0))))}
+function tsWatch(el){el.__t=el.__t||Date.now();var n=0;clearTimeout(tsPoll);(function p(){if(tsEl!==el)return;var f=el.querySelector("iframe");if(f&&!f.__l){f.__l=1;f.addEventListener("load",function(){tsReveal(el)})}if(++n>=60){tsReveal(el);return}tsPoll=setTimeout(p,50)})()}
 function tsReset(){
   tsTok="";if(tsId===null)return;
   if(tsTh!==tsNow()){tsDrop();tsMount();return}
@@ -15262,7 +15228,7 @@ function reveal(){return; /* un seul effet d'entrée (CSS gcrl) : pas de second 
 }catch(e){}}
 function go(){var f=d.fonts&&d.fonts.ready?Promise.race([d.fonts.ready,new Promise(function(r){setTimeout(r,1200)})]):Promise.resolve();f.then(hide,hide)}
 if(d.readyState==="complete")go();else window.addEventListener("load",go);
-setTimeout(hide,4500)})();
+setTimeout(hide,1500)})();
 </script>
 
 
@@ -16020,76 +15986,12 @@ new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
 
 
 
-<script id="gc-home-auto">/* Accueil : « Direct top up » glisse toutes les 30 s, « Cartes cadeaux » 15 s après, puis toutes les 30 s.
-   Rien ne bouge à l'arrivée : le compteur repart de zéro à chaque retour sur l'Accueil. */
-(function(){
-  var PERIOD=30,OFFSET=15,DUR=1200,t=0,touched={},busy={};
-  function reduce(){return window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches}
-  function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
-  /* déplace les n premières cartes à la fin : boucle sans fin, sans retour en arrière */
-  function rotate(row,n){for(var i=0;i<n;i++)row.appendChild(row.firstElementChild)}
-  function slide(id){
-    var row=document.getElementById(id);
-    if(!row||busy[id]||Date.now()-(touched[id]||0)<3000)return;
-    var cards=row.querySelectorAll(".card:not(.sk)");if(cards.length<2)return;
-    var step=cards[1].offsetLeft-cards[0].offsetLeft;if(step<=0)return;
-    var gap=step-cards[0].offsetWidth,page=Math.max(1,Math.floor((row.clientWidth+gap)/step+.1));
-    if(cards.length<=page)return;
-    if(row.__rvo){row.__rvo.disconnect();row.__rvo=null}
-    [].forEach.call(cards,function(c){c.classList.remove("rv","in")});
-    busy[id]=true;row.style.scrollSnapType="none";
-    var cur=Math.round(row.scrollLeft/step)%cards.length;
-    if(cur>0){rotate(row,cur);row.scrollLeft=0}
-    var from=row.scrollLeft,to=page*step,t0=null,stop=false;
-    function end(){rotate(row,page);row.scrollLeft=0;row.style.scrollSnapType="";busy[id]=false}
-    if(reduce()){end();return}
-    function abort(){stop=true}
-    row.addEventListener("pointerdown",abort,{once:true});
-    function frame(now){
-      if(t0===null)t0=now;
-      if(stop||!row.offsetParent){row.style.scrollSnapType="";busy[id]=false;return}
-      var k=Math.min(1,(now-t0)/DUR);row.scrollLeft=from+(to-from)*ease(k);
-      if(k<1)requestAnimationFrame(frame);else{row.removeEventListener("pointerdown",abort);end()}
-    }
-    requestAnimationFrame(frame);
-  }
-  ["pointerdown","pointerup","touchend","wheel"].forEach(function(ev){document.addEventListener(ev,function(e){var r=e.target&&e.target.closest&&e.target.closest("#v-home .row");if(r)touched[r.id]=Date.now()},{passive:true,capture:true})});
-  setInterval(function(){
-    var home=document.getElementById("v-home");
-    if(!home||!home.classList.contains("on")){t=0;return}
-    if(document.hidden||!home.querySelector("#r-g .card:not(.sk)"))return;
-    t++;
-    if(t%PERIOD===0)slide("r-g");
-    else if(t>PERIOD&&t%PERIOD===OFFSET)slide("r-c");
-  },1000);
-})();
-</script>
+
 
 
 <script>window.gcTopOk=function(){var n=Date.now();if(n-(window.gcTopOk.t||0)<3500)return;window.gcTopOk.t=n;window.gcToast&&window.gcToast("Connexion réussie",undefined,1)};</script>
 
-<script>
-/* Apparition progressive des produits (Cartes cadeaux et Direct top up), une seule fois par produit */
-(function(){
-if(!("IntersectionObserver" in window)||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-var SEL="#gBox .pg .pt:not(.psk)",seen=new Set(),done=new WeakSet(),n=0,t;
-function key(c){var h=c.closest("#v-home .row");return (h?"h"+h.id+"|":c.closest("#gBox")?"p|":"c|")+(c.getAttribute("data-game")||"")+"|"+(c.getAttribute("data-gc")||"")+"|"+c.textContent.slice(0,60)}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){
-  if(!e.isIntersecting)return;var c=e.target;io.unobserve(c);
-  clearTimeout(t);t=setTimeout(function(){n=0},120);
-  c.classList.remove("gcw","rv","in");
-  c.animate([{opacity:0,transform:"translateY(26px) scale(.95)"},{opacity:1,transform:"none"}],{duration:460,delay:Math.min(n++,7)*60,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
-})},{threshold:.08});
-var navAt=-1e9;
-function scan(){[].forEach.call(document.querySelectorAll(SEL),function(c){
-  if(done.has(c))return;done.add(c);var k=key(c);
-  if(!c.closest("#gBox")||seen.has(k)){seen.add(k);c.classList.remove("rv");return}
-  seen.add(k);c.classList.add("gcw");io.observe(c)})}
-/* nouvelle catégorie ou nouveau jeu : l'effet rejoue */
-document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-game]")){navAt=performance.now();seen.clear();done=new WeakSet()}},true);
-new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
-})();
-</script>
+
 
 <script id="gc-noptr">/* bloque le « tirer pour actualiser », sans gêner le défilement normal */
 (function(){var x=0,y=0;
@@ -16111,29 +16013,125 @@ html body #v-home .row>.card h4,html body #v-home .row>.card.gm .gt2 h4{font-siz
 html body #v-home .row>.card .cb .go,html body #v-home .row>.card .gt2 .go{width:30px;height:30px;border-radius:10px;background:var(--pri2);color:var(--pri)}
 html body #v-home .row>.card.sk>.cov,html body #g-cats>.card.sk>.cov{border-radius:12px}
 </style>
-<script id="gc-home-swipe">
-/* Accueil : à chaque arrivée, les produits apparaissent une seule fois, l'un après l'autre */
+<script id="gc-home-auto">/* Accueil : « Direct top up » avance toutes les 30 s, « Cartes cadeaux » 15 s après.
+   Le compteur ne s'arrête ni ne repart à zéro quand on change de menu : la position est gardée. */
 (function(){
-var home=document.getElementById("v-home");
-if(!home||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-var was=false,done=new Set();
-function key(c){return c.parentNode.id+"|"+c.textContent.slice(0,60)}
-function run(){
-  var on=home.classList.contains("on");
-  if(on&&!was)done.clear();
-  was=on;if(!on)return;
+  var ids=["r-g","r-c"],pos={"r-g":0,"r-c":0},per={},touched={},t=0;
+  function home(){var h=document.getElementById("v-home");return h&&h.classList.contains("on")}
+  function info(row){var c=row.querySelectorAll(".card:not(.sk)");if(c.length<2)return null;
+    var step=c[1].offsetLeft-c[0].offsetLeft;
+    if(step>0)per[row.id]=Math.max(1,Math.floor((row.clientWidth+13)/step));
+    return {n:c.length,step:step,page:per[row.id]||2}}
+  function place(id,smooth){var row=document.getElementById(id);if(!row||!home())return;var i=info(row);if(!i||i.step<=0)return;
+    var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+    row.scrollTo({left:pos[id]*i.step,behavior:smooth&&!calm?"smooth":"instant"})}
+  function next(id){var row=document.getElementById(id);if(!row||Date.now()-(touched[id]||0)<12000)return;
+    var i=info(row);if(!i)return;var last=Math.max(0,i.n-i.page);
+    pos[id]=pos[id]>=last?0:Math.min(last,pos[id]+i.page);place(id,true)}
+  /* geste du client : on retient l'endroit où il s'est arrêté */
+  ["touchstart","touchend","pointerdown","wheel"].forEach(function(ev){document.addEventListener(ev,function(e){var r=e.target&&e.target.closest&&e.target.closest("#v-home .row");if(r)touched[r.id]=Date.now()},{passive:true,capture:true})});
+  document.addEventListener("scroll",function(e){var r=e.target;if(!r||ids.indexOf(r.id)<0||!home()||Date.now()-(touched[r.id]||0)>3000)return;var i=info(r);if(i&&i.step>0)pos[r.id]=Math.round(r.scrollLeft/i.step)},{passive:true,capture:true});
+  var h=document.getElementById("v-home"),was=home();
+  if(h)new MutationObserver(function(){var on=home();if(on&&!was)requestAnimationFrame(function(){ids.forEach(function(id){place(id,false)})});was=on}).observe(h,{attributes:true,attributeFilter:["class"]});
+  setInterval(function(){
+    if(!document.querySelector("#r-g .card:not(.sk)"))return;
+    t++;
+    if(t%30===0)next("r-g");else if(t>30&&t%30===15)next("r-c");
+  },1000);
+})();
+</script>
+<script id="gc-pop">
+/* Un seul effet, sans clignotement :
+   - à l'arrivée d'un produit : fondu, lancé AVANT le premier affichage (une seule fois) ;
+   - quand il revient à l'écran (gauche, droite, haut, bas) : léger zoom, sans jamais le cacher. */
+(function(){
+if(!("IntersectionObserver" in window)||!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+var SEL=".view.on #r-g .card:not(.sk),.view.on #r-c .card:not(.sk),.view.on #g-cats .card:not(.sk),.view.on #gBox .pg .pt:not(.psk)",wait=new Map();
+var watched=new WeakSet(),out=new WeakSet(),seen=new Set(),view="";
+function key(c){var p=c.parentNode,h=c.querySelector("h4");return (p&&(p.id||p.className))+"|"+(c.getAttribute("data-game")||(h?h.textContent:c.textContent))}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  var c=e.target;
+  if(!e.isIntersecting){if(c.getClientRects().length)out.add(c);return}
+  var w=wait.get(c);if(w){wait.delete(c);out.delete(c);w.play();return}
+  if(out.delete(c))c.animate([{transform:"scale(.94)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.22,.61,.36,1)"});
+})},{threshold:0});
+function scan(){
+  var v=[].map.call(document.querySelectorAll(".view.on,.view.on .pill.on,#chips button.on"),function(x){return x.id||x.getAttribute("data-chip")||x.textContent}).join();
+  if(v!==view){view=v;io.disconnect();wait.forEach(function(a){a.cancel()});wait.clear();watched=new WeakSet();out=new WeakSet();seen.clear()}
   var n=0;
-  ["r-g","r-c"].forEach(function(id){
-    [].forEach.call(document.querySelectorAll("#"+id+" .card:not(.sk)"),function(c){
-      var k=key(c);if(done.has(k))return;done.add(k);
-      c.animate([{opacity:0,transform:"translateY(14px) scale(.97)"},{opacity:1,transform:"none"}],{duration:380,delay:Math.min(n++,6)*50,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
-    });
+  [].forEach.call(document.querySelectorAll(SEL),function(c){
+    if(watched.has(c))return;
+    var r=c.getBoundingClientRect();if(!r.width)return;
+    watched.add(c);io.observe(c);
+    var k=key(c);if(seen.has(k))return;seen.add(k);
+    if(r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth)
+      c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:360,delay:Math.min(n++,5)*40,easing:"cubic-bezier(.22,.61,.36,1)",fill:"backwards"});
+    else if((c.parentNode.id==="g-cats"||c.classList.contains("pt"))&&r.top>=innerHeight){
+      /* Catégories et page d'un jeu : sous l'écran, le produit attend d'être atteint puis monte en douceur */
+      var a=c.animate([{opacity:0,transform:"translateY(26px) scale(.96)"},{opacity:1,transform:"none"}],{duration:520,delay:r.left>innerWidth/2?90:0,easing:"cubic-bezier(.22,.61,.36,1)",fill:"backwards"});
+      a.pause();wait.set(c,a);
+    }
   });
 }
-new MutationObserver(run).observe(home,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});
-run();
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+scan();
 })();
 </script>
 <style id="gc-usd">html body #gBox .pg.gxg .pt.gxt>.gxu{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}</style>
+<style id="gc-ts">
+.tsw::after{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;box-sizing:border-box;border-radius:50%;border:3px solid rgba(37,99,235,.18);border-top-color:#2563eb;animation:gcTsSpin .9s linear infinite!important;pointer-events:none;transition:opacity .35s ease!important}
+.tsw.rd::after{opacity:0}
+.tsw::before,.tsw iframe{transition:opacity .35s ease!important}
+#tsW.tsw:empty{display:flex!important}
+@keyframes gcTsSpin{to{transform:rotate(360deg)}}
+</style>
+<style id="gc-swipe">
+/* Glissement de l'accueil : fluide, aligné carte par carte */
+@media(max-width:959px){html body #v-home .row{scroll-snap-type:x mandatory;scroll-padding-left:2px;-webkit-overflow-scrolling:touch}}
+/* Au doigt, la carte ne rétrécit plus pendant qu'on glisse ou défile */
+@media(hover:none){html body #v-home .row>.card.card:active,html body #g-cats .card.card:active{transform:none}}
+</style>
+<style>
+.gcd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#f5a524 14%,transparent);font-size:.82rem;font-weight:600;color:var(--tx)}
+.gcd b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+#oBox .o3st .gcd{margin-bottom:10px}
+#gcHs .lgs-sh{max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#gcHs .o3ht{display:block;font-size:1.05rem;margin:6px 0}
+#gcHs p,#gcHs small{display:block;color:var(--mut);line-height:1.5;margin:0 0 12px}
+#gcHs ol{padding-left:20px;display:grid;gap:10px;margin:0 0 12px}
+#gcHs li span{display:block;color:var(--mut);font-size:.85rem}
+#gcHs .o3w{display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--bd);color:var(--pri);font-weight:700;text-decoration:none}
+</style>
+<script>
+(function(){
+var N={},P={},skew=0;
+function newB(id){var e=P[id];return e&&e>Date.now()+skew?'<span class="hotb nw" data-end="'+e+'">Nouveau</span>':""}
+window.gcNewB=newB;
+function deco(){Object.keys(P).forEach(function(id){var h=newB(id);if(!h||!/^[a-z0-9]+$/.test(id))return;
+ document.querySelectorAll('[data-game="'+id+'"],[data-add="'+id+'"]').forEach(function(x){var c=x.closest("article.card");if(!c||c.querySelector(".hotb.nw"))return;
+  var o=c.querySelector(".hotb");if(o)o.remove();c.insertAdjacentHTML("afterbegin",h)})})}
+function key(x){return String(x).trim().toLowerCase()}
+window.gcNew=function(p,l){var e=(N[p]||{})[key(l)];return e&&e>Date.now()+skew?e:0};
+function load(){if(!window.supabase||typeof sb==="undefined"||!sb)return setTimeout(load,1500);
+ sb.rpc("pack_news").then(function(r){if(r.error||!r.data)return;skew=r.data.now-Date.now();var was=JSON.stringify(N);N=r.data.items||{};P=r.data.products||{};deco();
+  if(was!==JSON.stringify(N)&&typeof current!=="undefined"&&current==="game")try{renderGame(true)}catch(e){}})}
+window.gcCd=function(o){if(payState(o)!=="unpaid")return"";var a=o.ts?o.ts+PAY_MIN*60000:0,b=o.px?Date.parse(o.px):0,e=a&&b?Math.min(a,b):a||b;
+ return e>Date.now()?'<div class="gcd" role="timer" data-cd="'+e+'"><span>Temps restant pour payer</span><b></b></div>':""};
+function two(n){return(n<10?"0":"")+n}
+function tick(){
+ document.querySelectorAll("[data-cd]").forEach(function(el){var s=Math.max(0,Math.ceil((el.dataset.cd-Date.now())/1000)),t=two(Math.floor(s/60))+":"+two(s%60),b=el.lastChild;
+  if(b.textContent!==t)b.textContent=t;
+  if(!s){el.removeAttribute("data-cd");try{if(current==="order")renderOrder(true);else if(current==="history")renderHist(false)}catch(e){}}});
+ document.querySelectorAll("[data-end]").forEach(function(el){if(+el.dataset.end<=Date.now()+skew)el.remove()})}
+window.gcHelp=function(){if(document.getElementById("gcHs"))return;var w=document.createElement("div");w.id="gcHs";w.className="lgs";
+ w.innerHTML='<div class="lgs-bd" data-x></div><div class="lgs-sh" role="dialog" aria-modal="true" aria-label="Comprendre le suivi"><div class="lgs-gr"></div>'+(window.gcHq||"")+'</div>';
+ document.body.appendChild(w);requestAnimationFrame(function(){w.classList.add("on")});
+ function close(){w.classList.remove("on");document.removeEventListener("keydown",esc);setTimeout(function(){w.remove()},250)}
+ function esc(e){if(e.key==="Escape")close()}
+ document.addEventListener("keydown",esc);addEventListener("hashchange",close,{once:true});
+ w.addEventListener("click",function(e){if(e.target.hasAttribute("data-x")||e.target.classList.contains("lgs-gr"))close()})};
+setInterval(tick,250);load();setInterval(function(){if(!document.hidden)load()},60000);
+})();
+</script>
 </body>
 </html>
