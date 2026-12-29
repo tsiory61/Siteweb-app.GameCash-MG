@@ -10548,7 +10548,7 @@ function curU(){return users.filter(function(x){return x.m===sess})[0]}
 function fe(id,msg){var el=$("#"+id);if(!el)return;var f=el.closest(".fg");if(!f)return;f.classList.toggle("bad",!!msg);f.querySelector(".em").textContent=msg||""}
 function vchk(l){var n=0;l.forEach(function(x){fe(x[0],x[1]?"":x[2]);if(!x[1])n++});return n}
 function fld(id,label,type,ph,ac,extra){return '<div class="fg"><label class="lb" for="'+id+'">'+label+'</label><div class="pw"><input class="fld" id="'+id+'" type="'+type+'" placeholder="'+ph+'" autocomplete="'+ac+'">'+(type==="password"?'<button type="button" class="eyeb" data-eye="'+id+'" aria-label="Afficher le mot de passe"><svg><use href="#i-eye"/></svg></button>':"")+'</div>'+(extra||"")+'<small class="em"></small></div>'}
-var PAY_MIN=15;
+var PAY_MIN=15;window.payState=payState;window.PAY_MIN=PAY_MIN;window.gcCdEnd=function(){if(current==="order")renderOrder(true);else if(current==="history")renderHist(false)};
 function isExp(o){if((o.st||"pending")!=="pending")return false;var p=o.pst||"";if(p==="success"||p==="mismatch")return false;if(p==="expired")return true;var lim=o.ts?o.ts+PAY_MIN*60000:0,px=o.px?Date.parse(o.px):0,e=(lim&&px)?Math.min(lim,px):(lim||px);return !!e&&e<Date.now()}
 function pwLbl(o){var p=o.pst||"";return p==="success"?"Paiement reçu":p==="mismatch"?"À vérifier":isExp(o)?"Paiement expiré":"En attente de paiement"}
 function payState(o){if(isExp(o))return"expired";var k=stat(o)[0];if(k===0)return"refused";if(k>=2)return"paid";var p=o.pst||"";return p==="success"?"verify":p==="mismatch"?"check":"unpaid"}
@@ -16121,7 +16121,7 @@ function two(n){return(n<10?"0":"")+n}
 function tick(){
  document.querySelectorAll("[data-cd]").forEach(function(el){var s=Math.max(0,Math.ceil((el.dataset.cd-Date.now())/1000)),t=two(Math.floor(s/60))+":"+two(s%60),b=el.lastChild;
   if(b.textContent!==t)b.textContent=t;
-  if(!s){el.removeAttribute("data-cd");try{if(current==="order")renderOrder(true);else if(current==="history")renderHist(false)}catch(e){}}});
+  if(!s){el.removeAttribute("data-cd");try{window.gcCdEnd&&window.gcCdEnd()}catch(e){}}});
  document.querySelectorAll("[data-end]").forEach(function(el){if(+el.dataset.end<=Date.now()+skew)el.remove()})}
 window.gcHelp=function(){if(document.getElementById("gcHs"))return;var w=document.createElement("div");w.id="gcHs";w.className="lgs";
  w.innerHTML='<div class="lgs-bd" data-x></div><div class="lgs-sh" role="dialog" aria-modal="true" aria-label="Comprendre le suivi"><div class="lgs-gr"></div>'+(window.gcHq||"")+'</div>';
