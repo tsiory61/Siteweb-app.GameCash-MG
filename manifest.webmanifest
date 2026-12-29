@@ -18,7 +18,7 @@
   "icons": [
     {
       "src": "/logo.png",
-      "sizes": "500x500",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
@@ -31,7 +31,7 @@
       "icons": [
         {
           "src": "/logo.png",
-          "sizes": "500x500",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -43,7 +43,7 @@
       "icons": [
         {
           "src": "/logo.png",
-          "sizes": "500x500",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
@@ -55,7 +55,7 @@
       "icons": [
         {
           "src": "/logo.png",
-          "sizes": "500x500",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]
