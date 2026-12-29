@@ -54,6 +54,76 @@
           "value": "public, max-age=3600"
         }
       ]
+    },
+    {
+      "source": "/favicon.ico",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/favicon.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/logo.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "max-age=2592000"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/favicon.ico",
+      "destination": "https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png"
+    },
+    {
+      "source": "/favicon.png",
+      "destination": "https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png"
+    },
+    {
+      "source": "/logo.png",
+      "destination": "https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "https://i.postimg.cc/0563LCG5/1000002078-removebg-preview.png"
     }
   ]
 }
