@@ -15998,37 +15998,33 @@ o.observe(document.body,{childList:true});var a=document.getElementById("adm");i
 <style id="gc-status">
 @keyframes gcBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.78)}}
 @keyframes gcPing{0%{box-shadow:0 0 0 0 var(--pc)}75%,100%{box-shadow:0 0 0 8px transparent}}
-html body #scDot.scd{--pc:rgba(239,68,68,.75);background:#ef4444;animation:gcPing 1.5s ease-out infinite!important}
-html body #scDot.scd.on{--pc:rgba(34,197,94,.8);background:#22c55e;animation-duration:1.2s!important}
-html body #scDot.scd.wait{background:#94a3b8;animation:none!important}
+html body #scDot{display:none!important}
 html body #scw .scst i{--pc:rgba(239,68,68,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
 html body #scw .scst.on i{--pc:rgba(34,197,94,.75);animation-duration:1.1s,1.1s}
 html body #scw .scst.wait{background:#e2e8f0;color:#475569}
 html body #scw .scst.wait i{background:#94a3b8;animation:none}
 html body #scw.ai #scAdmSt{display:none}
-#scw #scT1::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#94a3b8;vertical-align:1px}
-#scw[data-adm="on"] #scT1::before{--pc:rgba(34,197,94,.75);background:#22c55e;animation:gcBlink 1.1s ease-in-out infinite,gcPing 1.1s ease-out infinite}
-#scw[data-adm="off"] #scT1::before{--pc:rgba(239,68,68,.7);background:#ef4444;animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
 html body #adm .mgsw .mgswl::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--r);--pc:rgba(255,93,108,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
 html body #adm .mgsw.on .mgswl::before{background:var(--a);--pc:rgba(61,220,151,.75);animation-duration:1.1s,1.1s}
-@media(prefers-reduced-motion:reduce){html body #scDot.scd,html body #scw .scst i,#scw #scT1::before,html body #adm .mgsw .mgswl::before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html body #scw .scst i,html body #adm .mgsw .mgswl::before{animation:none!important}}
+</style>
+<style id="gc-line-slow">
+html body #v-order .sti.ok.gf::before{animation:stFill .9s cubic-bezier(.45,0,.55,1) var(--d,0ms) both}
+@media(prefers-reduced-motion:reduce){html body #v-order .sti.ok.gf::before{animation:none}}
 </style>
 <style id="gc-fab-in">
-@keyframes gcFabIn{0%{opacity:0;transform:translateY(22px) scale(.5)}65%{opacity:1;transform:translateY(-4px) scale(1.07)}100%{opacity:1;transform:none}}
-@keyframes gcFabRing{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
-html body .scfab,html body .wafab{animation:gcFabIn .55s cubic-bezier(.25,.9,.35,1) .3s both}
-html body .scfab::after,html body .wafab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #3b82f6;opacity:0;pointer-events:none;animation:gcFabRing .9s ease-out .75s 2}
-html body.sc-open .scfab::after{display:none}
-@media(prefers-reduced-motion:reduce){html body .scfab,html body .wafab,html body .scfab::after,html body .wafab::after{animation:none!important}}
+@keyframes gcFabIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+html body .scfab,html body .wafab{animation:gcFabIn .25s ease-out both}
+@media(prefers-reduced-motion:reduce){html body .scfab,html body .wafab{animation:none!important}}
 </style>
 <script id="gc-line-anim-js">
 /* Suivi progressif : la ligne avance étape par étape jusqu'à « Livrée », à l'ouverture comme en direct.
    Seule la ligne bouge ; chaque étape se valide quand la ligne l'atteint. */
 (function(){var box=document.getElementById("oBox");if(!box||!window.MutationObserver)return;
-var cur="",shown=0,timer=0,busy=false,MS=650,still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+var cur="",shown=0,timer=0,busy=false,MS=950,still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 function items(){return box.querySelectorAll(".stl>.sti")}
 function wait(li,first){li.classList.remove("ok","rj","on","nok","nrj","non","noff","gf");li.classList.add(first?"on":"off");
- var d=li.querySelector(".std");if(d)d.innerHTML=first?"<i></i>":"<em></em>";var t=li.querySelector("time");if(t)t.style.visibility="hidden";var m=li.querySelector("small");if(m)m.style.visibility="hidden"}
+ var d=li.querySelector(".std");if(d)d.innerHTML=first?"<i></i>":"<em></em>"}
 function reveal(li){var f=li.__f;if(!f)return;li.className=f.c;li.innerHTML=f.h}
 function run(){var l=items();if(!l.length||document.body.getAttribute("data-gcv")!=="order")return;
  if(l[0].__f)return;
