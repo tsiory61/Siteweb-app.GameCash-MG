@@ -16231,5 +16231,16 @@ function end(e){
 document.addEventListener("touchend",end,{capture:true,passive:false});
 document.addEventListener("touchcancel",end,{capture:true,passive:false});
 })();</script>
+<script>/* photo du chat impossible à afficher : écrire « Image illisible » au lieu d'un vide */
+(function(){
+function ph(t){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="90"><rect width="240" height="90" rx="12" fill="#e5e7eb"/><text x="120" y="42" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#b91c1c">Image illisible</text><text x="120" y="66" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">'+t+'</text></svg>')}
+document.addEventListener("error",function(e){var im=e.target;if(!im||im.tagName!=="IMG"||!im.matches("#scPrevI,#mgPvI,.scim,.mgim"))return;
+  var u=im.getAttribute("src")||"";if(!u||u.indexOf("data:image/svg")===0)return;
+  var pre=im.id==="scPrevI"||im.id==="mgPvI";if(!pre)im.setAttribute("data-retry",u);
+  im.src=ph(pre?"Choisissez une autre photo":"Touchez pour réessayer")},true);
+document.addEventListener("click",function(e){var im=e.target;if(!im||!im.getAttribute||!im.getAttribute("data-retry"))return;
+  var u=im.getAttribute("data-retry");im.removeAttribute("data-retry");im.src=u},true);
+})();</script>
+<style>/* photo jointe : masquer les réponses rapides */#scQr:has(~#scPrev:not([hidden])),#aiQr:has(+#aiPrev:not([hidden])),#adm *:has(+#mgPv:not([hidden])){display:none!important}</style>
 </body>
 </html>
