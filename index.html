@@ -8705,7 +8705,7 @@ ev.forEach(function(e){d.addEventListener(e,back,{capture:true,passive:true})});
 </div><div class="gcf-cp">© 2026 GameCash MG · Tous droits réservés</div></footer>
 <button type="button" class="scfab" id="scFab" aria-label="Ouvrir le chat avec le Support"><svg class="sci" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><svg class="scx" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="scb" id="scBadge" hidden>0</span></button>
 <section class="scw" id="scw" hidden role="dialog" aria-label="Chat avec le Support Admin">
-<header class="sch"><span class="scav"><img src="/logo.png" alt="Support" loading="lazy" decoding="async"><i class="scd" id="scDot"></i></span><span class="scav ia aiav" aria-hidden="true"><img src="https://i.postimg.cc/0NYfMtph/images.png" alt="" decoding="async"></span><div class="sct"><b id="scTtl">Support Admin</b><small id="scSub" hidden>Réponse instantanée · 24h/7j</small></div><button type="button" class="scib" id="scDel" aria-label="Supprimer la conversation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v5M14 11v5"/></svg></button><button type="button" class="scib" id="scFull" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button type="button" class="scib" id="scX" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="sctb" id="scTabs" role="tablist" aria-label="Choisir le type d’aide"><button type="button" class="t" role="tab" id="scT1" data-t="adm" aria-selected="true">Support Admin</button><button type="button" class="t ai" role="tab" id="scT2" data-t="ai" aria-selected="false">Assistante IA</button><button type="button" class="ax" id="aiClr" aria-label="Effacer la conversation avec l’IA" title="Nouvelle conversation" hidden><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>
+<header class="sch"><span class="scav"><img src="/logo.png" alt="Support" loading="lazy" decoding="async"><i class="scd" id="scDot"></i></span><span class="scav ia aiav" aria-hidden="true"><img src="https://i.postimg.cc/0NYfMtph/images.png" alt="" decoding="async"></span><div class="sct"><b id="scTtl">Support Admin</b><small id="scSub" hidden>Réponse instantanée · 24h/7j</small><span class="scst wait" id="scAdmSt" role="status" aria-live="polite"><i></i><em>Vérification…</em></span></div><button type="button" class="scib" id="scDel" aria-label="Supprimer la conversation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v5M14 11v5"/></svg></button><button type="button" class="scib" id="scFull" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button type="button" class="scib" id="scX" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="sctb" id="scTabs" role="tablist" aria-label="Choisir le type d’aide"><button type="button" class="t" role="tab" id="scT1" data-t="adm" aria-selected="true">Support Admin</button><button type="button" class="t ai" role="tab" id="scT2" data-t="ai" aria-selected="false">Assistante IA</button><button type="button" class="ax" id="aiClr" aria-label="Effacer la conversation avec l’IA" title="Nouvelle conversation" hidden><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>
 <div class="scm" id="scMsgs" aria-live="polite"></div>
 <div class="aiqr" id="scQr" role="group" aria-label="Messages rapides"></div>
 <div class="scpv" id="scPrev" hidden><img id="scPrevI" alt=""><button type="button" id="scPrevX" aria-label="Retirer l’image"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -9007,7 +9007,16 @@ window.GCMFA={guard:guard,pending:function(){return ST.pend},challenge:challenge
 
 (function(){
 "use strict";
-var SB_URL="https://zstfejffovkcqcrjxada.supabase.co",SB_KEY="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){gcErr("supabase.init",e)}window.sb=sb;window.SB_KEY=SB_KEY;
+var SB_URL="https://zstfejffovkcqcrjxada.supabase.co",SB_KEY="sb_publishable_kU8f3001OpW46fKyt7kbCw_v-MbwPa9",sb=null;/* aucune requête de lecture ou de session ne reste bloquée après une mise en veille du téléphone */
+function gcFetch(all){return function(u,o){o=o||{};var url=String(u&&u.url||u),m=String(o.method||"GET").toUpperCase();
+ if(o.signal||typeof AbortController!=="function"||!(all||url.indexOf("/auth/v1/")>-1||(m==="GET"&&url.indexOf("/rest/v1/")>-1)))return fetch(u,o);
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);return fetch(u,Object.assign({},o,{signal:c.signal})).finally(function(){setTimeout(function(){clearTimeout(t)},15000)})}}
+/* verrou de session : 5 s d'attente au maximum (un onglet gelé ne bloque plus le site) */
+function gcLock(n,t,fn){if(!(navigator.locks&&navigator.locks.request)||typeof AbortController!=="function")return fn();var c=new AbortController(),got=false,tm=setTimeout(function(){c.abort()},5000);
+ return navigator.locks.request(n,{signal:c.signal},function(){got=true;clearTimeout(tm);return fn()}).catch(function(e){if(!got){clearTimeout(tm);return fn()}throw e})}
+try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{lock:gcLock},global:{fetch:gcFetch(false)}})}catch(e){gcErr("supabase.init",e)}window.sb=sb;
+/* lectures publiques (produits, prix, stock) : client séparé, indépendant de la session du compte */
+var sbp=null;try{sbp=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"gc-public"},global:{fetch:gcFetch(true)}})}catch(e){gcErr("supabase.public",e)}sbp=sbp||sb;window.SB_KEY=SB_KEY;
 /* Déconnexion sûre : réseau lent ou coupé = la session de cet appareil est quand même effacée */
 if(sb)(function(){var real=sb.auth.signOut.bind(sb.auth),key="sb-"+new URL(SB_URL).hostname.split(".")[0]+"-auth-token";
  function wipe(){try{localStorage.removeItem(key);localStorage.removeItem(key+"-code-verifier");localStorage.removeItem(key+"-user")}catch(e){}return{error:null}}
@@ -9122,7 +9131,7 @@ function loadStock(cb){
   var all=[],size=1000;
   function fail(e){loadStock.busy=0;if(!loadStock.rt){loadStock.rt=1;setTimeout(function(){loadStock.rt=0;loadStock(cb)},4000)}else gcErr("loadStock",e)}
   function page(from){
-    sb.rpc("public_stock_out").order("product_id").order("item_key").range(from,from+size-1).then(function(r){
+    sbp.rpc("public_stock_out").order("product_id").order("item_key").range(from,from+size-1).then(function(r){
       if(r.error||!Array.isArray(r.data))return fail(r.error);
       all=all.concat(r.data);
       if(r.data.length===size)return page(from+size);
@@ -9137,7 +9146,7 @@ function loadStock(cb){
 function goneChanged(){catSig="";if(lastRows){var n=cart.length;applyCatalog(lastRows);if(cart.length<n)try{toast("Un article retiré du catalogue a été enlevé de votre panier.")}catch(e){}}else stockChanged()}
 function loadRemoved(){
   if(!sb||loadRemoved.busy)return;loadRemoved.busy=1;var all=[],size=1000;
-  (function page(from){sb.rpc("public_gone_items").range(from,from+size-1).then(function(r){
+  (function page(from){sbp.rpc("public_gone_items").range(from,from+size-1).then(function(r){
     if(r.error||!Array.isArray(r.data)){loadRemoved.busy=0;window.__goneOk=1;setTimeout(gateCheck,0);return}
     all=all.concat(r.data);if(r.data.length===size)return page(from+size);
     loadRemoved.busy=0;window.__goneOk=1;setTimeout(gateCheck,0);var ks=all.map(function(x){return x.k}).sort();
@@ -9147,7 +9156,7 @@ function loadRemoved(){
 /* Filet de sécurité si le temps réel est coupé */
 setInterval(function(){if(!document.hidden&&navigator.onLine!==false)loadStock()},60000);
 /* serveurs retirés par Shop2Topup : masqués, réaffichés s'ils reviennent */
-function loadGone(){if(!sb||document.hidden)return;sb.rpc("public_gone_servers").then(function(r){if(r.error||!r.data)return;var m={};r.data.forEach(function(x){m[x.k]=1});if(JSON.stringify(m)===JSON.stringify(window.GCGONE||{}))return;window.GCGONE=m;try{goneChanged()}catch(e){}},function(){})}
+function loadGone(){if(!sb||document.hidden)return;sbp.rpc("public_gone_servers").then(function(r){if(r.error||!r.data)return;var m={};r.data.forEach(function(x){m[x.k]=1});if(JSON.stringify(m)===JSON.stringify(window.GCGONE||{}))return;window.GCGONE=m;try{goneChanged()}catch(e){}},function(){})}
 setTimeout(loadGone,800);setInterval(loadGone,60000);
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var rcHold=[],cart=store.get("gc_cart",[]),orders=store.get("gc_orders",[]),prof=store.get("gc_prof",{}),code=null,filter="all";
@@ -10199,7 +10208,18 @@ function flag(n){var s=String(n).toLowerCase().replace(/[0-9_]+/g," ").replace(/
   for(i=0;i<w.length;i++)if(FLW[w[i]])return FLW[w[i]];
   return "GL"}
 var NBURL="https://i.postimg.cc/RZvNn1fP/IMG-20261101-233934.jpg";
-function fixItemImgs(){P.forEach(function(p){if(p.id!=="ff")return;(p.cats||[]).forEach(function(c){c[1].forEach(function(it){if(/newbie\s*bundle/i.test(it[0]))it[3]=NBURL})})})} /* image du Newbie Bundle (Free Fire) */
+/* logos des articles : Free Fire (Newbie Bundle), PUBG Mobile (Web UC), Mobile Legends, Call of Duty Mobile */
+var LGB="https://id-preview--60fb2edf-c3f9-47b6-809f-c86feab75234.lovable.app/__l5e/assets-v1/";
+var ITLOGO={
+ ff:[[/newbie\s*bundle/i,null]],
+ pb:[[/\bweb\s*uc\b/i,"https://i.postimg.cc/Y9xY7mhX/web-uc-madio.png"]],
+ ml:[[/twilight/i,LGB+"fab0c0d5-3b52-4e5b-b5f2-80ff1f28e8fb/02-mobile-legends-twilight-logo.png"],
+  [/diamond\s*pass/i,LGB+"06ced2c6-86e8-40aa-9090-5c4ac9e5233a/03-mobile-legends-diamond-pass-logo.png"],
+  [/super\s*value\s*pass/i,LGB+"4c33bc89-ec97-42d8-a6f4-28761ac6f160/04-mobile-legends-super-value-pass-logo.png"],
+  [/monthly\s*epic\s*bundle/i,LGB+"adbd201c-63a7-4d11-b147-efbd6fcf16f3/05-mobile-legends-monthly-epic-bundle-logo.png"],
+  [/diamonds?\s*$/i,LGB+"de9be868-cf6a-4f20-9858-fc405be25716/01-mobile-legends-diamonds-logo.png"]],
+ cdm:[[/\bCP\b/,LGB+"2383c5ea-8e91-4509-a82b-4c8e69071a0d/06-call-of-duty-mobile-cp-coins-v2.png"]]};
+function fixItemImgs(){P.forEach(function(p){var R=ITLOGO[p.id];if(!R)return;(p.cats||[]).forEach(function(c){c[1].forEach(function(it){for(var i=0;i<R.length;i++)if(R[i][0].test(it[0])){it[3]=R[i][1]||NBURL;break}})})})}
 var FITC={},FITR=null;
 function gcMeasure(url,cb){if(!FITC[url])FITC[url]=new Promise(function(res,rej){var m=new Image();m.crossOrigin="anonymous";m.referrerPolicy="no-referrer";
   m.onload=function(){try{var W=m.naturalWidth,H=m.naturalHeight;if(!W||!H)throw 0;var S=160,cw=S,ch=Math.max(1,Math.min(S*3,Math.round(S*H/W))),cv=document.createElement("canvas");cv.width=cw;cv.height=ch;var x=cv.getContext("2d");x.drawImage(m,0,0,cw,ch);
@@ -11218,9 +11238,12 @@ function applyCatalog(rows){
   rerender()
 }
 function catDone(){if(!catLoading)return;try{var cc=JSON.parse(localStorage.getItem("gc_catc")||"null");if(cc&&Array.isArray(cc.rows)&&cc.rows.length){lastRows=cc.rows;applyCatalog(lastRows);return}}catch(e){}catLoading=false;rerender()}
-function loadCatalog(){if(!sb){catDone();return}(SET_READY?Promise.resolve():loadSettings()).then(function(){return sb.from("products").select("id,kind,name,position,data").order("position",{ascending:true})}).then(function(r){if(r.error||!r.data||!r.data.length){catFail();return}lastRows=r.data;try{localStorage.setItem("gc_catc",JSON.stringify({t:Date.now(),rows:r.data}))}catch(e){try{localStorage.removeItem("gc_catc")}catch(_){}}applyCatalog(lastRows)}).catch(function(){catFail()})}
+function loadCatalog(){if(!sb){catDone();return}(SET_READY?Promise.resolve():loadSettings()).then(function(){return sbp.from("products").select("id,kind,name,position,data").eq("active",true).order("position",{ascending:true})}).then(function(r){if(r.error||!r.data||!r.data.length){catFail();return}lastRows=r.data;try{localStorage.setItem("gc_catc",JSON.stringify({t:Date.now(),rows:r.data}))}catch(e){try{localStorage.removeItem("gc_catc")}catch(_){}}applyCatalog(lastRows)}).catch(function(){catFail()})}
 var catTry=0;function catFail(){if(!catLoading)return;if(++catTry<6){setTimeout(loadCatalog,4000);return}catDone()}
 setTimeout(catDone,45000);
+/* réseau lent : les derniers produits connus s'affichent, puis se mettent à jour */
+setTimeout(function(){try{if(catLoading&&localStorage.getItem("gc_catc"))catDone()}catch(e){}},3500);
+setTimeout(function(){if(!catLoading)gateOpen()},6000);
 /* --- Service : page « indisponible », blocage et synchronisation --- */
 function svcHtml(){var m=SVC_MSG.split(". ");return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>'+esc(m[0]+".")+'</h3><p>'+esc(m.slice(1).join(". "))+'</p><div class="svcd" aria-hidden="true"><i></i><i></i><i></i></div></div></div>'}
 function svcBlock(){try{gcTrack("service_blocked",{view:current})}catch(e){}var sh=$("#sheet");if(sh)sh.classList.remove("on");go("game")}
@@ -11229,7 +11252,7 @@ function svcSet(on){on=!!on;if(on===SVC_ON)return;SVC_ON=on;try{localStorage.set
   try{save()}catch(e){}try{rerender()}catch(e){gcErr("svcSet",e)}}
 window.svcSet=svcSet;
 
-function loadSettings(){if(!sb)return Promise.resolve();return sb.from("settings").select("key,value").then(function(r){if(r.error||!r.data){console.warn("settings",r.error&&r.error.message);return}var ch=false;r.data.forEach(function(s){var v=Number(s.value);if(s.key==="service")svcSet(v!==0);if(s.key==="rate"&&v>=100&&v!==RATE){RATE=v;ch=true;try{localStorage.setItem("gc_rate",String(v))}catch(e){}}if(s.key==="market"&&v>=100&&v!==MARKET){MARKET=v;ch=true;try{localStorage.setItem("gc_market",String(v))}catch(e){}}if(s.key==="fee"&&v>=0&&v!==FEE){FEE=v;ch=true}});if(ch){catSig="";if(lastRows)applyCatalog(lastRows);else rerender()}}).catch(function(e){console.warn(e)}).then(function(){SET_READY=true})}
+function loadSettings(){if(!sb)return Promise.resolve();return sbp.from("settings").select("key,value").then(function(r){if(r.error||!r.data){console.warn("settings",r.error&&r.error.message);return}var ch=false;r.data.forEach(function(s){var v=Number(s.value);if(s.key==="service")svcSet(v!==0);if(s.key==="rate"&&v>=100&&v!==RATE){RATE=v;ch=true;try{localStorage.setItem("gc_rate",String(v))}catch(e){}}if(s.key==="market"&&v>=100&&v!==MARKET){MARKET=v;ch=true;try{localStorage.setItem("gc_market",String(v))}catch(e){}}if(s.key==="fee"&&v>=0&&v!==FEE){FEE=v;ch=true}});if(ch){catSig="";if(lastRows)applyCatalog(lastRows);else rerender()}}).catch(function(e){console.warn(e)}).then(function(){SET_READY=true})}
 
 /* --- profil : panier, livraison, ID de jeu synchronisés entre appareils --- */
 var lastProf="",userCh=null,curUid=null,profReady=false;
@@ -11279,7 +11302,9 @@ if(sb){
   sb.channel("gc-ord-del").on("postgres_changes",{event:"DELETE",schema:"public",table:"orders"},function(p){var id=p&&p.old&&p.old.id;if(!id)return;var n0=orders.length;orders=orders.filter(function(o){return !(o.id===id&&o.tk)});if(orders.length!==n0)oRefresh()}).subscribe();
   document.addEventListener("visibilitychange",function(){if(!document.hidden){loadSettings();loadCatalog();loadStock();syncSb();syncPay()}});
   setInterval(function(){if(!document.hidden)loadSettings()},60000);
-  window.addEventListener("online",function(){loadSettings();loadCatalog();loadStock();syncSb();syncPay()})
+  window.addEventListener("online",function(){loadSettings();loadCatalog();loadStock();syncSb();syncPay()});
+  /* page rendue par le bouton Retour (cache du navigateur) : tout est relu */
+  window.addEventListener("pageshow",function(e){if(!e.persisted)return;loadStock.busy=0;loadRemoved.busy=0;loadSettings();loadCatalog();loadStock();syncSb();syncPay()})
 }
 
 /* --- suppression du compte (profil, ID, panier ; commandes anonymisées) --- */
@@ -12760,7 +12785,8 @@ function mNm(id){var t=mTh(id);return t&&t.client_name||"Client"}
 function mBadge(){var n=M.th.reduce(function(a,t){return a+(t.unread_admin||0)},0),b=g("nb-msg");if(b)b.textContent=n||"";return n}
 async function mLoadTh(){M.th=rq(await sb.from("chat_threads").select("user_id,client_name,last_body,last_at,last_sender,unread_admin,created_at").order("last_at",{ascending:false}).limit(300));mBadge();xavLoad(M.th.map(function(t){return t.user_id})).then(function(ch){if(ch&&S.v==="msg"){mDrawList();if(M.cur&&g("mgc")&&g("mgc").querySelector(".mgh .mga")){var a=g("mgc").querySelector(".mgh .mga");a.innerHTML=xav(M.cur,mNm(M.cur))}}});
  if(M.cur&&!mTh(M.cur)){M.cur=null;var mg=g("mg");if(mg){mg.classList.remove("in");g("mgc").innerHTML='<div class="mgph">Cette conversation a été supprimée.</div>'}}if(S.v==="msg")mDrawList()}
-async function mStatus(){var r=await sb.from("support_status").select("online").eq("id",1).maybeSingle();M.on=!!(r.data&&r.data.online)}
+async function mStatus(){var r=await sb.from("support_status").select("online").eq("id",1).maybeSingle();if(!r.error&&r.data)M.on=!!r.data.online}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&g("mgTog")&&!M.busy)mStatus().then(mTog).catch(function(){})});
 function mTog(){var b=g("mgTog");if(!b)return;b.className="mgsw "+(M.on?"on":"off")+(M.busy?" bz":"");b.setAttribute("role","switch");b.setAttribute("aria-checked",M.on?"true":"false");b.setAttribute("aria-label","Statut du support : "+(M.on?"en ligne":"hors ligne"));b.disabled=!!M.busy;if(!b.querySelector(".mgswt"))b.innerHTML='<span class="mgswl"></span><span class="mgswt" aria-hidden="true"><i></i></span>';b.querySelector(".mgswl").textContent=M.on?"En ligne":"Hors ligne"}
 function mDrawList(){var l=g("mgl");if(!l)return;var q=M.q.trim().toLowerCase(),r=M.th.filter(function(t){return !q||(t.client_name||"").toLowerCase().indexOf(q)>-1});
  l.innerHTML=r.length?r.map(function(t){var u=t.unread_admin>0;return '<button class="mgi'+(t.user_id===M.cur?" on":"")+(u?" un":"")+'" data-m="th" data-i="'+esc(t.user_id)+'"><span class="mga">'+xav(t.user_id,t.client_name||"C")+'</span><span class="mgx"><b>'+esc(t.client_name||"Client")+'</b><small>'+(t.last_sender==="admin"?"Vous : ":"")+esc(t.last_body)+'</small></span><span class="mgr">'+mS(t.last_at)+(u?'<em>'+t.unread_admin+'</em>':"")+'</span></button>'}).join(""):'<p class="mgph">Aucune conversation.</p>'}
@@ -13713,7 +13739,12 @@ function onTyp(p){var d=p&&p.payload;if(!d||!uid)return;if(d.on===false){typHide
 function onSeen(){if(!uAd)return;uAd=0;render(false)}
 function onEdit(p){var n=p&&p.new;if(!n||!n.id)return;var x=msgs.filter(function(y){return y.id===n.id})[0];if(x){x.body=n.body;x.edited_at=n.edited_at;render(false)}}
 function badge(){bd.hidden=!unread;bd.textContent=unread>9?"9+":unread}
-function setSt(on){var d=$("#scDot");d.className="scd"+(on?" on":"");d.parentNode.title=on?"Admin en ligne":"Admin hors ligne"}
+function setSt(on){var k=on===null?"wait":on?"on":"off",t=on===null?"Vérification…":on?"En ligne":"Hors ligne",d=$("#scDot"),p=$("#scAdmSt"),w=$("#scw");d.className="scd "+k;d.parentNode.title="Admin : "+t;if(p){p.className="scst "+k;var e=p.querySelector("em");if(e.textContent!==t)e.textContent=t}if(w)w.setAttribute("data-adm",k)}
+/* le statut est relu au retour sur le site, au retour d'internet et toutes les 20 s quand le chat est ouvert */
+function stSync(){var u0=uid;if(!u0||document.hidden||navigator.onLine===false)return;sb.from("support_status").select("online").eq("id",1).maybeSingle().then(function(r){if(uid===u0&&!r.error&&r.data)setSt(!!r.data.online)},function(){})}
+document.addEventListener("visibilitychange",stSync);window.addEventListener("online",stSync);window.addEventListener("offline",function(){setSt(null)});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#scFab,#scT1"))stSync()});
+setInterval(function(){if(document.body.classList.contains("sc-open"))stSync()},20000);
 function add(m){if(msgs.some(function(x){return x.id===m.id}))return false;msgs.push(m);msgs.sort(function(a,b){return a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0});return true}
 function resolveImgs(){[].forEach.call(ml.querySelectorAll("img[data-p]"),function(im){var p=im.dataset.p;if(sig[p]){im.src=sig[p];return}
  sb.storage.from("chat").createSignedUrl(p,3600).then(function(r){if(r.data&&r.data.signedUrl){sig[p]=r.data.signedUrl;if(im.isConnected)im.src=r.data.signedUrl}})})}
@@ -13732,14 +13763,14 @@ function load(){var u0=uid;if(!u0)return;loadAd();
   if(!r[0].error&&r[0].data){r[0].data.forEach(add);render(true)}
   if(r[2].data)setSt(!!r[2].data.online);
   unread=(r[1].data&&r[1].data.unread_client)||0;badge();if(isOpen&&!document.hidden)markRead()}).catch(function(){})}
-function sub(){var u0=uid;
+function sub(){var u0=uid;setSt(null);
  ch=sb.channel("gc-chat-"+u0,{config:{broadcast:{self:false}}}).on("broadcast",{event:"typing"},onTyp).on("broadcast",{event:"seen"},onSeen).on("postgres_changes",{event:"UPDATE",schema:"public",table:"chat_messages",filter:"user_id=eq."+u0},onEdit).on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"user_id=eq."+u0},function(p){var m=p&&p.new;if(!m||uid!==u0)return;if(m.sender==="admin")typHide();
   if(m.sender==="client"&&add(m)){uAd++;render(true);return}
   if(add(m)){render(true);if(m.sender==="admin"){if(isOpen&&!document.hidden)markRead();else{unread++;badge();ping();toast("Nouveau message du Support")}}}})
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"chat_threads",filter:"user_id=eq."+u0},function(p){if(uid!==u0||!p||!p.new)return;var n=Number(p.new.unread_admin);if(isFinite(n)&&n!==uAd){uAd=n;render(false)}})
  .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_threads",filter:"user_id=eq."+u0},function(){if(uid!==u0)return;msgs=[];seen={};sig={};unread=0;uAd=0;badge();render(true)})
  .subscribe(function(s){if(s==="SUBSCRIBED")load()});
- chs=sb.channel("gc-support-status").on("postgres_changes",{event:"*",schema:"public",table:"support_status"},function(p){if(p&&p.new)setSt(!!p.new.online)}).subscribe()}
+ chs=sb.channel("gc-support-status").on("postgres_changes",{event:"*",schema:"public",table:"support_status"},function(p){if(p&&p.new)setSt(!!p.new.online)}).subscribe(function(st){if(st==="SUBSCRIBED")stSync()})}
 function teardown(){typHide();clearInterval(adTm);uAd=0;if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}if(chs){try{sb.removeChannel(chs)}catch(e){}chs=null}
  uid=null;msgs=[];seen={};unread=0;sig={};badge();closeW();inp.value="";clearPv();document.body.classList.remove("sc-in")}
 function setUser(u){var id=u?u.id:null;if(id===uid)return;teardown();if(!id)return;uid=id;document.body.classList.add("sc-in");render(true);load();sub();adPoll()}
@@ -15964,14 +15995,59 @@ o.observe(document.body,{childList:true});var a=document.getElementById("adm");i
 
 
 
+<style id="gc-status">
+@keyframes gcBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.78)}}
+@keyframes gcPing{0%{box-shadow:0 0 0 0 var(--pc)}75%,100%{box-shadow:0 0 0 8px transparent}}
+html body #scDot.scd{--pc:rgba(239,68,68,.75);background:#ef4444;animation:gcPing 1.5s ease-out infinite!important}
+html body #scDot.scd.on{--pc:rgba(34,197,94,.8);background:#22c55e;animation-duration:1.2s!important}
+html body #scDot.scd.wait{background:#94a3b8;animation:none!important}
+html body #scw .scst i{--pc:rgba(239,68,68,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
+html body #scw .scst.on i{--pc:rgba(34,197,94,.75);animation-duration:1.1s,1.1s}
+html body #scw .scst.wait{background:#e2e8f0;color:#475569}
+html body #scw .scst.wait i{background:#94a3b8;animation:none}
+html body #scw.ai #scAdmSt{display:none}
+#scw #scT1::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#94a3b8;vertical-align:1px}
+#scw[data-adm="on"] #scT1::before{--pc:rgba(34,197,94,.75);background:#22c55e;animation:gcBlink 1.1s ease-in-out infinite,gcPing 1.1s ease-out infinite}
+#scw[data-adm="off"] #scT1::before{--pc:rgba(239,68,68,.7);background:#ef4444;animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
+html body #adm .mgsw .mgswl::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--r);--pc:rgba(255,93,108,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
+html body #adm .mgsw.on .mgswl::before{background:var(--a);--pc:rgba(61,220,151,.75);animation-duration:1.1s,1.1s}
+@media(prefers-reduced-motion:reduce){html body #scDot.scd,html body #scw .scst i,#scw #scT1::before,html body #adm .mgsw .mgswl::before{animation:none!important}}
+</style>
+<style id="gc-fab-in">
+@keyframes gcFabIn{0%{opacity:0;transform:translateY(22px) scale(.5)}65%{opacity:1;transform:translateY(-4px) scale(1.07)}100%{opacity:1;transform:none}}
+@keyframes gcFabRing{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+html body .scfab,html body .wafab{animation:gcFabIn .55s cubic-bezier(.25,.9,.35,1) .3s both}
+html body .scfab::after,html body .wafab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #3b82f6;opacity:0;pointer-events:none;animation:gcFabRing .9s ease-out .75s 2}
+html body.sc-open .scfab::after{display:none}
+@media(prefers-reduced-motion:reduce){html body .scfab,html body .wafab,html body .scfab::after,html body .wafab::after{animation:none!important}}
+</style>
 <script id="gc-line-anim-js">
-/* la ligne verte se remplit à l'ouverture du suivi, puis à chaque nouvelle étape validée (même après une mise à jour en direct) */
-(function(){var box=document.getElementById("oBox");if(!box||!window.MutationObserver)return;var seen={};
-function run(){var o=box.querySelector(".o3");if(!o)return;var id=((o.querySelector(".o3tt p")||{}).textContent||"").split(" ")[0],now=Date.now(),n=0;
- if(!o.classList.contains("na")&&!o.__gf){o.__gf=1;seen={}}
- Array.prototype.forEach.call(o.querySelectorAll(".stl>.sti"),function(li,k){if(!li.classList.contains("ok")||!li.nextElementSibling)return;var key=id+":"+k;
-  if(!seen[key])seen[key]=now+250+(n++)*450;var d=seen[key]-now;if(d>-600&&!li.classList.contains("gf")){li.style.setProperty("--d",d+"ms");li.classList.add("gf");setTimeout(function(){li.classList.remove("gf")},d+650)}})}
-new MutationObserver(run).observe(box,{childList:true,subtree:true});run()})();
+/* Suivi progressif : la ligne avance étape par étape jusqu'à « Livrée », à l'ouverture comme en direct.
+   Seule la ligne bouge ; chaque étape se valide quand la ligne l'atteint. */
+(function(){var box=document.getElementById("oBox");if(!box||!window.MutationObserver)return;
+var cur="",shown=0,timer=0,busy=false,MS=650,still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+function items(){return box.querySelectorAll(".stl>.sti")}
+function wait(li,first){li.classList.remove("ok","rj","on","nok","nrj","non","noff","gf");li.classList.add(first?"on":"off");
+ var d=li.querySelector(".std");if(d)d.innerHTML=first?"<i></i>":"<em></em>";var t=li.querySelector("time");if(t)t.style.visibility="hidden";var m=li.querySelector("small");if(m)m.style.visibility="hidden"}
+function reveal(li){var f=li.__f;if(!f)return;li.className=f.c;li.innerHTML=f.h}
+function run(){var l=items();if(!l.length||document.body.getAttribute("data-gcv")!=="order")return;
+ if(l[0].__f)return;
+ var id=((box.querySelector(".o3tt p")||{}).textContent||"").split(" ")[0];
+ if(id!==cur){cur=id;shown=0}
+ clearTimeout(timer);
+ var goal=0;Array.prototype.forEach.call(l,function(li,k){li.__f={c:li.className,h:li.innerHTML};if(goal===k&&(li.classList.contains("ok")||li.classList.contains("rj")))goal=k+1});
+ if(still||shown>=goal){shown=goal;return}
+ for(var k=shown;k<l.length;k++)wait(l[k],k===shown);
+ step(goal)}
+function step(goal){timer=setTimeout(function(){var l=items(),li=l[shown];if(!li)return;reveal(li);
+  if(li.nextElementSibling&&li.classList.contains("ok")){li.classList.add("gf");li.style.setProperty("--d","0ms")}
+  shown++;
+  if(shown<goal){var n=l[shown];n.classList.remove("off");n.classList.add("on");var d=n.querySelector(".std");if(d)d.innerHTML="<i></i>";step(goal)}
+  else for(var k=shown;k<l.length;k++)reveal(l[k])},MS)}
+new MutationObserver(run).observe(box,{childList:true});
+/* en quittant le détail, la prochaine ouverture rejoue le suivi */
+new MutationObserver(function(){if(document.body.getAttribute("data-gcv")!=="order"){clearTimeout(timer);cur="";shown=0}else run()}).observe(document.body,{attributes:true,attributeFilter:["data-gcv"]});
+run()})();
 </script>
 <script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(window.gcAcctOn&&window.gcAcctOn())window.gcAcRefresh()}catch(e){}});</script>
 
