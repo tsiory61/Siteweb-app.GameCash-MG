@@ -2737,7 +2737,8 @@ section.gh3.gh3 .gh3c .hmb{display:inline}
 
 /* ===== Sans fond blanc : images d'articles détourées automatiquement ===== */
 .pim img[data-cp]{transition:opacity .25s}
-.pim img[data-cp]:not([data-cut="done"]){opacity:0}
+.pim img[data-cp].cut,.pim img[data-cp].s2t{animation:gcCutIn .3s ease}@keyframes gcCutIn{from{opacity:.3}}
+
 .pim img.cut{background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .pg .pt .pim img.cut{border-radius:0}
 </style>
@@ -9969,7 +9970,7 @@ function oLabels(o){var st=stat(o),pq=payState(o),k=st[0],ex=isExp(o),dvs=(o.dv&
 function oCard(o,ix){var L=oLabels(o),its=o.it||[],art=its.filter(function(x){return !/^(UID|Paiement)/.test(x)}),more=art.length-1,p=pOf(o),pk=oPack(p,art[0]),
   th=pk?cov(pk):p?cov(p):'<div class="cov light"><i><svg><use href="#i-pad"/></svg></i></div>',s0=oSplit(art[0]||"Commande"),
   qt=art.reduce(function(n,x){return n+oSplit(x).q},0)||1;
-  return '<article class="ho hy hc hv k'+L.k+((HFL[o.id]&&Date.now()-HFL[o.id]<2500)?" hfl":"")+'" data-oid="'+esc(o.id)+'" tabindex="0" role="button" aria-label="Voir la commande '+esc(o.id)+'"><div class="hv1"><div class="ot">'+th+'</div>'+
+  return '<article class="ho hy hc hv k'+L.k+((typeof HFL==="object"&&HFL&&HFL[o.id]&&Date.now()-HFL[o.id]<2500)?" hfl":"")+'" data-oid="'+esc(o.id)+'" tabindex="0" role="button" aria-label="Voir la commande '+esc(o.id)+'"><div class="hv1"><div class="ot">'+th+'</div>'+
   '<div class="hvm"><b>'+esc(s0.g)+(more>0?'<em>+'+more+'</em>':'')+'</b>'+((s0.p||qt>1)?'<small>'+esc(s0.p)+(s0.p&&qt>1?' · ':'')+(qt>1?'×'+qt:'')+'</small>':'')+'</div><strong>'+ar(otm(o))+'</strong></div>'+
   '<div class="hv2"><div><small>Paiement</small><span class="hvs k'+L.ps[1]+'">'+esc(L.ps[0])+'</span></div><div><small>Livraison</small><span class="hvs k'+L.ds[1]+'">'+esc(L.ds[0])+'</span></div></div>'+
   '<div class="hv3"><span>'+esc(dLbl(o))+'</span><span>'+esc(o.id)+'</span>'+(o.ai?'<em>Assistance IA</em>':'')+'<svg class="hcg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>'+(window.gcCd?gcCd(o):'')+'</article>'}
@@ -10276,11 +10277,14 @@ document.addEventListener("load",function(e){
   s2tGet(u);
   S2TC[u].then(function(t){if(t&&im.getAttribute("src")===u)s2tApply(im,t)})
 },true);
+var CUTD={},CUTQ=[],CUTBUSY=false;
+function gcQ(f){CUTQ.push(f);if(!CUTBUSY){CUTBUSY=true;setTimeout(gcPump,30)}}
+function gcPump(){var f=CUTQ.shift();if(!f){CUTBUSY=false;return}try{f()}catch(e){}setTimeout(gcPump,30)}
 function gcCutRun(url){
   if(CUTC[url])return CUTC[url];
   return CUTC[url]=new Promise(function(res,rej){
     var m=new Image();m.crossOrigin="anonymous";m.referrerPolicy="no-referrer";
-    m.onload=function(){try{
+    m.onload=function(){gcQ(function(){try{
       var W=m.naturalWidth,H=m.naturalHeight;if(!W||!H)throw 0;
       var s2=s2tTile(m);if(s2){res(s2);return}
       var k=Math.min(1,448/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),n=w*h,
@@ -10311,16 +10315,16 @@ function gcCutRun(url){
           o=document.createElement("canvas");o.width=ex-sx+1;o.height=ey-sy+1;
       o.getContext("2d").drawImage(cv,sx,sy,o.width,o.height,0,0,o.width,o.height);
       res(o.toDataURL("image/png"))
-    }catch(e){rej(e)}};
+    }catch(e){rej(e)}})};
     m.onerror=function(){rej("load")};m.src=url})}
 window.gcCut=function(im){
   if(im.getAttribute("data-cut"))return;im.setAttribute("data-cut","busy");
   var u=im.currentSrc||im.src,fin=function(){im.setAttribute("data-cut","done")};
   if(!u||u.indexOf("data:")===0){fin();return}
   var t=setTimeout(fin,4000);
-  gcCutRun(u).then(function(d){clearTimeout(t);im.onload=null;im.src=d;im.classList.add(S2T[d]?"s2t":"cut");fin()},function(e){clearTimeout(t);if(e!=="nobg"&&e!=="load")im.classList.add("wbg");fin()})};
+  gcCutRun(u).then(function(d){CUTD[u]=d;clearTimeout(t);im.onload=null;im.src=d;im.classList.add(S2T[d]?"s2t":"cut");fin()},function(e){clearTimeout(t);if(e!=="nobg"&&e!=="load")im.classList.add("wbg");fin()})};
 function pim(p,it){var im=it[3]||p.l,bg="";if(im&&/^data:image\/svg/i.test(im))im="";
-  return '<div class="pim'+bg+(im?' hi':'')+'"><i>'+ic(p)+'</i>'+(im?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async"'+(/weekly\s*lite/i.test(it[0])?' class="zl" onload="gcFit(this);this.classList.add(\'ld\')"':' data-cp="1" onload="gcCut(this)"')+' src="'+esc(im)+'" alt="" onerror="this.parentNode.classList.remove(\'hi\');this.remove()">':'')+'</div>'}
+  return '<div class="pim'+bg+(im?' hi':'')+'"><i>'+ic(p)+'</i>'+(im?CUTD[im]?'<img data-cp="1" data-cut="done" class="'+(S2T[CUTD[im]]?'s2t':'cut')+'" src="'+CUTD[im]+'" alt="">':'<img referrerpolicy="no-referrer" loading="lazy" decoding="async"'+(/weekly\s*lite/i.test(it[0])?' class="zl" onload="gcFit(this);this.classList.add(\'ld\')"':' data-cp="1" onload="gcCut(this)"')+' src="'+esc(im)+'" alt="" onerror="this.parentNode.classList.remove(\'hi\');this.remove()">':'')+'</div>'}
 var gtyp="",SRVRE=/direct\s*top\s*-?up|\bservers?\b|\bregion\b|\((?:steam|epic|google|apple)[^)]*\)|\b(?:sg|eu|mena|latam|cis|global|us|usa|uk)\b/i;
 function isSrv(n){if(flag(n)!=="GL")return true;if(/\bcards?\b/i.test(n)&&!/direct/i.test(n))return false;return SRVRE.test(n)}
 function srvLb(n){var t=String(n).replace(/direct\s*top\s*-?up/ig," ").replace(/\s+/g," ").trim();return t||String(n)}
@@ -10485,6 +10489,7 @@ function renderGame(keep){
   '<div class="pg gxg'+(cl?' gxc':'')+'">'+
   list.map(function(r){var it=r[0],ii=r[1],id=p.id+"-"+ci+"-"+ii,o=OUT[id],bd=(!o&&it[5])?'<span class="gxb'+(/invitation/i.test(it[5])?' inv':'')+'">'+esc(it[5])+'</span>':'';if(!o&&window.gcNew&&gcNew(p.id,it[0]))bd='<span class="hotb" data-end="'+gcNew(p.id,it[0])+'">Nouveau</span>';
     return '<div class="pt gxt'+(o?' out':'')+'">'+pim(p,it)+bd+'<div class="gxi">'+gcTitle(it,eur,cl||/card/i.test(c[0]))+'<div class="gxr"><div class="gxp"><b>'+eur(it[1])+'</b>'+(it[2]?'<s>'+eur(it[2])+'</s>':'')+'</div><button type="button" class="btn add" '+(o?'disabled aria-disabled="true" aria-label="Indisponible"':'data-add="'+id+'" aria-label="Ajouter '+esc(String(it[0]))+' au panier"')+'><span>'+PLUS+'</span></button></div></div>'+(cl?"":gxUsd(it[1]))+'</div>'}).join("")+'</div>';
+[].slice.call(box.querySelectorAll('.pg .pim img[loading]'),0,6).forEach(function(i){i.loading="eager"});
 if(kb&&kb.dataset.pid===String(p.id)){var nb0=box.querySelector(".gxbn");if(nb0)nb0.replaceWith(kb);window.scrollTo(0,ksy)}
 var ap=box.querySelector(".pill.on");if(ap&&ap.parentNode)ap.parentNode.scrollLeft=Math.max(0,ap.offsetLeft-ap.parentNode.offsetLeft-12);
 if(gFresh){gFresh=false;var pg0=box.querySelector(".pg");if(pg0)gReveal(pg0)}
@@ -13067,7 +13072,7 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  if(t.dataset.lg){e.preventDefault();lgGuest(t.dataset.lg);return}
  if(t.dataset.lgback){LGK=null;renderAcc();try{window.scrollTo(0,0)}catch(x){}return}
  if(t.dataset.lgjoin){LGK=null;tab="up";renderAcc();try{window.scrollTo(0,0)}catch(x){}}});
-function acView(){return AXV[atab]?atab:"menu"}
+function acView(){return typeof AXV==="object"&&AXV&&AXV[atab]?atab:"menu"}
 function rpSub(){var n=window.gcReportCount?window.gcReportCount():0;return n?n+" signalement"+(n>1?"s":"")+" en traitement":"Paiement, recharge non reçue, compte ou affichage du site"}
 function acTitle(){var v=acView();return v==="menu"?"Mon compte":AXV[v][1]}
 function axHead(u,badge){return '<div class="axtop"><div class="axavw"><div class="axav'+(AP.phBusy?" busy":"")+'">'+avHtml(u)+'</div><button type="button" class="axcam" data-phpick="1" aria-label="Changer la photo de profil" title="Changer la photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div><div class="axwho"><h2>'+esc(u.n)+'</h2><p>'+esc(u.ps?"@"+u.ps:u.m)+'</p>'+(badge?'<div class="axb"><span><svg><use href="#i-user"/></svg>Membre GameCash</span></div>':'')+'</div></div><div class="axid"><small>MATRICULE CLIENT</small><b>'+cid(u)+'</b><button class="cp cpi" data-copy="'+cid(u)+'" aria-label="Copier le matricule" title="Copier">'+CPI+'</button></div>'}
@@ -15996,17 +16001,16 @@ o.observe(document.body,{childList:true});var a=document.getElementById("adm");i
 
 
 <style id="gc-status">
-@keyframes gcBlink{0%,100%{opacity:1;transform:scale(1.15)}50%{opacity:.25;transform:scale(.8)}}
-@keyframes gcPing{0%{box-shadow:0 0 0 0 var(--pc)}75%,100%{box-shadow:0 0 0 8px transparent}}
-html body #scw .scst i{--pc:rgba(239,68,68,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
-html body #scw .scst.on i{--pc:rgba(34,197,94,.75);animation-duration:1.1s,1.1s}
-html body #scw .scst.wait{background:#e2e8f0;color:#475569}
-html body #scw .scst.wait i{background:#94a3b8;animation:none}
+/* status tsotra : teboka kely + soratra */
+@keyframes gcBlink{50%{opacity:.55}}
+html body #scw #scAdmSt{background:none;border:0;padding:0;gap:6px;color:#fff;font-size:.76rem;font-weight:600;line-height:1.2}
+html body #scw #scAdmSt i{width:8px;height:8px;background:#f87171;box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:gcBlink 1.6s ease-in-out infinite}
+html body #scw #scAdmSt.on i{background:#4ade80}
+html body #scw #scAdmSt.wait i{background:#cbd5e1;animation:none}
 html body #scw.ai #scAdmSt{display:none}
-html body #scw #scAdmSt i{width:9px;height:9px}
-html body #adm .mgsw .mgswl::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--r);--pc:rgba(255,93,108,.7);animation:gcBlink 1.4s ease-in-out infinite,gcPing 1.4s ease-out infinite}
-html body #adm .mgsw.on .mgswl::before{background:var(--a);--pc:rgba(61,220,151,.75);animation-duration:1.1s,1.1s}
-@media(prefers-reduced-motion:reduce){html body #scw .scst i,html body #adm .mgsw .mgswl::before{animation:none!important}}
+html body #adm .mgsw .mgswl::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--r);animation:gcBlink 1.6s ease-in-out infinite}
+html body #adm .mgsw.on .mgswl::before{background:var(--a)}
+@media(prefers-reduced-motion:reduce){html body #scw #scAdmSt i,html body #adm .mgsw .mgswl::before{animation:none}}
 </style>
 <style id="gc-line-slow">
 html body #v-order .sti.ok.gf::before{animation:stFill .9s cubic-bezier(.45,0,.55,1) var(--d,0ms) both}
@@ -16204,5 +16208,6 @@ window.gcHelp=function(){if(document.getElementById("gcHs"))return;var w=documen
 setInterval(tick,250);load();setInterval(function(){if(!document.hidden)load()},60000);
 })();
 </script>
+<script>/* actualisation sur #history ou #account : redessiner une fois tout chargé */try{var gcH=location.hash;if((gcH==="#history"||gcH==="#account")&&typeof go==="function")go(gcH.slice(1),true)}catch(e){}</script>
 </body>
 </html>
