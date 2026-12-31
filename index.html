@@ -11387,7 +11387,7 @@ function unmodal(){var m=g("xm");if(m){m.hidden=true;m.innerHTML=""}}
 /* thème du panneau Admin : indépendant de celui du site ; sombre par défaut */
 function thGet(){var v=null;try{v=JSON.parse(localStorage.getItem("gc_adm_theme"))}catch(e){}S.th=v==="light"?"light":"dark";return S.th}
 function thApply(){var l=thGet()==="light";A.classList.toggle("lt",l);var b=A.querySelector('[data-a="thm"]');if(b){b.innerHTML=I(l?"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z":"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4");b.title=l?"Passer au thème sombre":"Passer au thème clair"}}
-function shell(){A.innerHTML='<aside class="xs"><div class="xl"><i class="xlg"><img class="gclogo" src="/logo.png" alt="GameCash MG" decoding="async"></i><b>GameCash<small>Console admin</small></b></div><div class="xn2'+(S.pgo?" phopen":"")+'">'+NAV.map(function(n,i){var XG={orders:"Ventes & support",ann:"Communauté",s2t:"Catalogue & stock",users:"Gestion"};return (XG[n[0]]?'<p class="xgl">'+XG[n[0]]+'</p>':"")+'<button data-v="'+n[0]+'">'+I(n[2])+'<span>'+n[1]+'</span><em id="nb-'+n[0]+'"></em></button>'+(i===0?phGroup():"")}).join("")+'</div><div class="xf"><small>'+esc(S.mail)+'</small><button data-a="mfa">Sécurité (2FA)</button><button class="d" data-a="out">Déconnexion</button></div></aside><div class="xsc" data-a="menu"></div><div class="xw0"><div class="xh"><button class="bg" data-a="menu" aria-label="Menu">'+I("M4 6h16M4 12h16M4 18h16")+'</button><h1 id="xt"></h1><span class="xclkh" title="Heure de Madagascar"><i class="lvd"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="xclk">--:--:--</b></span><button data-a="thm" aria-label="Changer de thème"></button><button data-a="ref" aria-label="Actualiser">'+I("M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5")+'</button></div><div class="xd" id="xd" hidden></div><div class="xv" id="xv"></div></div><div class="xm" id="xm" hidden></div><div class="xn" id="xn"></div>';thApply();setTimeout(repBadge,700)}
+function shell(){A.innerHTML='<aside class="xs"><div class="xl"><i class="xlg"><img class="gclogo" src="/logo.png" alt="GameCash MG" decoding="async"></i><b>GameCash<small>Console admin</small></b></div><div class="xn2'+(S.pgo?" phopen":"")+'">'+NAV.map(function(n,i){var XG={orders:"Ventes & support",ann:"Communauté",s2t:"Catalogue & stock",users:"Gestion"};return (XG[n[0]]?'<p class="xgl">'+XG[n[0]]+'</p>':"")+'<button data-v="'+n[0]+'">'+I(n[2])+'<span>'+n[1]+'</span><em id="nb-'+n[0]+'"></em></button>'+(i===0?phGroup():"")}).join("")+'</div><div class="xf"><small>'+esc(S.mail)+'</small><button data-a="mfa">Sécurité (2FA)</button><button class="d" data-a="out">Déconnexion</button></div></aside><div class="xsc" data-a="menu"></div><div class="xw0"><div class="xh"><button class="bg" data-a="menu" aria-label="Menu">'+I("M4 6h16M4 12h16M4 18h16")+'</button><h1 id="xt"></h1><button type="button" class="xsol" data-a="s2tgo" aria-label="Solde Shop2Topup : ouvrir">'+I("M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z")+'<b>… $</b></button><span class="xclkh" title="Heure de Madagascar"><i class="lvd"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="xclk">--:--:--</b></span><button data-a="thm" aria-label="Changer de thème"></button><button data-a="ref" aria-label="Actualiser">'+I("M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5")+'</button></div><div class="xd" id="xd" hidden></div><div class="xv" id="xv"></div></div><div class="xm" id="xm" hidden></div><div class="xn" id="xn"></div>';thApply();setTimeout(repBadge,700)}
 
 async function lo(){
   var d=rq(await sb.from("orders").select("id,status,pay_status,total_mga,created_at,items,game_ids,operator,payer_number,paid_at,accepted_at,delivered_at,promo_code,data,delivery_state,delivery_note").order("created_at",{ascending:false}).limit(300));
@@ -12593,6 +12593,7 @@ async function act(f){try{await f()}catch(e){note(e.message||"Erreur",true)}}
 
 A.addEventListener("click",function(e){var b=e.target.closest("[data-v],[data-a]");if(!b)return;if(b.dataset.v){if(b.dataset.v==="prods")S.pp=null;return ago(b.dataset.v)}
   var a=b.dataset.a,i=b.dataset.i;
+  if(a==="s2tgo")return ago("s2t");
   if(a==="menu")A.classList.toggle("mo");
   else if(a==="mfa")mfaPanel();
   else if(a==="out")gcAsk({title:"Se déconnecter du panneau admin ?",text:"Vous quitterez l’espace admin et reviendrez à l’accueil du site.",ok:"Se déconnecter",busy:"Déconnexion…",done:"Déconnecté",dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"local"}).then(function(){admHintSet(S.mail,false);close();acct.style.visibility="";closeAcct();S.ok=false;S.mail="";S.auto=false;go("home")})},after:function(){toast("Déconnexion réussie")}});
@@ -12704,13 +12705,17 @@ A.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="rvp"||!RVN
 /* Horloge admin : heure réelle de Madagascar, mise à jour chaque seconde pile, recalée sur l'heure du serveur Supabase */
 var CLK={base:null,p0:0,tm:null,fmt:null};
 try{CLK.fmt=new Intl.DateTimeFormat("fr-FR",{timeZone:"Indian/Antananarivo",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"})}catch(e){}
+/* solde fournisseur affiché en haut : relu chaque minute */
+var SOL={at:0,busy:false};
+function solPaint(){var b=A.querySelector(".xsol");if(!b)return;var ok=T2.bal!=null&&!isNaN(T2.bal),t=ok?(T2.hide?MASK:Number(T2.bal).toFixed(2)+" $"):(T2.balErr?"— $":"… $"),x=b.querySelector("b");if(x.textContent!==t)x.textContent=t;b.classList.toggle("low",ok&&T2.bal<=2);b.title=ok?"Solde Shop2Topup":(T2.balErr||"Chargement du solde")}
+function solTick(){solPaint();if(SOL.busy||!S.ok||!A.querySelector(".xsol")||Date.now()-SOL.at<60000)return;SOL.busy=true;t2bal().then(function(){},function(){}).then(function(){SOL.busy=false;SOL.at=Date.now();solPaint()})}
 /* heure du serveur + horloge monotone du navigateur : changer l'heure du téléphone ne change rien */
 function clkNow(){return CLK.base!==null?CLK.base+(performance.now()-CLK.p0):Date.now()}
 function clkSet(sv,t0,t1){var p1=performance.now();CLK.base=sv+(t1-t0)/2;CLK.p0=p1;tickClk()}
 function clkSync(){try{var t0=Date.now();sb.rpc("server_now").then(function(r){var t1=Date.now();if(r&&!r.error&&r.data)clkSet(Number(r.data),t0,t1);else clkSyncH()},function(){clkSyncH()})}catch(e){clkSyncH()}}
 function clkSyncH(){try{var t0=Date.now();fetch(SB_URL+"/rest/v1/",{method:"HEAD",headers:{apikey:SB_KEY},cache:"no-store"}).then(function(r){var d=r.headers.get("date");if(!d)return;var sv=new Date(d).getTime();if(isNaN(sv))return;clkSet(sv,t0,Date.now())}).catch(function(){})}catch(e){}}
 function tickClk(){var n=clkNow(),t;try{t=CLK.fmt?CLK.fmt.format(new Date(n)):new Date(n).toLocaleTimeString("fr-FR",{timeZone:"Indian/Antananarivo",hour:"2-digit",minute:"2-digit",second:"2-digit"})}catch(e){return}Array.prototype.forEach.call(A.querySelectorAll(".xclk"),function(e){if(e.textContent!==t)e.textContent=t})}
-function clkRun(){clearTimeout(CLK.tm);if(!A||A.hidden){CLK.tm=setTimeout(clkRun,1000);return}tickClk();CLK.tm=setTimeout(clkRun,1000-(clkNow()%1000)+15)}
+function clkRun(){clearTimeout(CLK.tm);if(!A||A.hidden){CLK.tm=setTimeout(clkRun,1000);return}tickClk();solTick();CLK.tm=setTimeout(clkRun,1000-(clkNow()%1000)+15)}
 clkRun();clkSync();setInterval(clkSync,300000);window.addEventListener("online",clkSync);document.addEventListener("visibilitychange",function(){if(!document.hidden){clkSync();clkRun()}});
 function admLive(){if(!S.ok||A.hidden)return;lo().then(function(){var m=g("xm");if(m&&!m.hidden)return;var x=g("xv");if(!x)return;
   if(S.v==="orders"&&document.activeElement!==g("oq"))VW.orders(x,true);
@@ -16017,43 +16022,13 @@ html body #adm .mgsw .mgswl::before{content:"";display:inline-block;width:8px;he
 html body #adm .mgsw.on .mgswl::before{background:var(--a)}
 @media(prefers-reduced-motion:reduce){html body #scw #scAdmSt i,html body #adm .mgsw .mgswl::before{animation:none}}
 </style>
-<style id="gc-line-slow">
-html body #v-order .sti.ok.gf::before{animation:stFill .9s cubic-bezier(.45,0,.55,1) var(--d,0ms) both}
-@media(prefers-reduced-motion:reduce){html body #v-order .sti.ok.gf::before{animation:none}}
-</style>
+
 <style id="gc-fab-in">
 @keyframes gcFabIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 html body .scfab,html body .wafab{animation:gcFabIn .25s ease-out both}
 @media(prefers-reduced-motion:reduce){html body .scfab,html body .wafab{animation:none!important}}
 </style>
-<script id="gc-line-anim-js">
-/* Suivi progressif : la ligne avance étape par étape jusqu'à « Livrée », à l'ouverture comme en direct.
-   Seule la ligne bouge ; chaque étape se valide quand la ligne l'atteint. */
-(function(){var box=document.getElementById("oBox");if(!box||!window.MutationObserver)return;
-var cur="",shown=0,timer=0,busy=false,MS=950,still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-function items(){return box.querySelectorAll(".stl>.sti")}
-function wait(li,first){li.classList.remove("ok","rj","on","nok","nrj","non","noff","gf");li.classList.add(first?"on":"off");
- var d=li.querySelector(".std");if(d)d.innerHTML=first?"<i></i>":"<em></em>"}
-function reveal(li){var f=li.__f;if(!f)return;li.className=f.c;li.innerHTML=f.h}
-function run(){var l=items();if(!l.length||document.body.getAttribute("data-gcv")!=="order")return;
- if(l[0].__f)return;
- var id=((box.querySelector(".o3tt p")||{}).textContent||"").split(" ")[0];
- if(id!==cur){cur=id;shown=0}
- clearTimeout(timer);
- var goal=0;Array.prototype.forEach.call(l,function(li,k){li.__f={c:li.className,h:li.innerHTML};if(goal===k&&(li.classList.contains("ok")||li.classList.contains("rj")))goal=k+1});
- if(still||shown>=goal){shown=goal;return}
- for(var k=shown;k<l.length;k++)wait(l[k],k===shown);
- step(goal)}
-function step(goal){timer=setTimeout(function(){var l=items(),li=l[shown];if(!li)return;reveal(li);
-  if(li.nextElementSibling&&li.classList.contains("ok")){li.classList.add("gf");li.style.setProperty("--d","0ms")}
-  shown++;
-  if(shown<goal){var n=l[shown];n.classList.remove("off");n.classList.add("on");var d=n.querySelector(".std");if(d)d.innerHTML="<i></i>";step(goal)}
-  else for(var k=shown;k<l.length;k++)reveal(l[k])},MS)}
-new MutationObserver(run).observe(box,{childList:true});
-/* en quittant le détail, la prochaine ouverture rejoue le suivi */
-new MutationObserver(function(){if(document.body.getAttribute("data-gcv")!=="order"){clearTimeout(timer);cur="";shown=0}else run()}).observe(document.body,{attributes:true,attributeFilter:["data-gcv"]});
-run()})();
-</script>
+
 <script id="gc-mfa-ui">window.addEventListener("gcmfa",function(){try{if(window.gcAcctOn&&window.gcAcctOn())window.gcAcRefresh()}catch(e){}});</script>
 
 
@@ -16269,5 +16244,21 @@ var n=0,stop=false;addEventListener("pointerdown",function(){stop=true},{once:tr
   if(f&&!f.hidden&&n%4===0)f.click();
   if(++n<20)setTimeout(open,500)})();
 })();</script>
+<style id="gc-suivi-simple">
+html body #v-order .sti,html body #v-order .sti .std,html body #v-order .sti b{transition:none!important}
+html body #v-order .o3:not(.na) .stl>.sti{animation:gcStDown .35s ease both}
+html body #v-order .o3:not(.na) .stl>.sti:nth-child(2){animation-delay:.07s}
+html body #v-order .o3:not(.na) .stl>.sti:nth-child(3){animation-delay:.14s}
+html body #v-order .o3:not(.na) .stl>.sti:nth-child(4){animation-delay:.21s}
+@keyframes gcStDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body #v-order .o3 .stl>.sti{animation:none!important}}
+/* solde Shop2Topup dans l'en-tête admin */
+#adm .xh button.xsol{width:auto;min-width:0;display:inline-flex;align-items:center;gap:6px;padding:0 10px;margin-left:auto;flex:none;background:var(--p);color:var(--t);font-weight:800;font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+#adm.lt .xh button.xsol{background:#fff}
+#adm .xsol svg{width:17px;height:17px;flex:none;color:var(--a)}
+#adm .xh button.xsol.low{border-color:#f04438;color:#f04438}#adm .xsol.low svg{color:#f04438}
+#adm .xh .xsol+.xclkh{margin-left:0}
+@media(max-width:520px){#adm .xh{gap:5px}#adm .xh h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#adm .xh button.xsol{padding:0 7px;font-size:.76rem;gap:4px}#adm .xclkh svg,#adm .xclkh .lvd{display:none}#adm .xclkh{padding:6px 6px;font-size:.72rem}#adm .xh button:not(.xsol){width:34px;height:34px}#adm .xh button.xsol{height:34px}}
+</style>
 </body>
 </html>
