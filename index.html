@@ -10463,7 +10463,8 @@ function gxUsd(v){var s=usdp(v);if(!s)return "";return '<div class="gxu"><span>�
 function renderGame(keep){
   if(!SVC_ON){var sb0=$("#gBox");if(sb0)sb0.innerHTML=svcHtml();return}
   if(catLoading){var gb0=$("#gBox");if(gb0)gb0.innerHTML='<div class="gsk0" aria-hidden="true"><i class="gsk0b"></i><i class="gsk0t"></i></div><div class="pg" aria-busy="true" aria-label="Chargement">'+pskel(6)+'</div>';return}
-  var p=byId[gid];if(!p||prodGone(p)){go("cats");return}
+  var p=byId[gid];if(!p&&catLoading){if(box&&!box.firstChild)box.innerHTML='<div class="pg">'+pskel(4)+'</div>';return} /* actualisation : attendre le catalogue au lieu de changer de page */
+  if(!p||prodGone(p)){go("cats");return}
   var g=gview(p),cs=g.cs,pills="",cm="";
   if(g.vis.indexOf(gcat)<0)gcat=g.vis[0]||0;
   var ci=Math.min(gcat,cs.length-1),c=cs[ci],box=$("#gBox"),cur=curLabel(p,c[1]),tm={},tl=[];
@@ -16246,5 +16247,27 @@ document.addEventListener("click",function(e){var im=e.target;if(!im||!im.getAtt
   var u=im.getAttribute("data-retry");im.removeAttribute("data-retry");im.src=u},true);
 })();</script>
 <style>/* photo jointe : masquer les réponses rapides */#scQr:has(~#scPrev:not([hidden])),#aiQr:has(+#aiPrev:not([hidden])),#adm *:has(+#mgPv:not([hidden])){display:none!important}</style>
+<style>/* photo envoyée : simple, sans cadre autour */
+html body .scr .scbb:has(>.scim),html body .scr .scbb:has(>.aith),html body #adm .mgbb:has(>.mgim){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body .scr .scbb>.scim,html body #adm .mgbb>.mgim{margin:0;border-radius:14px}
+html body .scr.me .scbb>.scim,html body #adm .mgr2.ad .mgbb>.mgim{margin-left:auto}
+html body .scr .scbb:has(>.scim)>p,html body .scr .scbb:has(>.aith)>p,html body #adm .mgbb:has(>.mgim)>p{width:fit-content;max-width:100%;margin:4px 0 0;padding:8px 12px;border-radius:14px;background:rgba(127,127,127,.16);color:var(--tx,#111827)}
+html body .scr.me .scbb:has(>.scim)>p,html body .scr.me .scbb:has(>.aith)>p,html body #adm .mgr2.ad .mgbb:has(>.mgim)>p{margin-left:auto}
+html body .scr .scbb:has(>.scim)>small,html body #adm .mgbb:has(>.mgim)>small{color:var(--mut,#6b7280)!important}
+html body .scr .scbb:has(>.scim)>small .sckv{stroke:currentColor}
+html body .scr .scbb:has(>.scim)>small.rd .sckv{stroke:#2563eb}
+</style>
+<script>/* actualisation : rouvrir le chat là où il était */
+(function(){
+addEventListener("pagehide",function(){try{var w=document.getElementById("scw");var on=document.body.classList.contains("sc-open");
+  sessionStorage.setItem("gc_chat",on?(w&&w.classList.contains("ai")?"ai":"1"):"")}catch(e){}});
+var v="";try{v=sessionStorage.getItem("gc_chat")||""}catch(e){}
+if(!v)return;
+var n=0,stop=false;addEventListener("pointerdown",function(){stop=true},{once:true,capture:true});
+(function open(){if(stop)return;var b=document.body,f=document.getElementById("scFab");
+  if(b.classList.contains("sc-open")){if(v==="ai"){var t=document.getElementById("scT2");if(t)t.click()}return}
+  if(f&&!f.hidden&&n%4===0)f.click();
+  if(++n<20)setTimeout(open,500)})();
+})();</script>
 </body>
 </html>
