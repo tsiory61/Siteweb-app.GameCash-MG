@@ -11460,39 +11460,41 @@ function oOk(o,f){
 function oHay(o){var gi=o.game_ids?Object.keys(o.game_ids).map(function(k){var x=o.game_ids[k]||{};return (x.u||"")+" "+(x.z||"")}).join(" "):"";
   return [o.id,(o.data&&o.data.u)||"",o.payer_number,o.promo_code,gi,(o.items||[]).map(function(i){return i.name}).join(" ")].join(" ").toLowerCase()}
 /* ===== Achat par compte (admin) : identifiants lus à la demande, jamais stockés dans le navigateur ===== */
+var ACDOTS='<span class="acdots" role="status" aria-label="Chargement"><i></i><i></i><i></i></span>';
 var AC={list:null,f:"todo",q:"",open:null,sec:null,sig:""},
 ACS={pending:["En attente","w"],processing:["En traitement","i"],done:["Livrée","g"],refused:["Rejetée","r"]},
 ACN={lite:"Weekly Lite",weekly:"Weekly",monthly:"Monthly"},ACP={google:"Google",facebook:"Facebook",twitter:"Twitter"},ACM={mvola:"MVola",orange:"Orange Money"},
 ACF=[["todo","À traiter"],["done","Livrées"],["refused","Rejetées"],["all","Toutes"]];
 function acTodo(o){return o.status==="pending"||o.status==="processing"}
 function acPk(o){return Object.keys(o.items||{}).map(function(k){return esc(ACN[k]||k)+" × "+esc(o.items[k])}).join(", ")}
+function acProv(o){return ACP[o.provider]?'<span class="pv pv-'+o.provider+'">'+ACP[o.provider]+'</span>':""}
 function acV(l,v,copy){if(!v)return "";return '<div class="acv"><div><small>'+l+'</small><b>'+esc(v)+'</b></div>'+(copy?'<button class="xb s" data-a="ac_copy" data-i="'+esc(v)+'">Copier</button>':'')+'</div>'}
 function acBadge(){var b=g("nb-achat");if(b&&AC.list)b.textContent=AC.list.filter(acTodo).length||""}
 async function acLoad(){AC.list=rq(await sb.rpc("admin_achat_list",{p_limit:300}));acBadge()}
 function acBody(o){var s=AC.sec,c="";
  if(!acTodo(o))c='<p class="ld">Commande terminée : les identifiants ont été effacés automatiquement.</p>';
- else if(!s||s.id!==o.id)c='<p class="ld">Lecture des identifiants…</p>';
+ else if(!s||s.id!==o.id)c='<p class="acw">'+ACDOTS+'</p>';
  else if(s.err)c='<p class="er">'+esc(s.err)+'</p>';
  else c=acV("E-mail ou identifiant",s.d.login,1)+acV("Mot de passe",s.d.pwd,1)+acV("E-mail de notification",s.d.notif,1)+acV("Téléphone",s.d.phone,1);
- return '<div class="acb"><h4>Compte '+esc(ACP[o.provider]||"")+'</h4>'+c+'<h4>Paiement</h4>'+acV("Référence à vérifier",o.reference,1)+acV("Moyen",ACM[o.method]||o.method)+acV("Montant attendu",ar(o.total))+acV("Client du site",o.client)+
+ return '<div class="acb"><h4>Compte '+acProv(o)+'</h4>'+c+'<h4>Paiement</h4>'+acV("Référence à vérifier",o.reference,1)+acV("Moyen",ACM[o.method]||o.method)+acV("Montant attendu",ar(o.total))+acV("Client du site",o.client)+
  (acTodo(o)?'<div class="acx">'+(o.status==="pending"?'<button class="acbt processing" data-a="ac_st" data-i="processing">Prendre en charge</button>':'')+'<button class="acbt done" data-a="ac_st" data-i="done">Marquer livrée</button><button class="acbt refused" data-a="ac_st" data-i="refused">Rejeter</button></div>':'')+'</div>'}
 function acPill(st){var x=ACS[st]||[st];return '<em class="acs '+esc(st)+'">'+esc(x[0])+'</em>'}
-function acShut(){AC.open=AC.sec=null;var m=g("acm");if(m)m.remove()}
+function acShut(soft){AC.open=AC.sec=null;var m=g("acm");if(!m)return;if(soft!==true)return m.remove();m.removeAttribute("id");m.className="acm out";setTimeout(function(){m.remove()},130)}
 function acModal(){var m=g("acm"),o=(AC.list||[]).filter(function(x){return x.id===AC.open})[0];if(!o||S.v!=="achat")return acShut();
- var y=0;if(!m){m=document.createElement("div");m.id="acm";A.appendChild(m)}else{var old=m.querySelector(".acd");if(old)y=old.scrollTop}
+ var y=0;if(!m){m=document.createElement("div");m.id="acm";m.className="acm in";A.appendChild(m)}else{m.className="acm";var old=m.querySelector(".acd");if(old)y=old.scrollTop}
  m.innerHTML='<div class="acbg" data-a="ac_shut"></div><div class="acd" role="dialog" aria-modal="true" aria-label="Commande #'+esc(o.code)+'"><div class="aco"><div><b>'+acPk(o)+'</b><small class="gcno">#'+esc(o.code)+'</small><small style="display:block">'+dlab(dkey(o.created_at))+' à '+fh(o.created_at)+'</small></div><button class="acc-x" data-a="ac_shut" aria-label="Fermer">×</button></div><div class="acm-st">'+acPill(o.status)+'<b>'+ar(o.total)+'</b></div>'+acBody(o)+'</div>';
  m.querySelector(".acd").scrollTop=y}
 function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase();
  g("acf").innerHTML=ACF.map(function(f){var n=AC.list.filter(function(o){return f[0]==="all"||(f[0]==="todo"?acTodo(o):o.status===f[0])}).length;return '<button class="xq'+(AC.f===f[0]?" on":"")+'" data-a="ac_f" data-i="'+f[0]+'">'+f[1]+' <small>'+n+'</small></button>'}).join("");
  var l=AC.list.filter(function(o){return (AC.f==="all"||(AC.f==="todo"?acTodo(o):o.status===AC.f))&&(!q||["#"+o.code,o.reference,o.client,o.login_mask].join(" ").toLowerCase().indexOf(q)>-1)});
- box.innerHTML=l.map(function(o){return '<button class="acc '+esc(o.status)+'" data-a="ac_open" data-i="'+o.id+'"><span><b>'+acPk(o)+'</b><small class="gcno">#'+esc(o.code)+'</small><small>'+dlab(dkey(o.created_at))+' à '+fh(o.created_at)+'</small><strong>'+ar(o.total)+'</strong></span>'+acPill(o.status)+'</button>'}).join("")||'<p class="ld">Aucune commande dans cette liste.</p>';
+ box.innerHTML=l.map(function(o){return '<button class="acc '+esc(o.status)+'" data-a="ac_open" data-i="'+o.id+'"><span><b>'+acPk(o)+'</b><small class="gcno">#'+esc(o.code)+'</small><small>'+dlab(dkey(o.created_at))+' à '+fh(o.created_at)+'</small><small>'+acProv(o)+'</small><strong>'+ar(o.total)+'</strong></span>'+acPill(o.status)+'</button>'}).join("")||'<p class="ld">Aucune commande dans cette liste.</p>';
  if(AC.open!=null)acModal()}
 VW.achat=async function(el){acShut();await acLoad();
  el.innerHTML='<div class="xr" id="acf"></div><div class="xr"><input id="acq" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:440px"></div><div class="acl" id="acl"></div>';
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
 async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,err:"Identifiants indisponibles pour cette commande."}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
 function acAct(a,i){
- if(a==="ac_shut")return acShut();
+ if(a==="ac_shut")return acShut(true);
  if(a==="ac_f"){AC.f=i;acShut();return acDraw()}
  if(a==="ac_open"){AC.open=+i;AC.sec=null;acModal();var o=AC.list.filter(function(x){return x.id===AC.open})[0];if(o&&acTodo(o))acReveal(o.id);return}
  if(a==="ac_copy"){if(navigator.clipboard)navigator.clipboard.writeText(i).then(function(){note("Copié")},function(){note("Copie impossible",true)});else note("Copie impossible",true);return}
@@ -12679,7 +12681,7 @@ A.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.p
 A.classList.add("ph-no-capture");
 
 async function ago(v){acShut();clearInterval(S.jt);clearInterval(S.jk);S.v=v;A.classList.remove("mo");if(/^ph_/.test(v)){var pg=g("phg");if(pg){pg.parentNode.classList.add("phopen");pg.setAttribute("aria-expanded","true");S.pgo=true}}Array.prototype.forEach.call(A.querySelectorAll(".xn2 button"),function(b){b.classList.toggle("on",b.dataset.v===v)});
-  g("xt").textContent=NAV.concat(PHN).filter(function(n){return n[0]===v})[0][1];var xd=g("xd");if(xd){if(PHD[v]){xd.innerHTML="<i>i</i><span>"+esc(PHD[v])+"</span>";xd.hidden=false}else{xd.hidden=true;xd.innerHTML=""}}var el=g("xv");var box=document.createElement("div");box.style.display="contents";box.innerHTML='<p class="xload" role="status">Chargement...</p>';el.innerHTML="";el.appendChild(box);el.scrollTop=0;
+  g("xt").textContent=NAV.concat(PHN).filter(function(n){return n[0]===v})[0][1];var xd=g("xd");if(xd){if(PHD[v]){xd.innerHTML="<i>i</i><span>"+esc(PHD[v])+"</span>";xd.hidden=false}else{xd.hidden=true;xd.innerHTML=""}}var el=g("xv");var box=document.createElement("div");box.style.display="contents";box.innerHTML=v==="achat"?'<p class="acw">'+ACDOTS+'</p>':'<p class="xload" role="status">Chargement...</p>';el.innerHTML="";el.appendChild(box);el.scrollTop=0;
   try{await VW[v](box)}catch(e){box.innerHTML='<p class="er">'+esc(e.message||"Erreur")+'</p>'}}
 async function act(f){try{await f()}catch(e){note(e.message||"Erreur",true)}}
 
@@ -16524,11 +16526,11 @@ html body #cartBox .kst{animation:none!important;transform:none!important;opacit
 #apc .emp{text-align:center;color:var(--mut);font-size:14px;margin:56px 0;line-height:2}
 /* Admin : Achat par compte */
 #adm .acl{display:flex;flex-direction:column;gap:14px;max-width:760px}
-#adm button.acc{display:flex;flex:none;gap:12px;align-items:flex-start;width:100%;padding:16px;border:1px solid var(--l);border-left:4px solid var(--c);border-radius:14px;background:var(--p);color:var(--t);font:inherit;text-align:left;cursor:pointer}
+#adm button.acc{display:flex;flex:none;gap:12px;align-items:flex-start;width:100%;padding:16px;border:1px solid var(--l);border-radius:14px;background:var(--p);color:var(--t);font:inherit;text-align:left;cursor:pointer}
 #adm .acc>span{flex:1;min-width:0}#adm .acc b,#adm .acc small,#adm .acc strong{display:block}#adm .acc small{color:var(--m);margin:3px 0 8px}
 #adm .pending,#apc .pending{--c:#f59e0b}#adm .processing,#apc .processing{--c:#3b82f6}#adm .done,#apc .done{--c:#16a34a}#adm .refused,#apc .refused{--c:#e11d48}
 #adm .acs{flex:none;font-style:normal;font-weight:700;font-size:12px;padding:5px 11px;border-radius:99px;color:var(--c);border:1px solid var(--c);white-space:nowrap}
-#adm #acm{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+#adm .acm{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
 #adm .acbg{position:absolute;inset:0;background:#000b}
 #adm .acd{position:relative;width:100%;max-width:440px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px;border:1px solid var(--l);border-radius:18px;background:var(--p)}
 #adm .aco{display:flex;gap:12px;align-items:flex-start}#adm .aco>div{flex:1;min-width:0}#adm .aco b{display:block;font-size:17px}#adm .aco small{color:var(--m)}
@@ -16542,17 +16544,31 @@ html body #cartBox .kst{animation:none!important;transform:none!important;opacit
 #adm button.acbt.refused{background:none;color:var(--c)}
 /* Client : bouton Historique neutre, statuts colorés, détail encadré */
 html body #apc .apct button.i[data-x=hist]{color:var(--tx)}
-#apc .od{border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:14px;background:var(--card);margin-top:12px}
+#apc .od{border:1px solid var(--bd);border-radius:14px;background:var(--card);margin-top:12px}
 #apc button.oh{padding:14px;border:0;background:none}#apc .oh b{display:block}
 #apc .st.pending,#apc .st.processing,#apc .st.done,#apc .st.refused{color:var(--c);background:none;border:1px solid var(--c)}
 #apc .om2{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px}
 #apc button.ombg{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:#0009}
-#apc .omd{position:relative;width:100%;max-width:420px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px;border-radius:18px;background:var(--card);border-top:4px solid var(--c)}
+#apc .omd{position:relative;width:100%;max-width:420px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px;border-radius:18px;background:var(--card)}
 #apc .omh{display:flex;align-items:center;gap:10px}#apc .omh>b{flex:1;min-width:0;font-size:17px}
 #apc .omd .om{color:var(--c);font-weight:600;font-size:14px;line-height:1.5}#apc .omd h4{margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--bd);font-size:13px}
 #apc .omd .r{min-height:34px;font-size:14px}#apc button.omx{width:100%;height:46px;margin-top:16px}
 #adm .acc small.gcno,#adm .aco small.gcno{display:block;margin:3px 0 0;color:var(--t);font-weight:700;letter-spacing:.4px;user-select:all}
 #apc .oh small.gcno{color:var(--tx);font-weight:600;letter-spacing:.4px}
+/* Logo du type de compte */
+#apc .pv,#adm .pv{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.pv:before{content:"";width:16px;height:16px;flex:none;background:center/contain no-repeat}
+.pv-google:before{background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20fill%3D%22%23FFC107%22%20d%3D%22M43.6%2020.5H42V20H24v8h11.3c-1.6%204.7-6.1%208-11.3%208-6.6%200-12-5.4-12-12s5.4-12%2012-12c3.1%200%205.8%201.1%208%203l5.7-5.7C34.7%206%2029.6%204%2024%204%2012.9%204%204%2012.9%204%2024s8.9%2020%2020%2020%2020-8.9%2020-20c0-1.3-.1-2.7-.4-3.5z%22/%3E%3Cpath%20fill%3D%22%23FF3D00%22%20d%3D%22M6.3%2014.7l6.6%204.8C14.6%2016%2019%2013%2024%2013c3.1%200%205.8%201.1%208%203l5.7-5.7C34.7%206%2029.6%204%2024%204%2016.3%204%209.6%208.3%206.3%2014.7z%22/%3E%3Cpath%20fill%3D%22%234CAF50%22%20d%3D%22M24%2044c5.5%200%2010.5-2.1%2014.3-5.5l-6.6-5.6C29.7%2034.6%2027%2035.5%2024%2035.5c-5.2%200-9.6-3.3-11.3-7.9l-6.6%205.1C9.5%2039.6%2016.2%2044%2024%2044z%22/%3E%3Cpath%20fill%3D%22%231976D2%22%20d%3D%22M43.6%2020.5H42V20H24v8h11.3c-.8%202.3-2.2%204.2-4.1%205.6l6.6%205.6C41.5%2036.5%2044%2030.9%2044%2024c0-1.3-.1-2.7-.4-3.5z%22/%3E%3C/svg%3E")}.pv-facebook:before{background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2224%22%20fill%3D%22%231877F2%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M27.6%2024.5h-3.3V38h-5.5V24.5h-2.4v-4.7h2.4v-2.8c0-3.6%201.6-5.8%205.9-5.8h3.6v4.7h-2.3c-1.7%200-1.8.6-1.8%201.8v2.1h4.1z%22/%3E%3C/svg%3E")}.pv-twitter:before{background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23000%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M26.6%2021.9%2036%2011h-2.3l-8.2%209.4L19%2011H9.9l9.9%2014.3-9.9%2011.4h2.3l8.7-9.9%207%209.9H37zm-3.1%203.5-1-1.4-8-11.4h3.5l6.5%209.2%201%201.4%208.4%2012h-3.5z%22/%3E%3C/svg%3E")}
+/* Trois points */
+.acdots{display:inline-flex;gap:5px;vertical-align:middle}.acdots i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:acDot 1s ease-in-out infinite}
+.acdots i:nth-child(2){animation-delay:.15s}.acdots i:nth-child(3){animation-delay:.3s}
+@keyframes acDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#adm .acw{text-align:center;color:var(--m);margin:28px 0}
+/* Encadré : effet très léger */
+@keyframes acIn{from{opacity:0}}@keyframes acOut{to{opacity:0}}@keyframes acUp{from{transform:translateY(6px)}}
+#apc .om2.in,#adm .acm.in{animation:acIn .14s ease}#apc .om2.in .omd,#adm .acm.in .acd{animation:acUp .14s ease}
+#apc .om2.out,#adm .acm.out{animation:acOut .13s ease forwards;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#apc .om2,#adm .acm,#apc .omd,#adm .acd,.acdots i{animation:none!important}}
 </style>
 <script id="apc-js">
 (function(){
@@ -16582,9 +16598,9 @@ function order(o,n){var it=o.items||{},L=PK.filter(function(p){return it[p[0]]})
 function detail(o){var it=o.items||{},L=PK.filter(function(p){return it[p[0]]}),m=NUM[o.method]||["",o.method],
  row=function(k,v){return v?line(k,esc(v)):""},
  MSG={pending:"Commande reçue, en attente de traitement.",processing:"L’admin traite votre commande.",done:"Achat effectué sur votre compte. Pensez à changer votre mot de passe.",refused:"Commande rejetée. Vérifiez la référence de paiement ou les identifiants."};
- return '<div class="om2"><button class="ombg" data-x="shut" aria-label="Fermer"></button><div class="omd '+esc(o.status)+'" role="dialog" aria-modal="true"><div class="omh"><b>'+L.map(function(p){return p[1]+" × "+esc(it[p[0]])}).join(", ")+'</b><em class="st '+esc(o.status)+'">'+(STA[o.status]||"")+'</em></div><p class="om">'+(MSG[o.status]||"")+'</p>'+row("Commande",o.code&&"#"+o.code)+row("Jeu","Free Fire")+L.map(function(p){return line(p[1]+" × "+esc(it[p[0]]),ar(p[2]*it[p[0]]))}).join("")+
+ return '<div class="om2'+(S.pop?" in":"")+'"><button class="ombg" data-x="shut" aria-label="Fermer"></button><div class="omd '+esc(o.status)+'" role="dialog" aria-modal="true"><div class="omh"><b>'+L.map(function(p){return p[1]+" × "+esc(it[p[0]])}).join(", ")+'</b><em class="st '+esc(o.status)+'">'+(STA[o.status]||"")+'</em></div><p class="om">'+(MSG[o.status]||"")+'</p>'+row("Commande",o.code&&"#"+o.code)+row("Jeu","Free Fire")+L.map(function(p){return line(p[1]+" × "+esc(it[p[0]]),ar(p[2]*it[p[0]]))}).join("")+
  '<h4>Paiement</h4>'+row("Moyen",m[1])+row("Envoyé à",m[0])+row("Référence",o.reference)+line("Total",ar(o.total))+
- '<h4>Compte</h4>'+row("Type",{google:"Google",facebook:"Facebook",twitter:"Twitter"}[o.provider])+row("Identifiant",o.login_mask)+line("Mot de passe","••••••••")+row("E-mail",o.notif_mask)+row("Numéro",o.phone_mask)+'<button class="omx" data-x="shut">Fermer</button></div></div>'}
+ '<h4>Compte</h4>'+line("Type",'<span class="pv pv-'+esc(o.provider)+'">'+({google:"Google",facebook:"Facebook",twitter:"Twitter"}[o.provider]||"")+'</span>')+row("Identifiant",o.login_mask)+line("Mot de passe","••••••••")+row("E-mail",o.notif_mask)+row("Numéro",o.phone_mask)+'<button class="omx" data-x="shut">Fermer</button></div></div>'}
 function histHtml(){var day="";return hist.map(function(o,n){var k=new Date(o.created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),h=k!==day?'<h2 class="dy">'+k+'</h2>':"";day=k;return h+order(o,n)}).join("")}
 function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexOf(S.step),
  sel=PK.filter(function(p){return S.q[p[0]]}),f=S.f;
@@ -16604,8 +16620,8 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
   else{var nv=S.shp!==S.prov;S.shp=S.prov;h+='<div'+(nv?' class="up"':'')+'>'+card("Identifiants "+c[1],fd("login",c[3],"text")+fd("p1","Mot de passe","password")+fd("p2","Confirmer le mot de passe","password")+'<p class="safe">'+ic("M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z")+'Identifiant et mot de passe sont chiffrés à l’enregistrement.</p>')+card("Contact",fd("notif","E-mail de notification","email")+fd("tel","Numéro pour vous contacter","tel"))+
    '<label class="ck"><input type="checkbox" id="apcOk"'+(S.ok?" checked":"")+'><span><b>J’accepte</b> que GameCash MG se connecte à mon compte, uniquement pour effectuer cet achat.</span></label><p class="nt">Formulaire GameCash MG, indépendant de '+c[1]+'. Après la livraison, changez votre mot de passe.</p>'+(S.bad?"":err())+go("send","Envoyer la commande")+'</div>'}}
 
- else if(S.step==="ok")h+='<div class="okx"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h2>Commande envoyée</h2><p>L’admin traite votre commande. Le résultat de votre paiement arrive en général en 2 à 5 minutes.</p><div class="apcsum">'+(S.code?line("Commande","#"+esc(S.code)):"")+line("Montant",ar(t))+line("Référence",esc(S.ref))+line("Statut","En attente")+'</div><button class="go" data-x="hist">Voir l’historique</button><button class="sec" data-x="done">Terminer</button></div>';
- else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">Chargement de vos achats</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'Nous protégeons vos informations : le mot de passe n’est jamais affiché.</p>';
+ else if(S.step==="ok")h+='<div class="okx"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h2>Commande envoyée</h2><p>L’admin traite votre commande. Le résultat de votre paiement arrive en général en 2 à 5 minutes.</p><div class="apcsum">'+line("Commande",'<span id="apcCode">'+(S.code?"#"+esc(S.code):DOTS)+'</span>')+line("Montant",ar(t))+line("Référence",esc(S.ref))+line("Statut","En attente")+'</div><button class="go" data-x="hist">Voir l’historique</button><button class="sec" data-x="done">Terminer</button></div>';
+ else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">'+DOTS+'</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'Nous protégeons vos informations : le mot de passe n’est jamais affiché.</p>';
  var ch=S.shown!==S.step,an=ch?(S.rev?" bk":" fw"):"";S.shown=S.step;S.rev=false;
  el.innerHTML='<div class="w"><div class="apct"><header'+(S.step==="ok"?' hidden':'')+'><button class="i" data-x="back" aria-label="Retour">'+ic("M19 12H5M11 6l-6 6 6 6")+'</button><h1>'+TT[S.step]+'</h1>'+(S.step==="game"?'<button class="i" data-x="hist" aria-label="Historique">'+ic("M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4")+'<span>Historique</span></button>':'')+'</header>'+(st>=0?'<div class="kst">'+window.gcApc.steps(["Pack","Paiement","Compte"],st)+'</div>':'')+'</div><div class="bx'+an+'">'+h+'</div>'+(S.step==="hist"&&hist&&hist[S.open]?detail(hist[S.open]):"")+'</div>';
  if(ch)el.scrollTop=0;if(S.tap){var q=el.querySelector(S.tap);if(q)q.classList.add("pop");S.tap=""}}
@@ -16614,6 +16630,7 @@ var EY="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 
 function eye(a,on){return '<button type="button" class="apcey" '+a+' aria-label="Afficher le mot de passe" aria-pressed="'+on+'">'+ic(on?EY+"M4 4l16 16":EY)+'</button>'}
 function line(k,v){return '<div class="r"><small>'+k+'</small><b>'+v+'</b></div>'}
 function close(){if(!el)return;var o=el;el=null;S.f={};o.remove();var m=document.getElementById("aBody");if(m){m.classList.remove("axswp","axbk");void m.offsetWidth;m.classList.add("axswp","axbk");setTimeout(function(){m.classList.remove("axswp","axbk")},520)}}
+var DOTS='<span class="acdots" role="status" aria-label="Chargement"><i></i><i></i><i></i></span>';
 function loadHist(){var cur=S;function bad(){if(S!==cur||hist)return;S.herr=true;draw()}
  try{db().from("achat_compte").select("id,code,items,total,method,reference,status,created_at,provider,login_mask,notif_mask,phone_mask").order("created_at",{ascending:false}).limit(30).then(function(r){if(S!==cur||!el)return;if(r.error)return bad();var n=r.data||[],ch=JSON.stringify(n)!==JSON.stringify(hist),sel=hist&&hist[S.open]&&hist[S.open].id;hist=n;if(sel)S.open=n.map(function(o){return o.id}).indexOf(sel);S.herr=false;if(ch&&S.step==="hist")draw()},bad)}catch(e){bad()}}
 setInterval(function(){if(el&&S.step==="hist"&&!document.hidden)loadHist()},12000);
@@ -16624,14 +16641,14 @@ function send(){var f=S.f,tel=(f.tel||"").replace(/[\s.-]/g,""),mail=/^[^@\s]+@[
  if(bad){draw();var i=el.querySelector("#apc_"+S.bad);i.scrollIntoView({block:"center"});i.focus({preventScroll:true});return}
  if(S.err||S.busy)return draw();S.busy=true;draw();var cur=S;
  function fail(e){cur.busy=false;try{gcTrack("achat_compte_error",{method:cur.m})}catch(x){}var m=String(e&&(e.code+" "+e.message));cur.err=/23505/.test(m)?"Cette référence a déjà été envoyée.":/rate_limited/.test(m)?"Trop d’envois. Réessayez dans une heure.":"Envoi impossible. Vérifiez la connexion et réessayez.";if(S===cur)draw()}
- try{db().rpc("achat_envoyer",{p_items:cur.q,p_method:cur.m,p_ref:cur.ref,p_provider:cur.prov,p_login:f.login.trim(),p_pwd:f.p1,p_notif:f.notif.trim(),p_phone:tel}).then(function(x){if(x.error)return fail(x.error);cur.busy=false;cur.f={};cur.step="ok";db().from("achat_compte").select("code").eq("id",x.data).then(function(r){var c=r.data&&r.data[0];if(c){cur.code=c.code;if(S===cur)draw()}},function(){});try{gcTrack("achat_compte_sent",{method:cur.m})}catch(e){}if(S===cur)draw()},fail)}catch(e){fail(e)}}
+ try{db().rpc("achat_envoyer",{p_items:cur.q,p_method:cur.m,p_ref:cur.ref,p_provider:cur.prov,p_login:f.login.trim(),p_pwd:f.p1,p_notif:f.notif.trim(),p_phone:tel}).then(function(x){if(x.error)return fail(x.error);cur.busy=false;cur.f={};cur.step="ok";db().from("achat_compte").select("code").eq("id",x.data).then(function(r){var c=r.data&&r.data[0];if(c){cur.code=c.code;var n=el&&S===cur&&el.querySelector("#apcCode");if(n)n.textContent="#"+c.code}},function(){});try{gcTrack("achat_compte_sent",{method:cur.m})}catch(e){}if(S===cur)draw()},fail)}catch(e){fail(e)}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-apc],#apc button");if(!b)return;
  if(b.hasAttribute("data-apc")){reset();el=document.createElement("div");el.id="apc";el.className="ph-no-capture";try{gcTrack("achat_compte_open")}catch(x){}document.body.appendChild(el);document.body.style.overflow="hidden";return draw()}
  var d=b.dataset,x=d.x;if(!el)return;
  S.tap=d.p?'[data-p="'+d.p+'"]':d.m?'[data-m="'+d.m+'"]':d.v?'[data-v="'+d.v+'"]':"";
  if(d.v){if(S.prov!==d.v){S.prov=d.v;S.f.login=S.f.p1=S.f.p2="";S.err=S.bad=""}return draw()}
- if(d.o){S.open=+d.o;return draw()}
- if(x==="shut"){S.open=-1;return draw()}
+ if(d.o){S.open=+d.o;S.pop=true;draw();S.pop=false;return}
+ if(x==="shut"){var om=el.querySelector(".om2"),cs=S;if(!om)return;om.className="om2 out";setTimeout(function(){if(S!==cs||!el)return;S.open=-1;draw()},130);return}
  if(d.apceye){var p=el.querySelector("#apc_"+d.apceye),on=p.type==="password";p.type=on?"text":"password";b.setAttribute("aria-pressed",on);b.innerHTML=ic(on?EY+"M4 4l16 16":EY);return}
  if(d.q){S.tip=S.tip===d.q?"":d.q;return draw()}
  if(x==="next")return next();
