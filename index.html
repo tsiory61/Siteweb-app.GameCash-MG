@@ -8374,6 +8374,23 @@ html body #v-order .sti.ok.nrj.gf::before{background:linear-gradient(var(--cm-ok
 @keyframes stRun{to{background-position:0 calc(100% + 40px),0 0}}
 @keyframes stFlow{to{background-position:0 12px}}
 @media(prefers-reduced-motion:reduce){html body .ks3 li::after,html body .ks3 li b,html body #v-order .sti::before{animation:none!important}}
+/* ()---() : simple, une seule couleur (Panier et Achat par compte) */
+html body .ks3{padding:4px 0 2px}
+html body .ks3 li{gap:5px}
+html body .ks3 li b{width:26px;height:26px;border-width:1.5px;font-size:.76rem;font-weight:600;box-shadow:none;transition:none}
+html body .ks3 li small{font-size:.74rem;font-weight:500}
+html body .ks3 li.cu small{font-weight:700}
+html body .ks3 li.cu b{background:var(--card);border-color:var(--pri);color:var(--pri)}
+html body .ks3 li.dn b{background:var(--pri);border-color:var(--pri);color:#fff}
+html body .ks3 li b svg{width:13px;height:13px;stroke-width:2.5}
+html body .ks3 li+li::before,html body .ks3 li+li::after{top:12px;height:2px}
+html body .ks3 li+li.cu::after,html body .ks3 li+li.dn::after{background:var(--pri)}
+html body .ks3 li+li.fw::after{animation:ksFill .5s cubic-bezier(.4,0,.2,1) var(--d,0ms) both}
+html body .ks3 li.fw b{animation:ksIn .4s ease calc(var(--d,0ms) + .42s) both}
+html body .ks3 li.dn:has(+li.fw) b svg{stroke-dasharray:24;animation:ksCheck .35s ease both}
+@keyframes ksIn{0%{border-color:var(--bd);color:var(--mut);transform:scale(1);box-shadow:0 0 0 0 transparent}55%{transform:scale(1.14);box-shadow:0 0 0 5px color-mix(in srgb,var(--pri) 18%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@keyframes ksCheck{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){html body .ks3 li::after,html body .ks3 li b,html body .ks3 li b svg{animation:none!important}}
 </style>
 <style>.glr{display:flex;gap:12px;align-items:center;width:100%;padding:14px 4px;background:0;border:0;color:inherit;text-align:left;font:inherit}.glr i{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #8b95a9;flex:none}.glr.on i{border:6px solid var(--pri,#1b5cf0)}.glr small{display:block;opacity:.65}.glg{display:grid;grid-template-columns:repeat(3,56px);gap:18px;justify-content:center;margin:14px 0;touch-action:none;user-select:none}.glg b{width:56px;height:56px;border-radius:50%;border:2px solid #8b95a9}.glg b.on{background:var(--pri,#1b5cf0);border-color:var(--pri,#1b5cf0)}</style>
 <style>
