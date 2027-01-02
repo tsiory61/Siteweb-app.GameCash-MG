@@ -8516,6 +8516,15 @@ html body .card.sk>.cov::after,html body .card.sk>i::after,html body .cov.hl:has
 html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidden;background:color-mix(in srgb,var(--pri) 9%,var(--card))!important}
 @media(prefers-reduced-motion:reduce){html body .card.sk>.cov::after,html body .card.sk>i::after,html body .cov.hl::after{animation:none!important}}
 </style>
+<style id="gc-acadm">
+#adm #acf.acfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:0 0 10px;overflow:visible}
+#adm #acf.acfil>button{width:100%;min-width:0;margin:0;justify-content:center}
+#adm .actop{display:flex;align-items:stretch;gap:8px;max-width:760px;margin:0 0 14px}
+#adm .actop input{flex:1;min-width:0;width:auto;height:46px;margin:0;box-sizing:border-box}
+#adm .actop .acadd{flex:none;width:46px;height:46px;margin:0}
+#adm .acv b.vac{color:#6cb6ff}#adm.lt .acv b.vac{color:#1565c0}
+#adm .acmut{display:block;color:var(--m)}
+</style>
 </head>
 <body data-gcv="home">
 
@@ -11470,18 +11479,16 @@ ACF=[["todo","À traiter"],["done","Livrées"],["refused","Rejetées"],["all","T
 function acTodo(o){return o.status==="pending"||o.status==="processing"}
 function acPk(o){return Object.keys(o.items||{}).map(function(k){return esc(ACN[k]||k)+" × "+esc(o.items[k])}).join(", ")}
 function acProv(o){return ACP[o.provider]?'<span class="pv pv-'+o.provider+'">'+ACP[o.provider]+'</span>':""}
-function acV(l,v,copy){if(!v)return "";return '<div class="acv"><div><small>'+l+'</small><b class="'+(l==="Mot de passe"?"vpw":String(v).indexOf("@")>0?"vml":"")+'">'+esc(v)+'</b></div>'+(copy?'<button class="xb s cpi" data-a="ac_copy" data-i="'+esc(v)+'" aria-label="Copier" title="Copier">'+CPI+'</button>':'')+'</div>'}
+function acV(l,v,copy){if(!v)return "";return '<div class="acv"><div><small>'+l+'</small><b class="'+(/^(Mot de passe|E-mail du compte|Compte du jeu)/.test(l)?"vac":"")+'">'+esc(v)+'</b></div>'+(copy?'<button class="xb s cpi" data-a="ac_copy" data-i="'+esc(v)+'" aria-label="Copier" title="Copier">'+CPI+'</button>':'')+'</div>'}
 function acBadge(){var b=g("nb-achat");if(b&&AC.list)b.textContent=AC.list.filter(acTodo).length||""}
 async function acLoad(){AC.list=rq(await sb.rpc("admin_achat_list",{p_limit:300}));acBadge()}
-function acBody(o){var s=AC.sec,todo=acTodo(o),c="";
- var d=s&&s.id===o.id&&s.d;
+function acBody(o){var s=AC.sec,todo=acTodo(o),c="",d=s&&s.id===o.id&&s.d,gone='<div class="acv"><div><small>Mot de passe</small><span class="acmut">Effacé par sécurité</span></div></div>';
  if(!s||s.id!==o.id)c='<p class="acw">'+ACDOTS+'</p>';
- else if(d)c=acV("E-mail ou identifiant",d.login,1)+(todo?acV("Mot de passe",d.pwd,1):"");
- else c='<p class="er">'+esc(s.err)+'</p>'+acV("Compte du jeu (masqué)",o.login_mask||"—");
- if(todo&&d&&!d.pwd)c+='<p class="gcno2">Mot de passe effacé automatiquement après 7 jours.</p>';
- if(!todo)c+=acV("Client",o.client||"—",!!o.client)+'<p class="gcno2">Mot de passe effacé après traitement, par sécurité.</p>';
+ else if(d)c=acV("E-mail du compte",d.login,1)+(todo&&d.pwd?acV("Mot de passe",d.pwd,1):gone);
+ else if(s.none)c=acV("Compte du jeu (masqué)",o.login_mask||"—")+gone+'<p class="gcno2">Commande ancienne : l’e-mail complet n’a pas été conservé.</p>';
+ else c='<p class="er">'+esc(s.err)+'</p>';
  var tel=(d&&d.phone)||o.phone_mask,num=/^0\d{9}$/.test(tel||"");
- return '<div class="acb">'+gcBox(o.provider,c)+acV("E-mail de notification",(d&&d.notif)||o.notif_email||o.notif_mask,1)+acV("Numéro à appeler",tel,num)+
+ return '<div class="acb">'+acV("E-mail du client (GameCash)",o.client,!!o.client)+gcBox(o.provider,c)+acV("E-mail de notification",(d&&d.notif)||o.notif_email||o.notif_mask,1)+acV("Numéro à appeler",tel,num)+
  gcProof(o,'id="acpf"',AC.img[o.id],num||!/^PHOTO-/.test(o.reference)?'<button class="xb s cpi" data-a="ac_copy" data-i="'+esc(o.reference)+'" aria-label="Copier la référence" title="Copier">'+CPI+'</button>':"")+
  (todo?'<div class="acx">'+(o.status==="pending"?'<button class="acbt processing" data-a="ac_st" data-i="processing">En traitement</button>':'')+'<button class="acbt done" data-a="ac_st" data-i="done">Livrée</button><button class="acbt refused" data-a="ac_st" data-i="refused">Rejeter</button></div>':'')+'</div>'}
 function acProof(id){if(AC.img[id]!==undefined)return;AC.img[id]="";sb.rpc("admin_achat_preuve",{p_id:id}).then(function(r){if(r.error){delete AC.img[id];return}AC.img[id]=r.data||"";var x=g("acpf");if(x&&AC.open===id)x.innerHTML=gcThumb(AC.img[id])},function(){delete AC.img[id]})}
@@ -11497,9 +11504,9 @@ function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase(
  box.innerHTML=l.map(function(o){return '<button class="acc '+esc(o.status)+'" data-a="ac_open" data-i="'+o.id+'"><span><b>'+gcAc.title(o.items)+'</b><small class="gcno">#'+esc(o.code)+'</small><small>'+dlab(dkey(o.created_at))+' '+fh(o.created_at)+'</small><small>'+acProv(o)+'</small><strong>'+ar(o.total)+'</strong></span>'+acPill(o.status)+'</button>'}).join("")||'<p class="ld">Aucune commande dans cette liste.</p>';
  if(AC.open!=null)acModal()}
 VW.achat=async function(el){acShut();await Promise.all([gcAc.load(),acLoad()]);
- el.innerHTML='<div class="actop"><div class="xr" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter">+</button></div><div class="xr"><input id="acq" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:440px"></div><div class="acl" id="acl"></div>';
+ el.innerHTML='<div class="acfil" id="acf"></div><div class="actop"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'"><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="acl" id="acl"></div>';
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
-async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,err:"Détails complets indisponibles : ils ont été effacés avant la mise à jour."};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
+async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,none:1};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
 function acAct(a,i){
  if(a==="ac_shut")return acShut(true);
  if(a==="ac_f"){AC.f=i;acShut();return acDraw()}
