@@ -5074,6 +5074,7 @@ html.gcpa #acct,html.gcpa #acct *{animation:none!important;transition:none!impor
 .svci::after{animation-delay:1.6s}
 .svcc h3{font-size:1.12rem;font-weight:700;margin:0 0 8px}
 .svcc p{font-size:.92rem;max-width:330px}
+.svcn{display:block;margin-top:12px;max-width:330px;color:var(--mut);font-size:.8rem;line-height:1.5}
 .svcd{margin-top:22px;gap:6px}
 .svcd i{width:6px;height:6px}
 @keyframes svcBreath{0%{opacity:.16;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
@@ -8535,6 +8536,28 @@ html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidde
 #apc .lk{text-align:center;padding:28px 18px}#apc .lk svg{width:56px;height:56px;padding:14px;box-sizing:border-box;border-radius:50%;background:#f59e0b22;fill:none;stroke:#d97706;stroke-width:2;stroke-linecap:round}
 #apc .lk h3{margin:14px 0 6px}#apc .lk p{margin:0 0 14px;color:var(--mut);line-height:1.5}#apc .lk b{display:block;margin-bottom:16px}
 .gbusy{opacity:.65;pointer-events:none}
+html body .toast{z-index:2147482000}
+#apc .lk{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;max-width:340px;margin:0 auto;padding:24px 20px;border:0;background:none;box-shadow:none;text-align:center;animation:lkIn .3s ease both}
+#apc .lk svg{width:88px;height:88px;padding:23px;margin:0 0 20px;box-sizing:border-box;border-radius:50%;background:rgba(245,158,11,.12);box-shadow:0 0 0 10px rgba(245,158,11,.05);fill:none;stroke:#d97706;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#apc .lk h3{margin:0 0 10px;font-size:20px;line-height:1.35}#apc .lk p{margin:0 0 22px;color:var(--mut);font-size:15px;line-height:1.6}
+#apc .lk .lki{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 0 22px;padding:18px;box-sizing:border-box;border-radius:16px;background:var(--card,#fff)}
+#apc .lki small{color:var(--mut);font-size:13px;letter-spacing:.04em}#apc .lki strong{font-size:24px}
+#apc .lki em{padding:5px 14px;border-radius:99px;font-style:normal;font-size:13px;font-weight:700;color:#b45309;background:rgba(245,158,11,.14)}
+#apc .lki em.processing{color:#2563eb;background:rgba(59,130,246,.14)}
+#apc .lk .go{width:100%;min-height:50px;margin:0;border:0;border-radius:14px}
+@keyframes lkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#apc .lk{animation:none}}
+#adm .xpc{border:1px solid var(--l);border-radius:14px;padding:10px;display:grid;gap:10px}#adm .xpc .xme{margin:0}
+#adm .xme{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-width:0}
+#adm .xme>i{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#1a5cf0;color:#fff;font:700 17px system-ui;font-style:normal}
+#adm .xme>i img{width:100%;height:100%;object-fit:cover}
+#adm .xme>span{min-width:0}#adm .xme b,#adm .xme small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+#apc .lk p.lkn{margin:-14px 0 22px;font-size:13px}
+#adm .acsw{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--l);border-radius:14px;background:var(--p)}
+#adm .acsw>div{flex:1;min-width:0}#adm .acsw b{display:block;font-size:15px}#adm .acsw small{display:block;margin-top:3px;color:var(--m);font-size:13px;line-height:1.45}
+#adm .acsw button{flex:none;position:relative;width:52px;height:30px;border:0;border-radius:99px;background:#64748b;cursor:pointer;transition:background .2s}
+#adm .acsw button::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+#adm .acsw button[aria-checked=true]{background:#e11d48}#adm .acsw button[aria-checked=true]::after{transform:translateX(22px)}
 </style>
 </head>
 <body data-gcv="home">
@@ -11182,6 +11205,8 @@ function tsMount(){
 (function(){if(!window.MutationObserver)return;var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){if(tsId!==null&&!tsTok&&tsTh!==tsNow()){var e=tsEl;tsDrop();if(e&&e.isConnected){e.__w=2;tsMount()}}},380)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();
 (function(){var b=$("#accBox");if(!b||!window.MutationObserver)return;var q=0;new MutationObserver(function(){if(q)return;q=1;Promise.resolve().then(function(){q=0;tsMount()})}).observe(b,{childList:true,subtree:true});tsMount()})();
 /* déconnexion : toujours une confirmation, puis un indicateur de chargement, puis la déconnexion */
+window.gcOutStart=function(){loBusy=true};
+window.gcOutEnd=function(ok){if(ok){try{localStorage.removeItem("gc_adm_hint");window.__gateReset&&window.__gateReset()}catch(e){}atab="menu";applySession(null,true);tab="in";gm=false;if(current==="account")renderAcc()}setTimeout(function(){loBusy=false},300)};
 window.gcLogout=function(){
  if(loBusy)return;
  window.gcAsk({title:"Se déconnecter ?",text:"Vous allez fermer votre session sur cet appareil. Vos commandes et votre panier restent enregistrés sur votre compte.",ok:"Se déconnecter",cancel:"Annuler",busy:"Déconnexion…",done:"Déconnecté",retry:"Réessayer",
@@ -11292,7 +11317,7 @@ setTimeout(catDone,45000);
 setTimeout(function(){try{if(catLoading&&localStorage.getItem("gc_catc"))catDone()}catch(e){}},3500);
 setTimeout(function(){if(!catLoading)gateOpen()},6000);
 /* --- Service : page « indisponible », blocage et synchronisation --- */
-function svcHtml(){var m=SVC_MSG.split(". ");return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>'+esc(m[0]+".")+'</h3><p>'+esc(m.slice(1).join(". "))+'</p><div class="svcd" aria-hidden="true"><i></i><i></i><i></i></div></div></div>'}
+function svcHtml(){var m=SVC_MSG.split(". ");return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>'+esc(m[0]+".")+'</h3><p>'+esc(m.slice(1).join(". "))+'</p><small class="svcn">Revenez dans un petit moment : le service reprend bientôt.</small><div class="svcd" aria-hidden="true"><i></i><i></i><i></i></div></div></div>'}
 function svcBlock(){try{gcTrack("service_blocked",{view:current})}catch(e){}var sh=$("#sheet");if(sh)sh.classList.remove("on");go("game")}
 function svcSet(on){on=!!on;if(on===SVC_ON)return;SVC_ON=on;try{localStorage.setItem("gc_svc",on?"1":"0")}catch(e){}
   try{var sh=$("#sheet");if(sh)sh.classList.remove("on");closeCv()}catch(e){}
@@ -11435,7 +11460,7 @@ function unmodal(){var m=g("xm");if(m){m.hidden=true;m.innerHTML=""}}
 /* thème du panneau Admin : indépendant de celui du site ; sombre par défaut */
 function thGet(){S.th="dark";return S.th}
 function thApply(){var l=thGet()==="light";A.classList.toggle("lt",l);var b=A.querySelector('[data-a="thm"]');if(b){b.innerHTML=I(l?"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z":"M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4");b.title=l?"Passer au thème sombre":"Passer au thème clair"}}
-function shell(){A.innerHTML='<aside class="xs"><div class="xl"><i class="xlg"><img class="gclogo" src="/logo.png" alt="GameCash MG" decoding="async"></i><b>GameCash<small>Console admin</small></b></div><div class="xn2'+(S.pgo?" phopen":"")+'">'+NAV.map(function(n,i){var XG={orders:"Ventes & support",ann:"Communauté",s2t:"Catalogue & stock",users:"Gestion"};return (XG[n[0]]?'<p class="xgl">'+XG[n[0]]+'</p>':"")+'<button data-v="'+n[0]+'">'+I(n[2])+'<span>'+n[1]+'</span><em id="nb-'+n[0]+'"></em></button>'+(i===0?phGroup():"")}).join("")+'</div><div class="xf"><small>'+esc(S.mail)+'</small><button data-a="mfa">Sécurité (2FA)</button><button class="d" data-a="out">Déconnexion</button></div></aside><div class="xsc" data-a="menu"></div><div class="xw0"><div class="xh"><button class="bg" data-a="menu" aria-label="Menu">'+I("M4 6h16M4 12h16M4 18h16")+'</button><h1 id="xt"></h1><button type="button" class="xsol" data-a="s2tgo" aria-label="Solde Shop2Topup : ouvrir">'+I("M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z")+'<b>… $</b></button><span class="xclkh" title="Heure de Madagascar"><i class="lvd"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="xclk">--:--:--</b></span><button data-a="ref" aria-label="Actualiser">'+I("M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5")+'</button></div><div class="xd" id="xd" hidden></div><div class="xv" id="xv"></div></div><div class="xm" id="xm" hidden></div><div class="xn" id="xn"></div>';thApply();setTimeout(repBadge,700)}
+function shell(){A.innerHTML='<aside class="xs"><div class="xl"><i class="xlg"><img class="gclogo" src="/logo.png" alt="GameCash MG" decoding="async"></i><b>GameCash<small>Console admin</small></b></div><div class="xn2'+(S.pgo?" phopen":"")+'">'+NAV.map(function(n,i){var XG={orders:"Ventes & support",ann:"Communauté",s2t:"Catalogue & stock",users:"Gestion"};return (XG[n[0]]?'<p class="xgl">'+XG[n[0]]+'</p>':"")+'<button data-v="'+n[0]+'">'+I(n[2])+'<span>'+n[1]+'</span><em id="nb-'+n[0]+'"></em></button>'+(i===0?phGroup():"")}).join("")+'</div><div class="xf"><button data-a="mfa">Sécurité (2FA)</button><div class="xpc"><div class="xme"><i id="xmeav">'+esc((S.mail||"A").charAt(0).toUpperCase())+'</i><span><b id="xmen">'+esc((S.mail||"").split("@")[0])+'</b><small>'+esc(S.mail)+'</small></span></div><button class="d" data-a="out">Déconnexion</button></div></div></aside><div class="xsc" data-a="menu"></div><div class="xw0"><div class="xh"><button class="bg" data-a="menu" aria-label="Menu">'+I("M4 6h16M4 12h16M4 18h16")+'</button><h1 id="xt"></h1><button type="button" class="xsol" data-a="s2tgo" aria-label="Solde Shop2Topup : ouvrir">'+I("M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4z")+'<b>… $</b></button><span class="xclkh" title="Heure de Madagascar"><i class="lvd"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="xclk">--:--:--</b></span><button data-a="ref" aria-label="Actualiser">'+I("M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5")+'</button></div><div class="xd" id="xd" hidden></div><div class="xv" id="xv"></div></div><div class="xm" id="xm" hidden></div><div class="xn" id="xn"></div>';thApply();setTimeout(repBadge,700)}
 
 async function lo(){
   var d=rq(await sb.from("orders").select("id,status,pay_status,total_mga,created_at,items,game_ids,operator,payer_number,paid_at,accepted_at,delivered_at,promo_code,data,delivery_state,delivery_note").order("created_at",{ascending:false}).limit(300));
@@ -11517,7 +11542,10 @@ function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase(
  box.innerHTML=l.map(function(o){return '<button class="acc '+esc(o.status)+'" data-a="ac_open" data-i="'+o.id+'"><span><b>'+gcAc.title(o.items)+'</b><small class="gcno">#'+esc(o.code)+'</small><small>'+dlab(dkey(o.created_at))+' '+fh(o.created_at)+'</small><small>'+acProv(o)+'</small><strong>'+ar(o.total)+'</strong></span>'+acPill(o.status)+'</button>'}).join("")||'<p class="ld">Aucune commande dans cette liste.</p>';
  if(AC.open!=null)acModal()}
 VW.achat=async function(el){acShut();await Promise.all([gcAc.load(),acLoad()]);
- el.innerHTML='<div class="actop"><div class="acfil" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="xr"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:760px"></div><div class="acl" id="acl"></div>';
+ var off=rq(await sb.rpc("achat_etat"))===true;
+ el.innerHTML='<div class="acsw"><div><b>Suspendre les commandes</b><small id="acswt"></small></div><button type="button" role="switch" id="acswb" aria-label="Commande indisponible"></button></div><div class="actop"><div class="acfil" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="xr"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:760px"></div><div class="acl" id="acl"></div>';
+ var sw=g("acswb"),swv=function(v){off=v;sw.setAttribute("aria-checked",v);g("acswt").textContent=v?"Les clients voient « Service indisponible ».":"Les clients peuvent commander."};swv(off);
+ sw.onclick=function(){var v=!off;gcAsk({title:v?"Suspendre les commandes ?":"Reprendre les commandes ?",text:v?"Les clients ne pourront plus commander jusqu’à la réactivation.":"Les clients pourront de nouveau commander.",ok:v?"Suspendre":"Reprendre",busy:"Enregistrement…",done:v?"Commandes suspendues":"Commandes réactivées",dark:!A.classList.contains("lt"),run:function(){return sb.rpc("admin_achat_fermer",{p_closed:v}).then(rq).then(function(){swv(v);try{gcTrack("achat_compte_ferme",{closed:v})}catch(x){}})}})};
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
 async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,none:1};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
 function acAct(a,i){
@@ -11527,7 +11555,7 @@ function acAct(a,i){
  if(a==="ac_copy"){var cb=document.querySelector('#acm [data-a="ac_copy"][data-i="'+CSS.escape(i)+'"]');gcCopy(i).then(function(){if(cb)cpDone(cb)},function(){note("Copie impossible",true)});return}
  if(a==="ac_st"){var oid=AC.open,num="#"+((AC.list.filter(function(x){return x.id===oid})[0]||{}).code||""),run=function(){return sb.rpc("admin_achat_statut",{p_id:oid,p_status:i}).then(rq).then(async function(){try{gcTrack("achat_compte_status",{status:i})}catch(x){}if(i!=="processing")acShut();await acLoad();acDraw()}).catch(function(e){note("Changement de statut impossible",true);throw e})};
   if(i==="processing"){run().catch(function(){});return}
-  gcAsk({title:i==="done"?"Marquer la commande "+num+" comme livrée ?":"Rejeter la commande "+num+" ?",text:"Le mot de passe du client sera effacé définitivement. Les autres détails resteront consultables.",ok:i==="done"?"Marquer livrée":"Rejeter",busy:"Enregistrement…",done:"Enregistré",dark:!A.classList.contains("lt"),run:run})}}
+  gcAsk({title:i==="done"?"Marquer la commande "+num+" comme livrée ?":"Rejeter la commande "+num+" ?",text:"Le mot de passe du client sera effacé définitivement. Les autres détails resteront consultables.",ok:i==="done"?"Marquer livrée":"Rejeter",busy:"Enregistrement…",done:i==="done"?"Commande marquée livrée":"Commande rejetée",dark:!A.classList.contains("lt"),run:run})}}
 setInterval(function(){if(A.hidden||!S.ok||document.hidden)return;var sig=JSON.stringify(AC.list),first=!AC.list;acLoad().then(function(){if(JSON.stringify(AC.list)===sig)return;if(!first&&AC.list.filter(acTodo).length)note("Achat par compte mis à jour");if(S.v==="achat"&&AC.list)acDraw()},function(){})},20000);
 VW.orders=async function(el){
   if(!S.orders.length||!arguments[1])await lo();
@@ -12002,7 +12030,7 @@ VW.set=async function(el){
   el.innerHTML='<div id="mkw">'+mkCard()+'</div><div class="xg2" style="align-items:start"><div style="display:grid;gap:14px"><div class="xc"><h3>Mon compte admin</h3><div class="xkv"><span>E-mail</span><b>'+esc(S.mail||u.email||"")+'</b></div><div class="xkv"><span>Rôle</span><b>'+esc(RLD[role]?RLD[role][0]:role)+'</b></div><div class="xkv"><span>Dernière connexion</span><b>'+esc(lastIn)+'</b></div><div class="xbar"><button class="xb s" data-a="outall">Déconnecter tous mes appareils</button><button class="xb s" data-a="out">Se déconnecter</button></div></div>'+
   '<div class="xc"><h3>Double authentification (2FA)</h3><p style="margin:0 0 6px;color:var(--m);font-size:.86rem;line-height:1.5">Un code à usage unique est demandé à chaque connexion admin. Gérez ici l’application d’authentification et vos codes de secours.</p><div class="xbar"><button class="xb" data-a="mfa">Gérer la 2FA</button></div></div></div>'+
   '<div style="display:grid;gap:14px">'+svcCard(m.service)+'<div id="rtw">'+rateCard(S.rs)+'</div>'+'<div class="xc"><h3>Paiement</h3><div class="xfm" style="grid-template-columns:1fr"><label>Frais de paiement (%)<input type="number" step="0.1" id="sF" min="0" max="20" value="'+(((m.fee!=null?m.fee:.028)*100).toFixed(2))+'"></label><label>Expiration du paiement (minutes)<input type="number" id="sX" min="15" max="1440" value="'+(m.payment_expiry_minutes||30)+'"></label></div><div class="xbar"><button class="xb" data-a="sv">Enregistrer</button></div></div>'+'<div id="pww">'+watchCard(S.au)+'</div>'+
-  '<div class="xc"><h3>Livraison & taux dollar</h3><p style="margin:0 0 6px;color:var(--m);font-size:.86rem;line-height:1.5">Livraison automatique, taux dollar → Ariary et solde fournisseur se règlent dans Shop2topup. En mode automatique, le taux public suit le taux réel du marché + votre tombony (10 % par défaut, modifiable ci-dessus) ; en mode manuel, il reste fixe et tous les prix en Ariary le suivent.</p><div class="xbar"><button class="xb s" data-a="t2go">Ouvrir Shop2topup</button></div></div></div></div>';rtPaint();mkStart()};
+  '<div class="xc"><h3>Livraison & taux dollar</h3><p style="margin:0 0 6px;color:var(--m);font-size:.86rem;line-height:1.5">Livraison automatique, taux dollar → Ariary et solde fournisseur se règlent dans Shop2topup. En mode automatique, le taux public suit le taux réel du marché + votre bénéfice (10 % par défaut, modifiable ci-dessus) ; en mode manuel, il reste fixe et tous les prix en Ariary le suivent.</p><div class="xbar"><button class="xb s" data-a="t2go">Ouvrir Shop2topup</button></div></div></div></div>';rtPaint();mkStart()};
 function svcTxt(on){return on?["Service activé","Les clients peuvent ouvrir les jeux et les cartes cadeaux, remplir leur panier et commander."]:["Service désactivé","Les jeux et cartes cadeaux affichent « indisponible », le panier est vide et aucune commande n’est possible."]}
 function svcCard(v){var on=v!==0,x=svcTxt(on);return '<div class="xc xsvc" id="svcCard"><h3>Service</h3><p class="xsvp">Active ou désactive les commandes du site. Mon compte, Historique et Catégories restent toujours accessibles.</p><div class="xsvr '+(on?"on":"off")+'" id="svR"><div class="xsvt"><b id="svT">'+x[0]+'</b><small id="svS">'+x[1]+'</small></div><button type="button" class="xsw'+(on?" on":"")+'" id="svB" data-a="svc" role="switch" aria-checked="'+(on?"true":"false")+'" aria-label="Service"><i></i><span id="svL">'+(on?"Activé":"Désactivé")+'</span></button></div><div class="xsvq">Message affiché aux clients quand le service est désactivé :<br><b>'+esc(SVC_MSG)+'</b></div></div>'}
 function svcPaint(on){var b=g("svB"),r=g("svR");if(!b||!r)return;var x=svcTxt(on);b.classList.toggle("on",on);b.setAttribute("aria-checked",on?"true":"false");r.className="xsvr "+(on?"on":"off");g("svT").textContent=x[0];g("svS").textContent=x[1];g("svL").textContent=on?"Activé":"Désactivé"}
@@ -12110,13 +12138,13 @@ function mkChart(force){var el=g("mkG");var cv=mkCv();if(!el||cv==null||!isFinit
     el.innerHTML=lnChart2("mk",p2,{W:chW(),x0:x0,x1:now,xl:xl,c:d>0?"var(--a)":d<0?"var(--r)":"var(--a)",fy:function(v,sp){return rtf(v,sp<5?2:sp<50?1:0)},al:"Évolution du taux du marché et du taux des produits (marché + bénéfice)"})+'<div class="mkg"><span><i class="p"></i>Taux public (marché + bénéfice)</span><span><i class="m"></i>Taux réel du marché (ExchangeRate)</span><span><i class="b"></i>Bénéfice (zone entre les deux)</span></div>'}
   else el.innerHTML=lnChart("mk",pts,{W:chW(),x0:x0,x1:now,step:true,live:true,xl:xl,c:d>0?"var(--a)":d<0?"var(--r)":"var(--i)",fy:function(v,sp){return rtf(v,sp<5?2:sp<50?1:0)},al:"Évolution du "+mkSn().toLowerCase()+" sur la période"});
   mkSet(g("mkT"),mkStats(h));MK.ct=clkNow()}
-/* Bénéfice (tombony) = taux public − taux réel du marché, toujours visible sous le graphique */
+/* Bénéfice = taux public − taux réel du marché, toujours visible sous le graphique */
 function mkProfit(h,x0,now){var el=g("mkP");if(!el)return;if(MK.sr==="usd"){el.innerHTML="";return}var w=el.querySelector(".chw");if(w&&w.classList.contains("on"))return;
   var q=h.filter(function(p){return isFinite(p.u)&&isFinite(p.v)}).map(function(p){var b=Math.round((p.v-p.u)*100)/100,pc=p.u>0?b/p.u*100:0;return {t:p.t,v:b,vl:"Bénéfice : "+mkSg(b)+rtf(Math.abs(b),2)+" Ar ("+mkSg(pc)+rtf(Math.abs(pc),2)+" %)",l:mkDt(p.t)}});
   if(MK.base>0&&MK.cur!=null){var cb=Math.round((MK.cur-MK.base)*100)/100;if(!q.length||q[q.length-1].v!==cb)q.push({t:now,v:cb,vl:"Bénéfice : "+mkSg(cb)+rtf(Math.abs(cb),2)+" Ar ("+mkSg(cb)+rtf(Math.abs(MK.base>0?cb/MK.base*100:0),2)+" %)",l:mkDt(now)})}
   if(!q.length){el.innerHTML="";return}
   var xl=[0,1,2,3,4].map(function(k){var t=x0+(now-x0)*k/4,l=MK.rg>1440?new Date(t).toLocaleDateString("fr-FR",{timeZone:TZ,day:"2-digit",month:"2-digit"}):new Date(t).toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});return {t:t,l:l,a:k===0?"start":k===4?"end":"middle"}});
-  el.innerHTML='<div class="mkph"><b>Bénéfice (tombony) en Ar</b><small>taux public − taux réel du marché</small></div>'+lnChart("mkp",q,{W:chW(),H:150,x0:x0,x1:now,step:true,live:true,zero:true,xl:xl,c:"var(--a)",fy:function(v,sp){return rtf(v,sp<5?2:sp<50?1:0)},al:"Évolution du bénéfice (taux public moins taux réel du marché)"})}
+  el.innerHTML='<div class="mkph"><b>Bénéfice en Ar</b><small>taux public − taux réel du marché</small></div>'+lnChart("mkp",q,{W:chW(),H:150,x0:x0,x1:now,step:true,live:true,zero:true,xl:xl,c:"var(--a)",fy:function(v,sp){return rtf(v,sp<5?2:sp<50?1:0)},al:"Évolution du bénéfice (taux public moins taux réel du marché)"})}
 function mkTile(l,v,sub,k){return '<div><small>'+l+'</small><b'+(k?' class="'+k+'"':"")+'>'+v+'</b>'+(sub?'<small>'+sub+'</small>':"")+'</div>'}
 function mkPaint(dir,full){if(MK.cur==null)return;
   var h=MK.hist,hs=h.filter(function(p){return isFinite(mkSv(p))}),cv=mkCv();if(cv==null||!isFinite(cv))cv=MK.cur;
@@ -12130,7 +12158,7 @@ function mkPaint(dir,full){if(MK.cur==null)return;
   var agoT=MK.uat?mkAgo(clkNow()-Date.parse(MK.uat)):"",mg=MK.base>0?(MK.cur/MK.base-1)*100:null;
   mkSet(g("mkB"),mkTile("Taux réel du marché","1 $ = "+mkn(MK.base)+" Ar",(MK.um==="manual"?"fixé à la main dans Shop2topup":"relevé "+(agoT||"—")+(MK.usrc?" · "+esc(MK.usrc):"")),MK.sr==="usd"?"up":"")+
     mkTile("Taux public ("+(MK.mode==="manual"?"manuel":"auto")+")","1 $ = "+mkn(MK.cur)+" Ar",(MK.tgt!=null&&isFinite(MK.tgt)&&MK.tgt!==MK.cur?"cible "+mkn(MK.tgt)+" Ar":"appliqué sur tous les prix"),MK.sr!=="usd"?"up":"")+
-    mkTile("Bénéfice (tombony)",mg==null?"—":mkSg(MK.cur-MK.base)+rtf(Math.abs(MK.cur-MK.base),2)+" Ar",mg==null?"":mkSg(mg)+rtf(Math.abs(mg),2)+" % sur le taux réel du marché","up"));
+    mkTile("Bénéfice",mg==null?"—":mkSg(MK.cur-MK.base)+rtf(Math.abs(MK.cur-MK.base),2)+" Ar",mg==null?"":mkSg(mg)+rtf(Math.abs(mg),2)+" % sur le taux réel du marché","up"));
   mkSet(g("mkM"),(MK.alert?'<div class="pwa"><b>Attention :</b> '+esc(MK.alert)+"</div>":"")+(MK.base>0?"Taux public = <b>taux réel du marché</b> "+mkn(MK.base)+" + <b>bénéfice</b> "+mkn(MK.cur-MK.base)+" = <b>"+mkn(MK.cur)+" Ar</b>. ":"")+"Prix affiché (Ar) = prix Shop2Topup ($) × taux public : appliqué à tous les produits.");
   var now=clkNow(),lc=MK.lastT?mkHm(MK.lastT)+" ("+mkAgo(now-MK.lastT)+")":"aucun sur la période";
   mkSet(g("mkS"),"<span>"+(MK.ok?"Vérification chaque seconde · dernière à <b>"+mkHm(now)+"</b>":"<b>Connexion perdue</b> · nouvelle tentative en cours…")+"</span><span>Dernier changement : <b>"+lc+"</b></span>");
@@ -12166,26 +12194,26 @@ function rtPaint(){var R=S.rs,p=g("rtP");if(!R||R.err||!p)return;var v=rtVal(R,S
   if(isFinite(v)){var mg=bu>0?(v/bu-1)*100:null;p.textContent="1 $ = "+rtq(v)+" Ar"+(mg!=null?"  ·  marché "+rtf(bu,2)+" "+rtSgn(mg)+rtf(Math.abs(mg),2)+" %":"")}else p.textContent="—";
   var o=g("rtXo");if(o){var x=rtNum("rtX"),k=rtNum("rtK");
     if(isFinite(x)&&x>0&&isFinite(v)){var kk=isFinite(k)?k:0,sale=x*(1+kk/100)*v,cost=bu>0?x*bu:NaN,pf=isFinite(cost)?sale-cost:NaN;
-      o.innerHTML="Prix sur le site : <b>"+arp(Math.round(sale*100)/100)+"</b> · total à payer (frais exclus) <b>"+ar(Math.round(sale))+"</b>"+(isFinite(cost)?"<br>Coût réel au taux du marché : "+arp(Math.round(cost*100)/100)+" · votre tombony "+(pf>=0?"+":"−")+arp(Math.abs(Math.round(pf*100)/100)):"")}
+      o.innerHTML="Prix sur le site : <b>"+arp(Math.round(sale*100)/100)+"</b> · total à payer (frais exclus) <b>"+ar(Math.round(sale))+"</b>"+(isFinite(cost)?"<br>Coût réel au taux du marché : "+arp(Math.round(cost*100)/100)+" · votre bénéfice "+(pf>=0?"+":"−")+arp(Math.abs(Math.round(pf*100)/100)):"")}
     else o.textContent="Entrez un prix Shop2Topup en dollars."}}
 function rateCard(R){
   if(!R||R.err)return '<div class="xc"><h3>Taux des produits (Ar)</h3><p style="margin:0;color:var(--m);font-size:.86rem">Indisponible : '+esc((R&&R.err)||"réessayez")+'</p></div>';
   var md=S.rtm||R.mode,au=md==="auto",hist=(R.log||[]).slice(0,8),cur=Number(R.current),tg=Number(R.target),bu=Number(R.base_usd),em=Number(R.effective_margin_pct);
-  return '<div class="xc"><h3>Taux marché &amp; tombony (Ar)</h3>'+
-   '<small style="color:var(--m)">'+(R.mode==="auto"?"Mode automatique (marché + tombony)":"Mode manuel (taux public fixe)")+(isFinite(tg)&&tg!==cur?" · cible "+rtq(tg)+" Ar (attend l’écart minimum)":"")+'</small>'+
+  return '<div class="xc"><h3>Taux marché &amp; bénéfice (Ar)</h3>'+
+   '<small style="color:var(--m)">'+(R.mode==="auto"?"Mode automatique (marché + bénéfice)":"Mode manuel (taux public fixe)")+(isFinite(tg)&&tg!==cur?" · cible "+rtq(tg)+" Ar (attend l’écart minimum)":"")+'</small>'+
    (R.alert?'<div class="pwa"><b>Attention :</b> '+esc(R.alert)+'</div>':'')+
    (R.stale?'<div class="pwa"><b>Attention :</b> le taux dollar n’a pas été relevé depuis '+rtf(R.usd_age_h,0)+' h. Touchez « Actualiser le taux ».</div>':'')+
    (R.sync_ok===false?'<div class="pwa"><b>Désynchronisé :</b> le site affiche '+rtq(cur)+' Ar alors que la cible est '+rtq(tg)+' Ar. Touchez « Enregistrer » pour resynchroniser tous les prix.</div>':(R.sync_ok?'<div style="margin-top:6px;font-size:.78rem;color:var(--a)">✓ Tous les prix des produits utilisent ce taux</div>':''))+
    '<div class="xkv"><span>Taux réel du marché (ExchangeRate)</span><b>1 $ = '+rtf(bu,2)+' Ar</b></div>'+
-   '<div class="xkv"><span>Taux public (marché + tombony)</span><b>1 $ = '+rtq(cur)+' Ar'+(isFinite(em)?' <small style="color:var(--m)">('+rtSgn(em)+rtf(Math.abs(em),2)+' %)</small>':'')+'</b></div>'+
+   '<div class="xkv"><span>Taux public (marché + bénéfice)</span><b>1 $ = '+rtq(cur)+' Ar'+(isFinite(em)?' <small style="color:var(--m)">('+rtSgn(em)+rtf(Math.abs(em),2)+' %)</small>':'')+'</b></div>'+
    '<div class="xkv"><span>Bénéfice sur 1 $</span><b>'+(isFinite(bu)&&bu>0&&isFinite(cur)?rtSgn(cur-bu)+rtf(Math.abs(cur-bu),2)+' Ar':'—')+'</b></div>'+
    '<div class="rtm"><button type="button" class="xb'+(au?"":" s")+'" data-a="rtm" data-i="auto">Automatique</button><button type="button" class="xb'+(au?" s":"")+'" data-a="rtm" data-i="manual">Manuel</button></div>'+
    '<p style="margin:8px 0;color:var(--m);font-size:.84rem;line-height:1.5">'+(au?
-     'Le <b>taux réel du marché</b> ('+(R.usd_mode==="manual"?"fixé à la main":"ExchangeRate")+' : 1 $ = '+rtf(R.base_usd,2)+' Ar'+(R.usd_auto_at?", relevé "+fd(R.usd_auto_at):"")+') se met à jour tout seul chaque minute. Le taux public = taux du marché + votre tombony ('+rtf(R.markup_pct,2)+' %) ; tous les prix du site suivent automatiquement. Les clients ne voient que le prix final.':
-     'Taux public fixe saisi par vous (tombony comprise) : il ne change jamais tout seul. Revenez en automatique pour suivre le marché + tombony.')+
+     'Le <b>taux réel du marché</b> ('+(R.usd_mode==="manual"?"fixé à la main":"ExchangeRate")+' : 1 $ = '+rtf(R.base_usd,2)+' Ar'+(R.usd_auto_at?", relevé "+fd(R.usd_auto_at):"")+') se met à jour tout seul chaque minute. Le taux public = taux du marché + votre bénéfice ('+rtf(R.markup_pct,2)+' %) ; tous les prix du site suivent automatiquement. Les clients ne voient que le prix final.':
+     'Taux public fixe saisi par vous (bénéfice compris) : il ne change jamais tout seul. Revenez en automatique pour suivre le marché + bénéfice.')+
      ' Chaque prix = prix Shop2Topup ($) × taux public, en Ariary avec 2 décimales ; le total à payer est arrondi à l’Ariary entier.</p>'+
    '<div class="xfm" style="grid-template-columns:1fr">'+(au?
-     '<label>Tombony admin sur chaque produit (%)<input type="number" step="0.1" min="0" max="100" id="rtG" value="'+esc(String(R.markup_pct!=null?R.markup_pct:10))+'"></label>'+
+     '<label>Bénéfice admin sur chaque produit (%)<input type="number" step="0.1" min="0" max="100" id="rtG" value="'+esc(String(R.markup_pct!=null?R.markup_pct:10))+'"></label>'+
      '<label>Arrondi du taux (Ar)<select id="rtS">'+[[0.01,'0,01 (taux exact)'],[1,'1'],[10,'10'],[50,'50'],[100,'100']].map(function(v){return '<option value="'+v[0]+'"'+(v[0]===Number(R.round_step)?" selected":"")+'>'+v[1]+'</option>'}).join("")+'</select></label>'+
      '<label>Changer le taux seulement si l’écart dépasse (%)<input type="number" step="0.1" min="0" max="20" id="rtH" value="'+esc(String(R.hyst_pct))+'"></label>'+
      '<label>Taux minimum de sécurité (Ar)<input type="number" min="100" step="1" id="rtLo" value="'+esc(String(R.min_rate))+'"></label><label>Taux maximum de sécurité (Ar)<input type="number" min="100" step="1" id="rtHi" value="'+esc(String(R.max_rate))+'"></label>':
@@ -12197,7 +12225,7 @@ function rateCard(R){
    '<div class="xbar"><button class="xb s" data-a="rtr">Actualiser le taux</button><button class="xb" data-a="rts">Enregistrer</button></div></div>'}
 async function rtSave(){var R=S.rs,md=S.rtm||R.mode,pm={p_mode:md};
   if(md==="manual"){var mv=rtNum("rtM");if(!(mv>=100&&mv<=100000))throw new Error("Taux invalide (100 à 100 000 Ar)");pm.p_manual=mv}
-  else{var mg=rtNum("rtG"),hy=rtNum("rtH"),st=parseFloat(g("rtS").value);if(!isFinite(mg)||mg<0||mg>100)throw new Error("Tombony invalide (0 à 100 %)");if(!isFinite(hy)||hy<0||hy>20)throw new Error("Seuil invalide (0 à 20 %)");var lo2=rtNum("rtLo"),hi2=rtNum("rtHi");if(!(lo2>=100&&hi2<=100000&&lo2<hi2))throw new Error("Taux minimum / maximum invalides (100 à 100 000 Ar, minimum inférieur au maximum)");pm.p_markup=mg;pm.p_step=st;pm.p_hyst=hy;pm.p_min_rate=lo2;pm.p_max_rate=hi2}
+  else{var mg=rtNum("rtG"),hy=rtNum("rtH"),st=parseFloat(g("rtS").value);if(!isFinite(mg)||mg<0||mg>100)throw new Error("Bénéfice invalide (0 à 100 %)");if(!isFinite(hy)||hy<0||hy>20)throw new Error("Seuil invalide (0 à 20 %)");var lo2=rtNum("rtLo"),hi2=rtNum("rtHi");if(!(lo2>=100&&hi2<=100000&&lo2<hi2))throw new Error("Taux minimum / maximum invalides (100 à 100 000 Ar, minimum inférieur au maximum)");pm.p_markup=mg;pm.p_step=st;pm.p_hyst=hy;pm.p_min_rate=lo2;pm.p_max_rate=hi2}
   var r=rq(await sb.rpc("admin_set_product_rate",pm));S.rtm=null;await rtReload();mkPoll();note("Taux enregistré : 1 $ = "+rtq(r&&r.rate!=null?r.rate:S.rs.current)+" Ar · tous les prix sont à jour")}
 async function rtRefresh(){var d=await rtFn("/rate?fresh=1");if(d&&d.ok===false)throw new Error(d.error||"Taux indisponible");await rtReload();mkPoll();note(d&&d.cached?"Taux déjà à jour":"Taux actualisé : 1 $ = "+rtf(d&&d.usd,2)+" Ar")}
 
@@ -12707,7 +12735,8 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-p],[data-g]
 A.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.p==="pu"){S.phu=t.value;ago(S.v)}});
 A.classList.add("ph-no-capture");
 
-async function ago(v){acShut();clearInterval(S.jt);clearInterval(S.jk);S.v=v;A.classList.remove("mo");if(/^ph_/.test(v)){var pg=g("phg");if(pg){pg.parentNode.classList.add("phopen");pg.setAttribute("aria-expanded","true");S.pgo=true}}Array.prototype.forEach.call(A.querySelectorAll(".xn2 button"),function(b){b.classList.toggle("on",b.dataset.v===v)});
+function xme(){sb.auth.getSession().then(function(x){var u=x.data&&x.data.session&&x.data.session.user,av=g("xmeav");if(!u||!av||av.dataset.ok===u.id)return;av.dataset.ok=u.id;var md=u.user_metadata||{},n=md.name||md.full_name,pic=String(md.avatar_url||md.picture||"");if(n&&g("xmen"))g("xmen").textContent=n;if(/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(pic)){var im=new Image();im.referrerPolicy="no-referrer";im.alt="";im.onload=function(){av.textContent="";av.appendChild(im)};im.src=pic}},function(){})}
+  async function ago(v){if(!NAV.concat(PHN).some(function(n){return n[0]===v}))v="dash";xme();acShut();clearInterval(S.jt);clearInterval(S.jk);S.v=v;A.classList.remove("mo");if(/^ph_/.test(v)){var pg=g("phg");if(pg){pg.parentNode.classList.add("phopen");pg.setAttribute("aria-expanded","true");S.pgo=true}}Array.prototype.forEach.call(A.querySelectorAll(".xn2 button"),function(b){b.classList.toggle("on",b.dataset.v===v)});
   g("xt").textContent=NAV.concat(PHN).filter(function(n){return n[0]===v})[0][1];var xd=g("xd");if(xd){if(PHD[v]){xd.innerHTML="<i>i</i><span>"+esc(PHD[v])+"</span>";xd.hidden=false}else{xd.hidden=true;xd.innerHTML=""}}var el=g("xv");var box=document.createElement("div");box.style.display="contents";box.innerHTML=v==="achat"?'<p class="acw">'+ACDOTS+'</p>':'<p class="xload" role="status">Chargement...</p>';el.innerHTML="";el.appendChild(box);el.scrollTop=0;
   try{await VW[v](box)}catch(e){box.innerHTML='<p class="er">'+esc(e.message||"Erreur")+'</p>'}}
 async function act(f){try{await f()}catch(e){note(e.message||"Erreur",true)}}
@@ -12719,7 +12748,7 @@ A.addEventListener("click",function(e){var b=e.target.closest("[data-v],[data-a]
   if(a==="s2tgo")return ago("s2t");
   if(a==="menu")A.classList.toggle("mo");
   else if(a==="mfa")mfaPanel();
-  else if(a==="out")gcAsk({title:"Se déconnecter du panneau admin ?",text:"Vous quitterez l’espace admin et reviendrez à l’accueil du site.",ok:"Se déconnecter",busy:"Déconnexion…",done:"Déconnecté",dark:!A.classList.contains("lt"),run:function(){return sb.auth.signOut({scope:"local"}).then(function(){admHintSet(S.mail,false);close();acct.style.visibility="";closeAcct();S.ok=false;S.mail="";S.auto=false;go("home")})},after:function(){toast("Déconnexion réussie")}});
+  else if(a==="out"){var mail=S.mail||"Admin";gcAsk({title:"Se déconnecter du panneau admin ?",text:"Vous quitterez l’espace admin et reviendrez à l’accueil du site.",ok:"Se déconnecter",busy:"Déconnexion…",done:"Déconnecté",dark:!A.classList.contains("lt"),run:function(){window.gcOutStart&&window.gcOutStart();return sb.auth.signOut({scope:"local"}).then(function(r){if(r&&r.error)throw r.error;admHintSet(mail,false);close();acct.style.visibility="";closeAcct();S.ok=false;S.mail="";S.auto=false},function(e){window.gcOutEnd&&window.gcOutEnd();throw e})},after:function(){window.gcOutEnd&&window.gcOutEnd(true);go("home");toast("Déconnexion réussie")}})}
   else if(a==="ref"){var rb=A.querySelector('[data-a="ref"]');if(rb){rb.classList.add("spin");setTimeout(function(){rb.classList.remove("spin")},900)}ago(S.v)}
   else if(a==="mc")unmodal();
   else if(a==="dd"){S.dd=+i;ago("dash")}
@@ -15690,7 +15719,8 @@ window.gcAsk=function(o){
    Promise.resolve().then(function(){return o.run&&o.run()}).then(function(){
     var w=Math.max(0,350-(Date.now()-t0));return new Promise(function(r){setTimeout(r,w)})
    }).then(function(){
-    if(/^Déconnexion/.test(o.busy||"")){busy=false;close();try{o.after&&o.after()}catch(e){}return}
+    var ad=document.getElementById("adm"),dc=/^Déconnexion/.test(o.busy||"");
+    if(dc||(ad&&!ad.hidden)){busy=false;close();try{o.after&&o.after()}catch(e){}if(!dc&&!o.after&&window.gcToast)window.gcToast(o.done&&!/^(Terminé|Confirmé|Enregistré)$/.test(o.done)?o.done:"Modification réussie");return}
     box.classList.remove("ld");box.classList.add("ok");yT.textContent=o.done||"Terminé";dlg.removeAttribute("aria-busy");
     setTimeout(function(){busy=false;close();try{o.after&&o.after()}catch(e){}},650)
    },function(x){
@@ -16738,9 +16768,9 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
 
  else if(S.step==="ok")h+='<div class="okx"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h2>Commande envoyée</h2><p>L’admin traite votre commande. Le résultat de votre paiement arrive en général en 2 à 5 minutes.</p><div class="apcsum">'+line("Commande",'<span id="apcCode">'+(S.code?"#"+esc(S.code):DOTS)+'</span>')+line("Montant",ar(t))+line(S.ref?"Référence":"Preuve",S.ref?esc(S.ref):"Capture envoyée")+line("Statut","En attente")+'</div><button class="go" data-x="hist">Voir l’historique</button><button class="sec" data-x="done">Terminer</button></div>';
  else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">'+DOTS+'</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'<span>Vos informations sont protégées. Le mot de passe n’est jamais affiché.</span></p>';
- if(S.step==="game")S.lock=undefined;
- if(st>-1&&S.lock!==null){if(S.lock===undefined)lockCheck();var k=S.lock;st=-1;
-  h=k?'<section class="panel kc lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Commande en cours</h3><p>Vous pourrez commander à nouveau dès que celle-ci sera traitée.</p><b>#'+esc(k.code)+' · '+STA[k.status]+' · '+ar(k.total)+'</b><button class="go" data-x="hist">Voir mon historique</button></section>':'<p class="emp">'+DOTS+'</p>'}
+ if(S.step==="ok")S.lock=undefined;
+ if((S.step==="game"||st>-1)&&S.lock!==null){if(S.lock===undefined)lockCheck();var k=S.lock;st=-1;
+  h=k&&k.off?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8")+'<h3>Service momentanément indisponible</h3><p>L’achat par compte est fermé pour le moment. Les commandes reprendront bientôt.</p><p class="lkn">Merci de revenir dans quelques instants.</p><button class="go" data-x="hist">Voir mon historique</button></section>':k?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Vous avez une commande en cours</h3><p>Une nouvelle commande sera possible dès que celle-ci sera traitée.</p><div class="lki"><small>#'+esc(k.code)+'</small><strong>'+ar(k.total)+'</strong><em class="'+esc(k.status)+'">'+STA[k.status]+'</em></div><button class="go" data-x="hist">Voir mon historique</button></section>':'<p class="emp">'+DOTS+'</p>'}
  var ch=S.shown!==S.step,an=ch?(S.rev?" bk":" fw"):"";S.shown=S.step;S.rev=false;
  el.innerHTML='<div class="w"><div class="apct"><header'+(S.step==="ok"?' hidden':'')+'><button class="i" data-x="back" aria-label="Retour">'+ic("M19 12H5M11 6l-6 6 6 6")+'</button><h1>'+TT[S.step]+'</h1>'+(S.step==="game"?'<button class="i" data-x="hist" aria-label="Historique">'+ic("M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4")+'<span>Historique</span></button>':'')+'</header>'+(st>=0?'<div class="kst">'+window.gcApc.steps(["Pack","Paiement","Compte"],st)+'</div>':'')+'</div><div class="bx'+an+'">'+h+'</div>'+(S.step==="hist"&&hist&&hist[S.open]?detail(hist[S.open]):"")+'</div>';
  if(ch)el.scrollTop=0;if(S.tap){var q=el.querySelector(S.tap);if(q)q.classList.add("pop");S.tap=""}}
@@ -16754,8 +16784,8 @@ function hdraw(){var bx=el.querySelector(".bx"),om=el.querySelector(".om2"),y=el
  var t=document.createElement("div");t.innerHTML=histHtml();var ft=bx.querySelector(".ft");bx.className="bx";bx.innerHTML=t.innerHTML+(ft?ft.outerHTML:"");
  if(om&&hist[S.open]){var m=om.querySelector(".omd"),my=m.scrollTop;t.innerHTML=detail(hist[S.open]);m.innerHTML=t.querySelector(".omd").innerHTML;m.className=t.querySelector(".omd").className;m.scrollTop=my;prf(hist[S.open])}el.scrollTop=y}
 function lockCheck(){var cur=S;if(cur.lw)return;cur.lw=1;function done(v){cur.lw=0;if(S!==cur||!el)return;var ch=JSON.stringify(cur.lock)!==JSON.stringify(v);cur.lock=v;if(ch)draw()}
- try{db().from("achat_compte").select("code,status,total").in("status",["pending","processing"]).limit(1).then(function(r){done(r.error?null:r.data[0]||null)},function(){done(null)})}catch(e){done(null)}}
-setInterval(function(){if(el&&S.lock&&!document.hidden)lockCheck()},10000);
+ try{Promise.all([db().rpc("achat_etat"),db().from("achat_compte").select("code,status,total").in("status",["pending","processing"]).limit(1)]).then(function(a){var r=a[1];done(a[0].data===true?{off:1}:r.error?null:r.data[0]||null)},function(){done(null)})}catch(e){done(null)}}
+setInterval(function(){if(el&&S.lock!==undefined&&S.step!=="hist"&&S.step!=="ok"&&!document.hidden)lockCheck()},10000);
 function loadHist(){var cur=S;function bad(){if(S!==cur||hist)return;S.herr=true;draw()}
  try{db().from("achat_compte").select("id,code,items,total,method,reference,status,created_at,provider,login_mask,notif_mask,notif_email,phone_mask").order("created_at",{ascending:false}).limit(30).then(function(r){if(S!==cur||!el)return;if(r.error)return bad();var n=r.data||[],ch=JSON.stringify(n)!==JSON.stringify(hist),sel=hist&&hist[S.open]&&hist[S.open].id;hist=n;if(sel)S.open=n.map(function(o){return o.id}).indexOf(sel);S.herr=false;if(ch&&S.step==="hist")hdraw()},bad)}catch(e){bad()}}
 setInterval(function(){if(el&&S.step==="hist"&&!document.hidden)loadHist()},12000);
@@ -16770,7 +16800,7 @@ function send(){var f=S.f,tel=(f.tel||"").replace(/[\s.-]/g,""),mail=/^[^@\s]+@[
  S.bad=bad?bad[0]:"";S.err=bad?bad[2]:!S.ok?"Cochez « J’accepte » pour continuer.":"";
  if(bad){draw();var i=el.querySelector("#apc_"+S.bad);i.scrollIntoView({block:"center"});i.focus({preventScroll:true});return}
  if(S.err||S.busy)return draw();S.busy=true;draw();var cur=S;
- function fail(e){cur.busy=false;try{gcTrack("achat_compte_error",{method:cur.m})}catch(x){}var m=String(e&&(e.code+" "+e.message));cur.err=/23505/.test(m)?"Cette référence a déjà été envoyée.":/order_pending/.test(m)?(cur.lock=undefined,"Vous avez déjà une commande en cours."):/rate_limited/.test(m)?"Trop d’envois. Réessayez dans une heure.":"Envoi impossible. Vérifiez la connexion et réessayez.";if(S===cur)draw()}
+ function fail(e){cur.busy=false;try{gcTrack("achat_compte_error",{method:cur.m})}catch(x){}var m=String(e&&(e.code+" "+e.message));cur.err=/23505/.test(m)?"Cette référence a déjà été envoyée.":/achat_closed/.test(m)?(cur.lock=undefined,"L’achat par compte est fermé pour le moment."):/order_pending/.test(m)?(cur.lock=undefined,"Vous avez déjà une commande en cours. Attendez son traitement."):/rate_limited/.test(m)?"Trop d’envois. Réessayez dans une heure.":"Envoi impossible. Vérifiez la connexion et réessayez.";if(S===cur)draw()}
  try{db().rpc("achat_envoyer_preuve",{p_proof:cur.img||null,p_items:cur.q,p_method:cur.m,p_ref:cur.ref,p_provider:cur.prov,p_login:f.login.trim(),p_pwd:f.p1,p_notif:f.notif.trim(),p_phone:tel}).then(function(x){if(x.error)return fail(x.error);cur.busy=false;cur.f={};cur.step="ok";db().from("achat_compte").select("code").eq("id",x.data).then(function(r){var c=r.data&&r.data[0];if(c){cur.code=c.code;var n=el&&S===cur&&el.querySelector("#apcCode");if(n)n.textContent="#"+c.code}},function(){});try{gcTrack("achat_compte_sent",{method:cur.m})}catch(e){}if(S===cur)draw()},fail)}catch(e){fail(e)}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-apc],#apc button");if(!b)return;
  if(b.hasAttribute("data-apc")){reset();el=document.createElement("div");el.id="apc";el.className="ph-no-capture";try{gcTrack("achat_compte_open")}catch(x){}document.body.appendChild(el);document.body.style.overflow="hidden";gcAc.load().then(draw);return draw()}
