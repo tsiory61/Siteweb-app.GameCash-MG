@@ -11474,11 +11474,14 @@ function acV(l,v,copy){if(!v)return "";return '<div class="acv"><div><small>'+l+
 function acBadge(){var b=g("nb-achat");if(b&&AC.list)b.textContent=AC.list.filter(acTodo).length||""}
 async function acLoad(){AC.list=rq(await sb.rpc("admin_achat_list",{p_limit:300}));acBadge()}
 function acBody(o){var s=AC.sec,todo=acTodo(o),c="";
- if(todo){if(!s||s.id!==o.id)c='<p class="acw">'+ACDOTS+'</p>';else if(s.err)c='<p class="er">'+esc(s.err)+'</p>';
-  else c=acV("E-mail ou identifiant",s.d.login,1)+acV("Mot de passe",s.d.pwd,1)}
- if(!todo)c=acV("Client",o.client||"—",!!o.client)+acV("Compte du jeu (masqué)",o.login_mask||"—")+'<p class="gcno2">Mot de passe effacé après traitement.</p>';
- var tel=(todo&&s&&s.d&&s.d.phone)||o.phone_mask,num=/^0\d{9}$/.test(tel||"");
- return '<div class="acb">'+gcBox(o.provider,c)+acV("E-mail de notification",(todo&&s&&s.d&&s.d.notif)||o.notif_email||o.notif_mask,1)+acV("Numéro à appeler",tel,num)+
+ var d=s&&s.id===o.id&&s.d;
+ if(!s||s.id!==o.id)c='<p class="acw">'+ACDOTS+'</p>';
+ else if(d)c=acV("E-mail ou identifiant",d.login,1)+(todo?acV("Mot de passe",d.pwd,1):"");
+ else c='<p class="er">'+esc(s.err)+'</p>'+acV("Compte du jeu (masqué)",o.login_mask||"—");
+ if(todo&&d&&!d.pwd)c+='<p class="gcno2">Mot de passe effacé automatiquement après 7 jours.</p>';
+ if(!todo)c+=acV("Client",o.client||"—",!!o.client)+'<p class="gcno2">Mot de passe effacé après traitement, par sécurité.</p>';
+ var tel=(d&&d.phone)||o.phone_mask,num=/^0\d{9}$/.test(tel||"");
+ return '<div class="acb">'+gcBox(o.provider,c)+acV("E-mail de notification",(d&&d.notif)||o.notif_email||o.notif_mask,1)+acV("Numéro à appeler",tel,num)+
  gcProof(o,'id="acpf"',AC.img[o.id],num||!/^PHOTO-/.test(o.reference)?'<button class="xb s cpi" data-a="ac_copy" data-i="'+esc(o.reference)+'" aria-label="Copier la référence" title="Copier">'+CPI+'</button>':"")+
  (todo?'<div class="acx">'+(o.status==="pending"?'<button class="acbt processing" data-a="ac_st" data-i="processing">En traitement</button>':'')+'<button class="acbt done" data-a="ac_st" data-i="done">Livrée</button><button class="acbt refused" data-a="ac_st" data-i="refused">Rejeter</button></div>':'')+'</div>'}
 function acProof(id){if(AC.img[id]!==undefined)return;AC.img[id]="";sb.rpc("admin_achat_preuve",{p_id:id}).then(function(r){if(r.error){delete AC.img[id];return}AC.img[id]=r.data||"";var x=g("acpf");if(x&&AC.open===id)x.innerHTML=gcThumb(AC.img[id])},function(){delete AC.img[id]})}
@@ -11496,15 +11499,15 @@ function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase(
 VW.achat=async function(el){acShut();await Promise.all([gcAc.load(),acLoad()]);
  el.innerHTML='<div class="actop"><div class="xr" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter">+</button></div><div class="xr"><input id="acq" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:440px"></div><div class="acl" id="acl"></div>';
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
-async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,err:"Identifiants indisponibles pour cette commande."}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
+async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,err:"Détails complets indisponibles : ils ont été effacés avant la mise à jour."};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
 function acAct(a,i){
  if(a==="ac_shut")return acShut(true);
  if(a==="ac_f"){AC.f=i;acShut();return acDraw()}
- if(a==="ac_open"){AC.open=+i;AC.sec=null;acModal();acProof(AC.open);var o=AC.list.filter(function(x){return x.id===AC.open})[0];if(o&&acTodo(o))acReveal(o.id);return}
+ if(a==="ac_open"){AC.open=+i;AC.sec=null;acModal();acProof(AC.open);acReveal(AC.open);return}
  if(a==="ac_copy"){var cb=document.querySelector('#acm [data-a="ac_copy"][data-i="'+CSS.escape(i)+'"]');gcCopy(i).then(function(){if(cb)cpDone(cb)},function(){note("Copie impossible",true)});return}
  if(a==="ac_st"){var oid=AC.open,num="#"+((AC.list.filter(function(x){return x.id===oid})[0]||{}).code||""),run=function(){return sb.rpc("admin_achat_statut",{p_id:oid,p_status:i}).then(rq).then(async function(){try{gcTrack("achat_compte_status",{status:i})}catch(x){}if(i!=="processing")acShut();await acLoad();acDraw()}).catch(function(e){note("Changement de statut impossible",true);throw e})};
   if(i==="processing"){run().catch(function(){});return}
-  gcAsk({title:i==="done"?"Marquer la commande "+num+" comme livrée ?":"Rejeter la commande "+num+" ?",text:"Les identifiants du client seront effacés définitivement.",ok:i==="done"?"Marquer livrée":"Rejeter",busy:"Enregistrement…",done:"Enregistré",dark:!A.classList.contains("lt"),run:run})}}
+  gcAsk({title:i==="done"?"Marquer la commande "+num+" comme livrée ?":"Rejeter la commande "+num+" ?",text:"Le mot de passe du client sera effacé définitivement. Les autres détails resteront consultables.",ok:i==="done"?"Marquer livrée":"Rejeter",busy:"Enregistrement…",done:"Enregistré",dark:!A.classList.contains("lt"),run:run})}}
 setInterval(function(){if(A.hidden||!S.ok||document.hidden)return;var sig=JSON.stringify(AC.list),first=!AC.list;acLoad().then(function(){if(JSON.stringify(AC.list)===sig)return;if(!first&&AC.list.filter(acTodo).length)note("Achat par compte mis à jour");if(S.v==="achat"&&AC.list)acDraw()},function(){})},20000);
 VW.orders=async function(el){
   if(!S.orders.length||!arguments[1])await lo();
