@@ -8533,6 +8533,14 @@ html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidde
 #apc .g button.t[data-p] .bds{position:absolute;top:8px;right:8px;display:flex;gap:4px}
 #apc .g button.t[data-p] .bds em.acbd{margin:0;padding:3px 8px;border-radius:99px;background:#e11d48!important;color:#fff!important;font-style:normal;font-size:11px;font-weight:700;line-height:1.4}
 #apc .g.ls button.t[data-p]{padding-top:34px}
+#apc .g:not(.m){grid-auto-rows:1fr}
+#apc .g:not(.ls):not(.m):has(s) button.t[data-p]:not(:has(s))::after{content:" ";white-space:pre;line-height:18px;display:block}
+#apc .g button.t[data-p]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:38px 10px;text-align:center;box-sizing:border-box}
+#apc .g button.t[data-p] img{display:block;width:72px;height:60px;margin:0 auto;object-fit:contain;object-position:center;flex:none;padding:0;background:transparent}
+#apc .g button.t[data-p] b{margin:0;flex:none}
+#apc .g.ls button.t[data-p]{flex-direction:row;justify-content:flex-start;gap:12px;padding:30px 14px;min-height:112px;text-align:left}
+#apc .g.ls button.t[data-p] img{width:64px;height:52px;margin:0}
+#apc .g.ls button.t[data-p] b{flex:1;min-width:0}
 #apc .lk{text-align:center;padding:28px 18px}#apc .lk svg{width:56px;height:56px;padding:14px;box-sizing:border-box;border-radius:50%;background:#f59e0b22;fill:none;stroke:#d97706;stroke-width:2;stroke-linecap:round}
 #apc .lk h3{margin:14px 0 6px}#apc .lk p{margin:0 0 14px;color:var(--mut);line-height:1.5}#apc .lk b{display:block;margin-bottom:16px}
 .gbusy{opacity:.65;pointer-events:none}
