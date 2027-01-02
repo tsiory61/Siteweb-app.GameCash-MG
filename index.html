@@ -10,15 +10,20 @@ function gcDate(t){var f=function(x){return new Date(x).toLocaleDateString("en-C
 function gcWhen(t){return gcDate(t)+" "+new Date(t).toLocaleTimeString("fr-FR",{timeZone:"Indian/Antananarivo",hour:"2-digit",minute:"2-digit"})}
 function gcDay(t){try{var d=new Date(t),y=Date.now()-d.getTime()>=365*864e5,s=d.toLocaleDateString("fr-FR",{timeZone:"Indian/Antananarivo",day:"numeric",month:"long",year:y?"numeric":undefined});return s.replace(/(\d+\s)(\p{L})/u,function(m,a,b){return a+b.toUpperCase()})}catch(e){return""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}</style>
+<style id="gc-oauth-nosplash">html.gcoa #gcSplash{display:none!important}
+#gcoOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#f7f8fa)}
+html:not(.gcow) #gcoOv{display:none}
+#gcoOv div{display:flex;align-items:center;gap:18px;width:100%;max-width:260px;padding:22px 26px;border-radius:10px;background:var(--card,#fff);color:var(--mut,#6b7385);border:1px solid var(--bd,#e7eaf0);box-shadow:0 10px 30px rgba(20,33,61,.14);font:16px system-ui,sans-serif}
+#gcoOv i{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--bd,#e7eaf0);border-top-color:var(--pri,#1a5cf0);animation:gcoSpin .8s linear infinite}
+@keyframes gcoSpin{to{transform:rotate(360deg)}}</style>
 <script id="gc-oauth-early">/* capture du retour Google (#access_token=…, ou erreur si annulé / refusé) avant tout autre script : sinon le routeur le remplace par #home et la session est perdue. En cas d'annulation, l'adresse est nettoyée AVANT l'initialisation de Supabase (sinon il déconnecterait la session en cours). */
 (function(){try{var h=location.hash||"",q=location.search||"";
 var tok=/(^|[#&?])(access_token|refresh_token)=/.test(h),err=/(^|[#&?])(error|error_code|error_description)=/.test(h)||/[?&](error|error_code|error_description)=/.test(q),code=/[?&]code=/.test(q);
 if(tok||err||code){window.__gcOA={h:h,q:q}}
 /* écran « Connexion en cours » jusqu'à ce que le compte soit prêt : plus d'accueil ni de formulaire qui clignotent au retour de Google */
-if(tok||err){var _d=document.documentElement;_d.classList.add("gcow");window.__gcOAbusy=!!tok;
+if(tok||err||code){var _d=document.documentElement;_d.classList.add("gcow");var _o=document.createElement("div");_o.id="gcoOv";_o.setAttribute("role","status");_o.innerHTML="<div><i></i><span>Connexion en cours</span></div>";_d.appendChild(_o);window.__gcOAbusy=!!(tok||code);
  window.__gcOAend=function(){window.__gcOAbusy=false;_d.classList.remove("gcow")};
- setTimeout(function(){if(_d.classList.contains("gcow")){window.__gcOAend();try{window.__gcOAslow&&window.__gcOAslow()}catch(e){}}},12000)}
+ setTimeout(function(){if(_d.classList.contains("gcow")){window.__gcOAend();try{window.__gcOAslow&&window.__gcOAslow()}catch(e){}}},60000)}
 if(tok||code){var _r=document.documentElement;_r.classList.add("gcoa");_r.classList.remove("gcb");if(tok){history.replaceState(null,"",location.pathname+"#account")}}
 if(err&&!tok){history.replaceState(null,"",location.pathname+"#account")}
 }catch(e){}})();
@@ -8517,13 +8522,19 @@ html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidde
 @media(prefers-reduced-motion:reduce){html body .card.sk>.cov::after,html body .card.sk>i::after,html body .cov.hl::after{animation:none!important}}
 </style>
 <style id="gc-acadm">
-#adm #acf.acfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:0 0 10px;overflow:visible}
+#adm .actop{display:flex;align-items:stretch;gap:8px;max-width:760px;margin:0 0 10px}
+#adm #acf.acfil{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible}
 #adm #acf.acfil>button{width:100%;min-width:0;margin:0;justify-content:center}
-#adm .actop{display:flex;align-items:stretch;gap:8px;max-width:760px;margin:0 0 14px}
-#adm .actop input{flex:1;min-width:0;width:auto;height:46px;margin:0;box-sizing:border-box}
-#adm .actop .acadd{flex:none;width:46px;height:46px;margin:0}
+#adm .actop .acadd{flex:none;width:48px;height:auto;align-self:stretch;margin:0;border-radius:14px}
 #adm .acv b.vac{color:#6cb6ff}#adm.lt .acv b.vac{color:#1565c0}
 #adm .acmut{display:block;color:var(--m)}
+#apc .g button.t[data-p]{position:relative;padding-top:38px;justify-content:flex-start}
+#apc .g button.t[data-p] .bds{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+#apc .g button.t[data-p] .bds em.acbd{margin:0;padding:3px 8px;border-radius:99px;background:#e11d48!important;color:#fff!important;font-style:normal;font-size:11px;font-weight:700;line-height:1.4}
+#apc .g.ls button.t[data-p]{padding-top:34px}
+#apc .lk{text-align:center;padding:28px 18px}#apc .lk svg{width:56px;height:56px;padding:14px;box-sizing:border-box;border-radius:50%;background:#f59e0b22;fill:none;stroke:#d97706;stroke-width:2;stroke-linecap:round}
+#apc .lk h3{margin:14px 0 6px}#apc .lk p{margin:0 0 14px;color:var(--mut);line-height:1.5}#apc .lk b{display:block;margin-bottom:16px}
+.gbusy{opacity:.65;pointer-events:none}
 </style>
 </head>
 <body data-gcv="home">
@@ -9062,9 +9073,9 @@ if(window.__gcOA){(function(oa){var hp=new URLSearchParams(String(oa.h||"").repl
  var ready=function(f){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(f,0)});else setTimeout(f,0)};
  var end=function(msg,col,wait){ready(function(){fin();var n=0,done=function(){try{window.__gcOAend&&window.__gcOAend()}catch(e){}if(msg)try{toast(msg,col)}catch(e){}};
   if(!wait)return done();
-  (function w(){var a=document.getElementById("acct"),m=document.getElementById("adm");
-   if((m&&!m.hidden)||(a&&a.classList.contains("on")&&!a.classList.contains("ldg")&&!a.querySelector(".axwait"))||++n>100)return done();setTimeout(w,80)})()})};
- window.__gcOAslow=function(){try{sessWait=false;fin()}catch(e){}};
+  (function w(){if(window.GCMFA&&GCMFA.pending()){msg=null;return done()}var a=document.getElementById("acct"),m=document.getElementById("adm");
+   if((m&&!m.hidden)||(a&&a.classList.contains("on")&&!a.classList.contains("ldg")&&!a.querySelector(".axwait"))||++n>700)return done();setTimeout(w,80)})()})};
+ window.__gcOAslow=function(){try{sessWait=false;fin();if(!document.querySelector("#acct.on"))toast("La connexion prend trop de temps. Réessayez.","red")}catch(e){}};
  if(at&&rt&&sb){sb.auth.setSession({access_token:at,refresh_token:rt}).then(function(r){if(r&&r.error)throw r.error;end("Connexion réussie",undefined,true)}).catch(function(x){gcErr("oauth.return",x);ready(function(){sessWait=false;window.__gcOAbusy=false;end("Connexion Google impossible. Réessayez.","red")})})}
  else if(at||rt){ready(function(){sessWait=false;window.__gcOAbusy=false;end("Connexion Google impossible. Réessayez.","red")})}
  else if(ec||ed){try{sessionStorage.removeItem("gc_pinreset")}catch(e){}
@@ -10897,6 +10908,7 @@ function authBody(){var up=tab==="up";
   :'<div class="ah"><h3>Content de vous revoir</h3><p>Connectez-vous pour commander et suivre vos achats.</p></div>'+fld("aM","E-mail","email","vous@exemple.com","email")+fld("aP","Mot de passe","password","Votre mot de passe","current-password")+'<div class="rr"><label class="ck"><input type="checkbox" id="aR" checked><i class="ckb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Se souvenir de moi</span></label><button class="lk" id="forgot" style="margin-top:14px">Mot de passe oublié ?</button></div><button class="btn full" id="aGo"><span>Se connecter</span></button><p class="hint">Nouveau ici ? <button class="lk" data-mode="up">Créer un compte</button></p>'}
 function renderAcc(){
   var u=sess&&curU();
+  if(!u&&((typeof sessWait!=="undefined"&&sessWait)||window.__gcOAbusy)){closeAcct();$("#accBox").innerHTML='<p class="gcwait" style="text-align:center;padding:48px 16px"><span class="gcld" role="status">Connexion en cours…</span></p>';return}
   if(u){LGK=null;return openAcct(u)}
   closeAcct();sess=null;tab=tab==="up"?"up":"in";
   $("#accBox").innerHTML=welcome()+'<div class="panel auth"><div class="tabs t2" style="--i:'+(tab==="up"?1:0)+'"><span class="pill"></span><button data-mode="in" class="'+(tab==="in"?"on":"")+'">Connexion</button><button data-mode="up" class="'+(tab==="up"?"on":"")+'">Créer un compte</button></div><div class="swp in" id="authBody">'+authBody()+'</div></div>';
@@ -11001,6 +11013,7 @@ function authBody(){var up=tab==="up";
   :top+gf("aM","Adresse e-mail","email","vous@email.com","email","ml")+gf("aP","Mot de passe","password","Votre mot de passe","current-password","lk")+'<div class="fl"><button class="lk" id="forgot">Mot de passe oublié ?</button></div><div class="tswb"><div class="tsw" id="tsW"></div><small class="tse" id="tsE" role="alert"></small></div><button class="btn full" id="aGo"><span>Se connecter</span></button><p class="hint">Nouveau ici ? <button class="lk" data-mode="up">Créer un compte</button></p>'+sec}
 function renderAcc(){
   var u=sess&&curU();
+  if(!u&&((typeof sessWait!=="undefined"&&sessWait)||window.__gcOAbusy)){closeAcct();$("#accBox").innerHTML='<p class="gcwait" style="text-align:center;padding:48px 16px"><span class="gcld" role="status">Connexion en cours…</span></p>';return}
   if(u){LGK=null;return openAcct(u)}
   if(sessWait){closeAcct();$("#accBox").innerHTML='<div class="gcwait" role="status" aria-label="Ouverture du compte"><i></i><i></i><i></i><i></i></div>';return}
   closeAcct();sess=null;tab=tab==="up"?"up":"in";
@@ -11021,7 +11034,7 @@ document.addEventListener("input",function(e){if(e.target.id!=="aPh")return;var 
 users=[];sess=null;var rsb=false;
 function emsg(x){if(x&&x.fr)return x.fr;var m=(x&&x.message||"").toLowerCase();return m.indexOf("invalid login")>-1?"E-mail ou mot de passe incorrect.":m.indexOf("already")>-1?"Un compte existe déjà avec cet e-mail.":m.indexOf("not confirmed")>-1?"Confirmez d’abord votre e-mail.":m.indexOf("rate")>-1?"Trop de tentatives. Réessayez plus tard.":"Erreur : "+(x&&x.message||"réessayez")}
 var loBusy=false;var sessWait=false;try{sessWait=!!window.__gcOAbusy||Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)&&!!localStorage.getItem(k)})}catch(e){}
-if(sessWait)setTimeout(function(){if(sessWait){sessWait=false;if(current==="account"&&!sess)renderAcc()}},window.__gcOAbusy?12000:6000);
+if(sessWait)setTimeout(function(){if(sessWait){sessWait=false;if(current==="account"&&!sess)renderAcc()}},window.__gcOAbusy?60000:6000);
 /* photo Google : uniquement une URL https googleusercontent.com (jamais une adresse arbitraire) */
 function gPhoto(md){var s=String((md&&(md.avatar_url||md.picture))||"");return /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^\s"'<>]+$/i.test(s)?s:""}
 function gpBig(s){return String(s).replace(/=s\d+(-c)?$/,"=s200-c")}
@@ -11180,8 +11193,8 @@ document.addEventListener("click",function(e){var t=e.target.closest?e.target.cl
  if(id==="gBtn"){e.stopImmediatePropagation();e.preventDefault();
   if(t.disabled)return;
   if(location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"){toast("Connexion Google : ouvrez le site depuis son adresse https://","red");return}
-  t.disabled=true;t.classList.add("ld");
-  var gOff=function(){t.disabled=false;t.classList.remove("ld")};
+  t.disabled=true;t.classList.add("gbusy");
+  var gOff=function(){t.disabled=false;t.classList.remove("gbusy")};
   try{gcTrack("google_signin_click")}catch(_){}
   sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}}).then(function(r){
    if(r&&r.error){gOff();var m=String(r.error.message||"");toast(/provider is not enabled|unsupported provider/i.test(m)?"Google n’est pas encore activé sur le serveur.":"Google indisponible : "+m,"red")}
@@ -11504,7 +11517,7 @@ function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase(
  box.innerHTML=l.map(function(o){return '<button class="acc '+esc(o.status)+'" data-a="ac_open" data-i="'+o.id+'"><span><b>'+gcAc.title(o.items)+'</b><small class="gcno">#'+esc(o.code)+'</small><small>'+dlab(dkey(o.created_at))+' '+fh(o.created_at)+'</small><small>'+acProv(o)+'</small><strong>'+ar(o.total)+'</strong></span>'+acPill(o.status)+'</button>'}).join("")||'<p class="ld">Aucune commande dans cette liste.</p>';
  if(AC.open!=null)acModal()}
 VW.achat=async function(el){acShut();await Promise.all([gcAc.load(),acLoad()]);
- el.innerHTML='<div class="acfil" id="acf"></div><div class="actop"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'"><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="acl" id="acl"></div>';
+ el.innerHTML='<div class="actop"><div class="acfil" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="xr"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:760px"></div><div class="acl" id="acl"></div>';
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
 async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,none:1};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
 function acAct(a,i){
@@ -16709,7 +16722,7 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
  sel=PK.filter(function(p){return S.q[p[0]]}),f=S.f;
 
  if(S.step==="game")h+='<p class="brand">GameCash MG · Choisissez votre jeu</p><div class="sq">'+ic("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")+'<input id="apcQ" type="search" placeholder="Rechercher un jeu" aria-label="Rechercher un jeu" autocomplete="off"></div>'+card("Jeux disponibles",gcAc.games().map(function(g){var l=gcAc.pk(g.id);return '<button class="gm" data-x="g" data-g="'+g.id+'" data-n="'+esc(g.name.toLowerCase())+'">'+pic(g.logo||(g.id==="ff"?ff().l:""))+'<span><b>'+esc(g.name)+'</b><small>'+l.map(function(p){return esc(p[1])}).join(", ")+'</small></span>'+ic("M9 6l6 6-6 6")+'</button>'}).join("")+'<small class="no" hidden>Aucun jeu trouvé.</small>')+'<p class="nt">Paiement par Mobile Money. Chaque commande est enregistrée et reste visible dans votre historique.</p>';
- else if(S.step==="pack"){h+=card("",'<div class="ph"><h3 class="gjt">'+esc(gcAc.gname(S.g))+'</h3><span class="vw">'+[["g","Grille","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],["l","Liste","M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"]].map(function(v){return '<button data-lay="'+v[0]+'" aria-label="'+v[1]+'" aria-pressed="'+(S.lay===v[0])+'">'+ic(v[2])+'</button>'}).join("")+'</span></div><div class="g'+(S.lay==="l"?" ls":"")+'">'+PK.map(function(p){return '<button class="t'+(S.q[p[0]]?" on":"")+'" aria-pressed="'+!!S.q[p[0]]+'" data-p="'+p[0]+'">'+pic(p[4]||img(p[3]))+'<b>'+esc(p[1])+'</b>'+(p[5]?'<em class="acbd">'+esc(p[5])+'</em>':'')+(p[6]?'<em class="acbd pr">-'+p[6]+'%</em><s>'+ar(p[7])+'</s>':'')+'<small>'+ar(p[2])+'</small></button>'}).join("")+'</div>');
+ else if(S.step==="pack"){h+=card("",'<div class="ph"><h3 class="gjt">'+esc(gcAc.gname(S.g))+'</h3><span class="vw">'+[["g","Grille","M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],["l","Liste","M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"]].map(function(v){return '<button data-lay="'+v[0]+'" aria-label="'+v[1]+'" aria-pressed="'+(S.lay===v[0])+'">'+ic(v[2])+'</button>'}).join("")+'</span></div><div class="g'+(S.lay==="l"?" ls":"")+'">'+PK.map(function(p){return '<button class="t'+(S.q[p[0]]?" on":"")+'" aria-pressed="'+!!S.q[p[0]]+'" data-p="'+p[0]+'">'+pic(p[4]||img(p[3]))+'<b>'+esc(p[1])+'</b>'+(p[5]||p[6]?'<span class="bds">'+(p[5]?'<em class="acbd">'+esc(p[5])+'</em>':'')+(p[6]?'<em class="acbd pr">-'+p[6]+'%</em>':'')+'</span>':'')+(p[6]?'<s>'+ar(p[7])+'</s>':'')+'<small>'+ar(p[2])+'</small></button>'}).join("")+'</div>');
   var nw=t&&!S.had;S.had=!!t;
   if(!t)h+=hint("Choisissez un pack pour continuer");
   else h+=(nw?'<div class="up">':'<div>')+card("Quantité",sel.map(function(p){var k=p[0];return '<div class="qr"><span><b>'+p[1]+'</b><small>'+ar(S.q[k]*p[2])+'</small></span><span class="qt"><button data-d="-1" data-k="'+k+'" aria-label="Moins"'+(S.q[k]<2?" disabled":"")+'>−</button><b>'+S.q[k]+'</b><button data-d="1" data-k="'+k+'" aria-label="Plus">+</button></span></div>'}).join("")+'<div class="r tot"><span>Total</span><b>'+ar(t)+'</b></div>'+go("topay","Continuer"))+'</div>'}
@@ -16725,6 +16738,9 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
 
  else if(S.step==="ok")h+='<div class="okx"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h2>Commande envoyée</h2><p>L’admin traite votre commande. Le résultat de votre paiement arrive en général en 2 à 5 minutes.</p><div class="apcsum">'+line("Commande",'<span id="apcCode">'+(S.code?"#"+esc(S.code):DOTS)+'</span>')+line("Montant",ar(t))+line(S.ref?"Référence":"Preuve",S.ref?esc(S.ref):"Capture envoyée")+line("Statut","En attente")+'</div><button class="go" data-x="hist">Voir l’historique</button><button class="sec" data-x="done">Terminer</button></div>';
  else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">'+DOTS+'</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'<span>Vos informations sont protégées. Le mot de passe n’est jamais affiché.</span></p>';
+ if(S.step==="game")S.lock=undefined;
+ if(st>-1&&S.lock!==null){if(S.lock===undefined)lockCheck();var k=S.lock;st=-1;
+  h=k?'<section class="panel kc lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Commande en cours</h3><p>Vous pourrez commander à nouveau dès que celle-ci sera traitée.</p><b>#'+esc(k.code)+' · '+STA[k.status]+' · '+ar(k.total)+'</b><button class="go" data-x="hist">Voir mon historique</button></section>':'<p class="emp">'+DOTS+'</p>'}
  var ch=S.shown!==S.step,an=ch?(S.rev?" bk":" fw"):"";S.shown=S.step;S.rev=false;
  el.innerHTML='<div class="w"><div class="apct"><header'+(S.step==="ok"?' hidden':'')+'><button class="i" data-x="back" aria-label="Retour">'+ic("M19 12H5M11 6l-6 6 6 6")+'</button><h1>'+TT[S.step]+'</h1>'+(S.step==="game"?'<button class="i" data-x="hist" aria-label="Historique">'+ic("M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4")+'<span>Historique</span></button>':'')+'</header>'+(st>=0?'<div class="kst">'+window.gcApc.steps(["Pack","Paiement","Compte"],st)+'</div>':'')+'</div><div class="bx'+an+'">'+h+'</div>'+(S.step==="hist"&&hist&&hist[S.open]?detail(hist[S.open]):"")+'</div>';
  if(ch)el.scrollTop=0;if(S.tap){var q=el.querySelector(S.tap);if(q)q.classList.add("pop");S.tap=""}}
@@ -16737,6 +16753,9 @@ var DOTS='<span class="gcld" role="status">Un instant, s’il vous plaît…</sp
 function hdraw(){var bx=el.querySelector(".bx"),om=el.querySelector(".om2"),y=el.scrollTop;if(!bx||!hist||!hist.length||!bx.querySelector(".od"))return draw();
  var t=document.createElement("div");t.innerHTML=histHtml();var ft=bx.querySelector(".ft");bx.className="bx";bx.innerHTML=t.innerHTML+(ft?ft.outerHTML:"");
  if(om&&hist[S.open]){var m=om.querySelector(".omd"),my=m.scrollTop;t.innerHTML=detail(hist[S.open]);m.innerHTML=t.querySelector(".omd").innerHTML;m.className=t.querySelector(".omd").className;m.scrollTop=my;prf(hist[S.open])}el.scrollTop=y}
+function lockCheck(){var cur=S;if(cur.lw)return;cur.lw=1;function done(v){cur.lw=0;if(S!==cur||!el)return;var ch=JSON.stringify(cur.lock)!==JSON.stringify(v);cur.lock=v;if(ch)draw()}
+ try{db().from("achat_compte").select("code,status,total").in("status",["pending","processing"]).limit(1).then(function(r){done(r.error?null:r.data[0]||null)},function(){done(null)})}catch(e){done(null)}}
+setInterval(function(){if(el&&S.lock&&!document.hidden)lockCheck()},10000);
 function loadHist(){var cur=S;function bad(){if(S!==cur||hist)return;S.herr=true;draw()}
  try{db().from("achat_compte").select("id,code,items,total,method,reference,status,created_at,provider,login_mask,notif_mask,notif_email,phone_mask").order("created_at",{ascending:false}).limit(30).then(function(r){if(S!==cur||!el)return;if(r.error)return bad();var n=r.data||[],ch=JSON.stringify(n)!==JSON.stringify(hist),sel=hist&&hist[S.open]&&hist[S.open].id;hist=n;if(sel)S.open=n.map(function(o){return o.id}).indexOf(sel);S.herr=false;if(ch&&S.step==="hist")hdraw()},bad)}catch(e){bad()}}
 setInterval(function(){if(el&&S.step==="hist"&&!document.hidden)loadHist()},12000);
@@ -16751,7 +16770,7 @@ function send(){var f=S.f,tel=(f.tel||"").replace(/[\s.-]/g,""),mail=/^[^@\s]+@[
  S.bad=bad?bad[0]:"";S.err=bad?bad[2]:!S.ok?"Cochez « J’accepte » pour continuer.":"";
  if(bad){draw();var i=el.querySelector("#apc_"+S.bad);i.scrollIntoView({block:"center"});i.focus({preventScroll:true});return}
  if(S.err||S.busy)return draw();S.busy=true;draw();var cur=S;
- function fail(e){cur.busy=false;try{gcTrack("achat_compte_error",{method:cur.m})}catch(x){}var m=String(e&&(e.code+" "+e.message));cur.err=/23505/.test(m)?"Cette référence a déjà été envoyée.":/rate_limited/.test(m)?"Trop d’envois. Réessayez dans une heure.":"Envoi impossible. Vérifiez la connexion et réessayez.";if(S===cur)draw()}
+ function fail(e){cur.busy=false;try{gcTrack("achat_compte_error",{method:cur.m})}catch(x){}var m=String(e&&(e.code+" "+e.message));cur.err=/23505/.test(m)?"Cette référence a déjà été envoyée.":/order_pending/.test(m)?(cur.lock=undefined,"Vous avez déjà une commande en cours."):/rate_limited/.test(m)?"Trop d’envois. Réessayez dans une heure.":"Envoi impossible. Vérifiez la connexion et réessayez.";if(S===cur)draw()}
  try{db().rpc("achat_envoyer_preuve",{p_proof:cur.img||null,p_items:cur.q,p_method:cur.m,p_ref:cur.ref,p_provider:cur.prov,p_login:f.login.trim(),p_pwd:f.p1,p_notif:f.notif.trim(),p_phone:tel}).then(function(x){if(x.error)return fail(x.error);cur.busy=false;cur.f={};cur.step="ok";db().from("achat_compte").select("code").eq("id",x.data).then(function(r){var c=r.data&&r.data[0];if(c){cur.code=c.code;var n=el&&S===cur&&el.querySelector("#apcCode");if(n)n.textContent="#"+c.code}},function(){});try{gcTrack("achat_compte_sent",{method:cur.m})}catch(e){}if(S===cur)draw()},fail)}catch(e){fail(e)}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-apc],#apc button");if(!b)return;
  if(b.hasAttribute("data-apc")){reset();el=document.createElement("div");el.id="apc";el.className="ph-no-capture";try{gcTrack("achat_compte_open")}catch(x){}document.body.appendChild(el);document.body.style.overflow="hidden";gcAc.load().then(draw);return draw()}
