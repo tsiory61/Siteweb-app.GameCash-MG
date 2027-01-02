@@ -11317,7 +11317,7 @@ setTimeout(catDone,45000);
 setTimeout(function(){try{if(catLoading&&localStorage.getItem("gc_catc"))catDone()}catch(e){}},3500);
 setTimeout(function(){if(!catLoading)gateOpen()},6000);
 /* --- Service : page « indisponible », blocage et synchronisation --- */
-function svcHtml(){return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>Service indisponible</h3><p>Revenez dans un petit moment.</p></div></div>'}
+function svcHtml(){return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>Service indisponible</h3><p>Les commandes sont fermées pour le moment. Elles reprendront bientôt, merci de revenir un peu plus tard.</p></div></div>'}
 function svcBlock(){try{gcTrack("service_blocked",{view:current})}catch(e){}var sh=$("#sheet");if(sh)sh.classList.remove("on");go("game")}
 function svcSet(on){on=!!on;if(on===SVC_ON)return;SVC_ON=on;try{localStorage.setItem("gc_svc",on?"1":"0")}catch(e){}
   try{var sh=$("#sheet");if(sh)sh.classList.remove("on");closeCv()}catch(e){}
@@ -16738,7 +16738,7 @@ tel:["Numéro à appeler","L’admin l’utilise seulement pour cette commande."
 var CK="M5 12.5l4.5 4.5L19 7.5",CP="M9 9h10v10H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1";
 var STA={pending:"En attente",processing:"En traitement",done:"Traité",refused:"Rejeté"};
 function order(o,n){var it=o.items||{},pv={google:"Google",facebook:"Facebook",twitter:"Twitter"}[o.provider];
- return '<section class="od '+esc(o.status)+'"><button class="oh hx" data-o="'+n+'" aria-haspopup="dialog"><span class="hx1"><b>'+gcAc.title(it)+'</b><em class="st '+esc(o.status)+'">'+(STA[o.status]||"")+'</em></span>'+(pv?'<span class="hxp '+esc(o.provider)+'"><i aria-hidden="true">'+pv.charAt(0)+'</i>Compte '+pv+'</span>':'')+'<span class="hx3"><small>#'+esc(o.code)+' · '+gcWhen(o.created_at)+'</small><strong>'+ar(o.total)+'</strong></span></button></section>'}
+ return '<section class="od '+esc(o.status)+'"><button class="oh hx" data-o="'+n+'" aria-haspopup="dialog"><span class="hx1"><b>'+gcAc.title(it)+'</b><em class="st '+esc(o.status)+'">'+(STA[o.status]||"")+'</em></span>'+(pv?'<span class="hxp '+esc(o.provider)+'">'+({google:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.7 6c4.5-4.2 7.1-10.4 7.1-17.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>',facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>',twitter:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.51 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>'}[o.provider])+'Compte '+pv+'</span>':'')+'<span class="hx3"><small>#'+esc(o.code)+' · '+gcWhen(o.created_at)+'</small><strong>'+ar(o.total)+'</strong></span></button></section>'}
 function detail(o){var it=o.items||{},L=PK.filter(function(p){return it[p[0]]}),
  row=function(k,v){return v?line(k,esc(v)):""},
  MSG={pending:"Commande reçue, en attente de traitement.",processing:"L’admin traite votre commande.",done:"Achat effectué sur votre compte. Pensez à changer votre mot de passe.",refused:"Commande rejetée. Vérifiez la référence de paiement ou les identifiants."};
@@ -16770,7 +16770,7 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
  else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">'+DOTS+'</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'<span>Vos informations sont protégées. Le mot de passe n’est jamais affiché.</span></p>';
  if(S.step==="ok")S.lock=undefined;
  if((S.step==="game"||st>-1)&&S.lock!==null){if(S.lock===undefined)lockCheck();var k=S.lock;st=-1;
-  h=k&&k.off?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Service indisponible</h3><p>Revenez dans un petit moment.</p></section>':k?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Commande en cours</h3><p>Vous pourrez commander quand elle sera terminée.</p><div class="lki"><small>#'+esc(k.code)+'</small><strong>'+ar(k.total)+'</strong><em class="'+esc(k.status)+'">'+STA[k.status]+'</em></div></section>':'<p class="emp">'+DOTS+'</p>'}
+  h=k&&k.off?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Service indisponible</h3><p>Les commandes sont fermées pour le moment. Elles reprendront bientôt, merci de revenir un peu plus tard.</p></section>':k?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Commande en cours</h3><p>Votre commande est en cours de traitement. Vous pourrez en passer une nouvelle dès qu’elle sera terminée.</p><div class="lki"><small>#'+esc(k.code)+'</small><strong>'+ar(k.total)+'</strong><em class="'+esc(k.status)+'">'+STA[k.status]+'</em></div></section>':'<p class="emp">'+DOTS+'</p>'}
  var ch=S.shown!==S.step,an=ch?(S.rev?" bk":" fw"):"";S.shown=S.step;S.rev=false;
  el.innerHTML='<div class="w"><div class="apct"><header'+(S.step==="ok"?' hidden':'')+'><button class="i" data-x="back" aria-label="Retour">'+ic("M19 12H5M11 6l-6 6 6 6")+'</button><h1>'+TT[S.step]+'</h1>'+(S.step==="game"?'<button class="i" data-x="hist" aria-label="Historique">'+ic("M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4")+'<span>Historique</span></button>':'')+'</header>'+(st>=0?'<div class="kst">'+window.gcApc.steps(["Pack","Paiement","Compte"],st)+'</div>':'')+'</div><div class="bx'+an+'">'+h+'</div>'+(S.step==="hist"&&hist&&hist[S.open]?detail(hist[S.open]):"")+'</div>';
  if(ch)el.scrollTop=0;if(S.tap){var q=el.querySelector(S.tap);if(q)q.classList.add("pop");S.tap=""}}
@@ -16943,9 +16943,18 @@ addEventListener("touchend",up,true);addEventListener("touchcancel",up,true);
 #apc .hx1,#apc .hx3{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #apc .hx1 b{min-width:0;font-size:15px;line-height:1.35}#apc .hx1 em{flex:none}
 #apc .hxp{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:4px 12px 4px 4px;border:1px solid var(--bd);border-radius:99px;font-size:13px;font-weight:600}
-#apc .hxp i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1877f2;color:#fff;font:700 12px system-ui}
-#apc .hxp.google i{background:#ea4335}#apc .hxp.twitter i{background:#111827}
+#apc .hxp svg{width:20px;height:20px;flex:none;margin:0;transform:none;stroke:none;color:var(--tx)}
+#apc .hxp{padding-left:10px}
+/* un seul cadre par commande */
+#apc .od{padding:0!important;margin:12px 0 0!important}
+#apc .od>.oh.hx{margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#apc .od::before,#apc .od::after,#apc .oh.hx::before,#apc .oh.hx::after{display:none!important}
+
 #apc .hx3{padding-top:10px;border-top:1px solid var(--bd)}#apc .hx3 small{margin:0;min-width:0;color:var(--mut);font-size:12px}#apc .hx3 strong{flex:none;font-size:15px}
+</style>
+<style id="gc-lock-text">
+.svc,.svc *,#apc .lk,#apc .lk *{text-decoration:none!important}
+.svcc p,#apc .lk p{max-width:300px;margin-left:auto;margin-right:auto;font-size:.95rem;line-height:1.6;text-wrap:balance}
 </style>
 </body>
 </html>
