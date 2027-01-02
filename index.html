@@ -5744,7 +5744,8 @@ body{background:var(--bg)!important;background-image:none!important}
 .gcAb button:disabled{opacity:.6;cursor:default}
 .gcAb button:focus-visible{outline:2px solid var(--pri,#1a5cf0);outline-offset:2px}
 .gcAs{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gcAspin .7s linear infinite;flex:none}
-.gcA.ld .gcAs{display:block}
+.gcA.ld .gcAy span{animation:gcApulse 1s ease-in-out infinite alternate}
+@keyframes gcApulse{to{opacity:.55}}
 @keyframes gcAspin{to{transform:rotate(360deg)}}
 .gcA.dk .gcAc{background:#151b24;color:#e6ebf2;border-color:#263140}
 .gcA.dk .gcAc p{color:#8a98ab}
@@ -8539,7 +8540,7 @@ html body .view .card .cov.hl:has(.lg:not(.ok)){position:relative;overflow:hidde
 html body .toast{z-index:2147482000}
 #apc .lk{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68vh;max-width:340px;margin:0 auto;padding:24px 20px;border:0;background:none;box-shadow:none;text-align:center;animation:lkIn .3s ease both}
 #apc .lk svg{width:88px;height:88px;padding:23px;margin:0 0 20px;box-sizing:border-box;border-radius:50%;background:rgba(245,158,11,.12);box-shadow:0 0 0 10px rgba(245,158,11,.05);fill:none;stroke:#d97706;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#apc .lk h3{margin:0 0 10px;font-size:20px;line-height:1.35}#apc .lk p{margin:0 0 22px;color:var(--mut);font-size:15px;line-height:1.6}
+#apc .lk h3{margin:0 0 8px;font-size:20px;line-height:1.35;text-wrap:balance}#apc .lk p{margin:0 0 22px;color:var(--mut);font-size:15px;line-height:1.6}
 #apc .lk .lki{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 0 22px;padding:18px;box-sizing:border-box;border-radius:16px;background:var(--card,#fff)}
 #apc .lki small{color:var(--mut);font-size:13px;letter-spacing:.04em}#apc .lki strong{font-size:24px}
 #apc .lki em{padding:5px 14px;border-radius:99px;font-style:normal;font-size:13px;font-weight:700;color:#b45309;background:rgba(245,158,11,.14)}
@@ -11317,7 +11318,7 @@ setTimeout(catDone,45000);
 setTimeout(function(){try{if(catLoading&&localStorage.getItem("gc_catc"))catDone()}catch(e){}},3500);
 setTimeout(function(){if(!catLoading)gateOpen()},6000);
 /* --- Service : page « indisponible », blocage et synchronisation --- */
-function svcHtml(){var m=SVC_MSG.split(". ");return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>'+esc(m[0]+".")+'</h3><p>'+esc(m.slice(1).join(". "))+'</p><small class="svcn">Revenez dans un petit moment : le service reprend bientôt.</small><div class="svcd" aria-hidden="true"><i></i><i></i><i></i></div></div></div>'}
+function svcHtml(){return '<div class="svc" role="status" aria-live="polite"><div class="svcc"><div class="svci"><svg><use href="#i-gear"/></svg></div><h3>Service indisponible</h3><p>Revenez dans un petit moment.</p></div></div>'}
 function svcBlock(){try{gcTrack("service_blocked",{view:current})}catch(e){}var sh=$("#sheet");if(sh)sh.classList.remove("on");go("game")}
 function svcSet(on){on=!!on;if(on===SVC_ON)return;SVC_ON=on;try{localStorage.setItem("gc_svc",on?"1":"0")}catch(e){}
   try{var sh=$("#sheet");if(sh)sh.classList.remove("on");closeCv()}catch(e){}
@@ -11543,8 +11544,8 @@ function acDraw(){var box=g("acl");if(!box)return;var q=AC.q.trim().toLowerCase(
  if(AC.open!=null)acModal()}
 VW.achat=async function(el){acShut();await Promise.all([gcAc.load(),acLoad()]);
  var off=rq(await sb.rpc("achat_etat"))===true;
- el.innerHTML='<div class="acsw"><div><b>Suspendre les commandes</b><small id="acswt"></small></div><button type="button" role="switch" id="acswb" aria-label="Commande indisponible"></button></div><div class="actop"><div class="acfil" id="acf"></div><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="xr"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'" style="max-width:760px"></div><div class="acl" id="acl"></div>';
- var sw=g("acswb"),swv=function(v){off=v;sw.setAttribute("aria-checked",v);g("acswt").textContent=v?"Les clients voient « Service indisponible ».":"Les clients peuvent commander."};swv(off);
+ el.innerHTML='<div class="acst" id="acst"><i aria-hidden="true"></i><span role="status"><b id="acstt"></b><small id="acswt"></small></span><button type="button" id="acswb"></button></div><div class="acfil" id="acf"></div><div class="acsr"><input id="acq" aria-label="Rechercher" placeholder="Rechercher : #GC-…, référence, client" value="'+esc(AC.q)+'"><button type="button" class="acadd" data-gx="home" aria-label="Ajouter un jeu ou un pack">+</button></div><div class="acl" id="acl"></div>';
+ var sw=g("acswb"),swv=function(v){off=v;g("acst").classList.toggle("off",v);g("acstt").textContent=v?"Commandes suspendues":"Commandes ouvertes";g("acswt").textContent=v?"Les clients ne peuvent pas commander.":"Les clients peuvent commander.";sw.textContent=v?"Réactiver":"Suspendre"};swv(off);
  sw.onclick=function(){var v=!off;gcAsk({title:v?"Suspendre les commandes ?":"Reprendre les commandes ?",text:v?"Les clients ne pourront plus commander jusqu’à la réactivation.":"Les clients pourront de nouveau commander.",ok:v?"Suspendre":"Reprendre",busy:"Enregistrement…",done:v?"Commandes suspendues":"Commandes réactivées",dark:!A.classList.contains("lt"),run:function(){return sb.rpc("admin_achat_fermer",{p_closed:v}).then(rq).then(function(){swv(v);try{gcTrack("achat_compte_ferme",{closed:v})}catch(x){}})}})};
  g("acq").oninput=function(){AC.q=this.value;acDraw()};acDraw()};
 async function acReveal(id){try{var d=rq(await sb.rpc("admin_achat_secret",{p_id:id}));if(AC.open!==id)return;AC.sec=d?{id:id,d:d}:{id:id,none:1};if(d)try{gcTrack("achat_compte_detail_view")}catch(x){}}catch(e){if(AC.open!==id)return;AC.sec={id:id,err:"Lecture impossible. Fermez puis rouvrez la commande."}}acModal()}
@@ -15697,7 +15698,7 @@ window.gcAsk=function(o){
  o=o||{};if(CUR)return;
  var prev=document.activeElement,busy=false,box=document.createElement("div");
  box.className="gcA"+(o.dark?" dk":"")+(o.danger?" dg":"");
- box.innerHTML='<div class="gcAc" role="alertdialog" aria-modal="true" aria-labelledby="gcAt" aria-describedby="gcAd"><span class="gcAi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></span><h3 id="gcAt">'+esc(o.title||"Confirmer ?")+'</h3><p id="gcAd">'+esc(o.text||"")+'</p><p class="gcAe" role="alert" hidden></p><div class="gcAb"><button type="button" class="gcAn">'+esc(o.cancel||"Annuler")+'</button><button type="button" class="gcAy"><i class="gcAs" aria-hidden="true"></i><span>'+esc(o.ok||"Confirmer")+'</span></button></div></div>';
+ box.innerHTML='<div class="gcAc" role="alertdialog" aria-modal="true" aria-labelledby="gcAt" aria-describedby="gcAd"><span class="gcAi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(/^(Supprimer|Retirer)/.test(o.ok||"")?"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13":/^Rejeter/.test(o.ok||"")?"M6 6l12 12M18 6L6 18":/déconnect/i.test(o.ok||"")?"M9 4H5v16h4M16 8l4 4-4 4M20 12H9":"M5 12l5 5 9-10")+'"/></svg></span><h3 id="gcAt">'+esc(o.title||"Confirmer ?")+'</h3><p id="gcAd">'+esc(o.text||"")+'</p><p class="gcAe" role="alert" hidden></p><div class="gcAb"><button type="button" class="gcAn">'+esc(o.cancel||"Annuler")+'</button><button type="button" class="gcAy"><span>'+esc(o.ok||"Confirmer")+'</span></button></div></div>';
  var nB=box.querySelector(".gcAn"),yB=box.querySelector(".gcAy"),yT=yB.querySelector("span"),okTxt=yT.textContent,dlg=box.firstChild;
  function close(){
   document.removeEventListener("keydown",key,true);CUR=null;box.classList.remove("on");
@@ -16770,7 +16771,7 @@ function draw(){if(!el)return;var h="",t=total(),st=["pack","pay","info"].indexO
  else h+=S.herr?'<p class="emp">Historique indisponible. Vérifiez la connexion.<br><button data-x="hist">Réessayer</button></p>':!hist?'<p class="emp">'+DOTS+'</p>':!hist.length?'<p class="emp">Aucun achat pour le moment.</p>':histHtml()+'<p class="safe ft">'+ic("M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4")+'<span>Vos informations sont protégées. Le mot de passe n’est jamais affiché.</span></p>';
  if(S.step==="ok")S.lock=undefined;
  if((S.step==="game"||st>-1)&&S.lock!==null){if(S.lock===undefined)lockCheck();var k=S.lock;st=-1;
-  h=k&&k.off?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8")+'<h3>Service momentanément indisponible</h3><p>L’achat par compte est fermé pour le moment. Les commandes reprendront bientôt.</p><p class="lkn">Merci de revenir dans quelques instants.</p><button class="go" data-x="hist">Voir mon historique</button></section>':k?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Vous avez une commande en cours</h3><p>Une nouvelle commande sera possible dès que celle-ci sera traitée.</p><div class="lki"><small>#'+esc(k.code)+'</small><strong>'+ar(k.total)+'</strong><em class="'+esc(k.status)+'">'+STA[k.status]+'</em></div><button class="go" data-x="hist">Voir mon historique</button></section>':'<p class="emp">'+DOTS+'</p>'}
+  h=k&&k.off?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Service indisponible</h3><p>Revenez dans un petit moment.</p><button class="go" data-x="hist">Voir mon historique</button></section>':k?'<section class="lk">'+ic("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2")+'<h3>Commande en cours</h3><p>Vous pourrez commander quand elle sera terminée.</p><div class="lki"><small>#'+esc(k.code)+'</small><strong>'+ar(k.total)+'</strong><em class="'+esc(k.status)+'">'+STA[k.status]+'</em></div><button class="go" data-x="hist">Voir mon historique</button></section>':'<p class="emp">'+DOTS+'</p>'}
  var ch=S.shown!==S.step,an=ch?(S.rev?" bk":" fw"):"";S.shown=S.step;S.rev=false;
  el.innerHTML='<div class="w"><div class="apct"><header'+(S.step==="ok"?' hidden':'')+'><button class="i" data-x="back" aria-label="Retour">'+ic("M19 12H5M11 6l-6 6 6 6")+'</button><h1>'+TT[S.step]+'</h1>'+(S.step==="game"?'<button class="i" data-x="hist" aria-label="Historique">'+ic("M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4")+'<span>Historique</span></button>':'')+'</header>'+(st>=0?'<div class="kst">'+window.gcApc.steps(["Pack","Paiement","Compte"],st)+'</div>':'')+'</div><div class="bx'+an+'">'+h+'</div>'+(S.step==="hist"&&hist&&hist[S.open]?detail(hist[S.open]):"")+'</div>';
  if(ch)el.scrollTop=0;if(S.tap){var q=el.querySelector(S.tap);if(q)q.classList.add("pop");S.tap=""}}
@@ -16919,5 +16920,22 @@ function up(){g=null}
 addEventListener("touchend",up,true);addEventListener("touchcancel",up,true);
 })();
 </script>
+<style id="gc-achat-head">
+#adm .acst{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 0 10px;padding:8px 8px 8px 14px;border:1px solid var(--l);border-radius:14px;background:var(--p)}
+#adm .acst>i{flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e}#adm .acst.off>i{background:#e11d48}
+#adm .acst>span{flex:1;min-width:0}#adm .acst b{display:block;font-size:14px}#adm .acst small{display:block;color:var(--m);font-size:12px;line-height:1.35}
+#adm .acst button{flex:none;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--l);background:transparent;color:inherit;font:700 13px system-ui;cursor:pointer}
+#adm .acst.off button{background:#1877f2;border-color:#1877f2;color:#fff}
+#adm #acf.acfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:760px;margin:0 0 10px}
+#adm #acf .xq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;width:100%;height:48px;margin:0;padding:0 2px;border-radius:12px;font-size:12px;white-space:nowrap}
+#adm .acsr{display:flex;gap:8px;max-width:760px;margin:0 0 10px}
+#adm .acsr input{flex:1;min-width:0;width:auto;height:46px;margin:0}
+#adm .acsr .acadd{flex:none;width:46px;height:46px;margin:0;border-radius:12px}
+</style>
+<style id="gc-svc-clean">
+.svcc{animation:svcIn .4s ease both}
+.svci svg,.svci::before,.svci::after{animation:none}.svci::before,.svci::after{display:none}
+.svcc h3{margin:0 0 6px;text-wrap:balance}.svcc p{margin:0;text-wrap:balance}
+</style>
 </body>
 </html>
