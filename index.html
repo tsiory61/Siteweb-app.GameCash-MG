@@ -12635,13 +12635,20 @@ function cxCard(c){var id=c[0],r=CX.res[id]||{},st=r.busy?["wt","Test en cours"]
  if(id==="rt")btn+='<button type="button" class="xb s" data-a="cxrt">'+(S.rtOff?"Brancher":"Débrancher")+'</button>';
  if(id==="s2t"&&CX.auto!==null)btn+='<button type="button" class="xb s" data-a="cxauto">'+(CX.auto?"Débrancher la livraison auto":"Brancher la livraison auto")+'</button>';
  if(id==="mail")btn+='<button type="button" class="xb s" data-a="cxmail">Envoyer un e-mail de test</button>';
- return '<div class="xc cxc"><div class="cxh"><span class="cxi">'+I(CXI[id])+'</span><div class="cxn"><b>'+c[1]+'</b><small>'+c[2]+'</small></div><span class="cxs '+st[0]+'">'+I(CXI[st[0]])+st[1]+'</span></div>'+(id==="s2t"&&CX.auto!==null?'<div class="xkv"><span>Livraison automatique</span><b>'+(CX.auto?"Branchée":"Débranchée")+'</b></div>':"")+(r.msg?'<p class="cxm">'+esc(r.msg)+'</p>':"")+'<div class="cxb">'+btn+'</div></div>'}
+ var op=!!(CX.open||{})[id];
+ return '<div class="xc cxc"><div class="cxh" role="button" tabindex="0" data-a="cxopen" data-i="'+id+'" aria-expanded="'+op+'" style="cursor:pointer"><span class="cxi">'+I(CXI[id])+'</span><div class="cxn"><b>'+c[1]+'</b><small>'+c[2]+'</small></div><span class="cxs '+st[0]+'">'+I(CXI[st[0]])+st[1]+'</span><span aria-hidden="true" style="margin-left:8px;font-size:1.4rem;line-height:1;transition:transform .2s;transform:rotate('+(op?90:0)+'deg)">›</span></div>'+(op?(id==="s2t"?cxS2t():"")+(r.msg?'<p class="cxm">'+esc(r.msg)+'</p>':"")+'<div class="cxb">'+btn+'</div>':"")+'</div>'}
+function cxS2t(){var kv=function(k,v){return '<div class="xkv"><span>'+k+'</span><b>'+v+'</b></div>'};
+ return kv("Solde wallet",T2.balErr?"Indisponible":T2.bal==null?"…":Number(T2.bal).toFixed(2)+" $")+kv("Livraison automatique",CX.auto===null?"…":CX.auto?"Branchée":"Débranchée")+kv("Vérification ID",CX.vid===undefined?"…":CX.vid?"Service joignable":"Injoignable")+kv("Produits actifs sur le site",CX.np==null?"…":CX.np)+
+ '<div class="cxb"><button type="button" class="xb s" data-v="orders">Suivi des commandes</button><button type="button" class="xb s" data-a="s2tgo">Solde et transactions</button></div>'}
+async function cxMore(){try{var r=await sb.functions.invoke("verify-id",{body:{}}),c=r.error&&r.error.context;CX.vid=!r.error||!!(c&&c.status<500)}catch(e){CX.vid=false}
+ try{var q=await sb.from("products").select("id",{count:"exact",head:true}).eq("active",true);CX.np=q.count}catch(e){}cxDraw()}
 function cxDraw(){var el=g("cxBox");if(!el||S.v!=="conn")return;var j=(CX.h&&CX.h.jobs)||[];
  el.innerHTML='<div class="cxg">'+CXL.map(cxCard).join("")+'</div>'+(j.length?'<div class="xc" style="margin-top:14px"><h3>Tâches automatiques</h3>'+j.map(function(x){var k=x.ok==="failed"?"ko":x.ok?"ok":"wt";return '<div class="xkv"><span>'+esc(x.n)+'</span><b class="cxs '+k+'">'+I(CXI[k])+esc(x.at?new Date(x.at).toLocaleString("fr-FR",{timeZone:TZ}):"pas encore")+'</b></div>'}).join("")+'</div>':"")}
 async function cxTest(id){CX.res[id]={busy:true};cxDraw();var out;try{out={ok:true,msg:await Promise.race([CXRUN[id](),new Promise(function(_,no){setTimeout(function(){no(new Error("Pas de réponse en 15 secondes"))},15000)})])}}catch(e){out={ok:false,msg:(e&&e.message)||"Erreur"}}CX.res[id]=out;cxDraw()}
 async function cxLoad(){try{var a=await sb.from("auto_delivery_config").select("enabled").maybeSingle();CX.auto=a&&a.data?a.data.enabled!==false:null}catch(e){CX.auto=null}try{CX.h=rq(await sb.rpc("admin_sync_health"))}catch(e){CX.h=null}cxDraw()}
 function cxAll(){cxLoad();CXL.forEach(function(c){cxTest(c[0])})}
 function cxAct(a,i){
+ if(a==="cxopen"){CX.open=CX.open||{};CX.open[i]=!CX.open[i];cxDraw();if(i==="s2t"&&CX.open[i])cxMore();return}
  if(a==="cxt")return cxTest(i);
  if(a==="cxall")return cxAll();
  if(a==="cxrt"){S.rtOff=!S.rtOff;if(S.rtOff)admRtStop();else admRt();note(S.rtOff?"Mises à jour en direct débranchées":"Mises à jour en direct branchées");CX.res.rt={busy:true};cxDraw();return setTimeout(function(){cxTest("rt")},S.rtOff?0:2500)}
